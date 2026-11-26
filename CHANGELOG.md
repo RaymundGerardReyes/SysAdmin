@@ -1,0 +1,37 @@
+# Changelog
+
+All notable changes to EduQuest are documented in this file.
+This project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html)
+and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/).
+
+## [Unreleased]
+
+## [0.3.0] - 2026-11-26
+### Added
+- `Governance` bounded context (`governance` schema) across Domain, Application, Infrastructure, and Minimal API (`AuditEndpoints`, `SafeRestoreEndpoints`, `SectionVisibilityEndpoints`), with `SecretRedactionAuditInterceptor` and `GovernanceBackboneIntegrationTests`.
+- `Core` bounded context (`core` schema) across Domain, Application, Infrastructure, and Minimal API (`DepartmentEndpoints`, `EmployeeEndpoints`) with `DepartmentMustBeActiveRule`, `DuplicatePersonDomainPolicy`, `EmployeeStatusChangedOutboxHandler`, `CoreSafeRestoreAppliers`, and `CoreMasterDataAndOffboardingTests`.
+- Cached `BuildVersionInfo` (`AssemblyInformationalVersionAttribute`) reporting `version`, `commitSha`, and `informationalVersion` on `/health/live` and `/health/ready`, plus strict SHA parity verification in `infra/scripts/deploy-api.sh`.
+- True SemVer 2.0.0 pre-release and `+build` metadata parsing in `Directory.Build.props`, plus automated release bump guard (`infra/scripts/bump-version.sh`).
+- Initial EF Core baseline migration (`InitialOutboxIdentityGovernanceAndCore`) including conditional `eduquest_app` least-privilege `governance` grants/revokes.
+
+### Fixed
+- Eliminated Tag-vs-Trunk `manifest unknown` race condition in `.github/workflows/api-release-prod.yml` with `verify-release-build`, `docker/setup-buildx-action@v3`, and `imagetools inspect` fallback build.
+- Added `Microsoft.EntityFrameworkCore.Design` (`PrivateAssets="all"`) to `EduQuest.Api.csproj` so `dotnet ef` design-time tooling works reliably locally, in CI, and in `Dockerfile` builds.
+
+## [0.2.0] - 2026-11-26
+### Added
+- `Identity` bounded context across Domain, Application, Infrastructure (`identity` schema), and Minimal API (`GoogleAuthEndpoints`, `SessionEndpoints`).
+- Hybrid Google OIDC first-login binding with `ImmutableGoogleSubjectBindingRule` and `EffectiveLoginEligibilityPolicy`.
+- Live PostgreSQL-backed `PostgresSessionRevocationChecker`, `ServerAuthorizationService`, `ResourcePolicyEvaluator`, and `SecretVaultResolver`.
+- Tier 1 Architecture Fitness Tests (`EduQuest.Architecture.Tests`) and Tier 3 PostgreSQL 17 Testcontainers integration suite (`EduQuest.Integration.Tests`).
+
+### Security
+- Immediate Zero-Trust session invalidation on `EmergencyDisableUser` and `RevokeUserSessions` enforced at `SessionRevocationValidationMiddleware`.
+
+## [0.1.0] - 2026-11-26
+### Added
+- `.NET 10.0` / `C# 14.0` Clean Architecture 5-project backend kernel (`EduQuest.Domain`, `EduQuest.Application`, `EduQuest.Infrastructure`, `EduQuest.Migrations`, `EduQuest.Api`).
+- Zero-MediatR compile-safe `ApplicationDispatcher` and non-negotiable 6-stage command pipeline / 2-stage query pipeline.
+- Partitioned `EduQuestDbContext`, 4 non-overlapping EF Core interceptors, race-safe `PostgresIdempotencyStore`, and `OutboxRepository`.
+- Edge security middlewares (`CorrelationIdMiddleware`, `UnderstandableExceptionMiddleware`, `CloudflareRealIpAndJwtMiddleware`, `SessionRevocationValidationMiddleware`) and `/health/live`, `/health/ready`.
+- DevSecOps baseline: `dotenvx` pre-commit guard, chiseled multi-stage `Dockerfile` (`api` + `migrator`), least-privilege PostgreSQL schema init, local/staging Compose, atomic deploy/rollback script, and GitHub Actions CI/CD workflows.
