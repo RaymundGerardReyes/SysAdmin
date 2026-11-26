@@ -6,7 +6,7 @@
   },
   "servers": [
     {
-      "url": "http://127.0.0.1:65340/"
+      "url": "http://127.0.0.1:23613/"
     }
   ],
   "paths": {
@@ -2129,6 +2129,309 @@
           }
         }
       }
+    },
+    "/api/v1/notifications": {
+      "get": {
+        "tags": [
+          "Notifications"
+        ],
+        "operationId": "ListUserNotifications",
+        "parameters": [
+          {
+            "name": "unreadOnly",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationInboxPageDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notifications/{notificationId}/read": {
+      "post": {
+        "tags": [
+          "Notifications"
+        ],
+        "operationId": "MarkNotificationRead",
+        "parameters": [
+          {
+            "name": "notificationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkReadRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationReadDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notifications/rules": {
+      "get": {
+        "tags": [
+          "Notifications"
+        ],
+        "operationId": "ListNotificationRules",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NotificationRuleDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Notifications"
+        ],
+        "operationId": "UpsertNotificationRule",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertRuleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationRuleDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notifications/dispatch": {
+      "post": {
+        "tags": [
+          "Notifications"
+        ],
+        "operationId": "DispatchEventNotification",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DispatchNotificationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationDispatchedDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notifications/evaluate-due": {
+      "post": {
+        "tags": [
+          "Notifications"
+        ],
+        "operationId": "EvaluateFutureDueNotifications",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FutureDueSweepResultDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reporting/search": {
+      "get": {
+        "tags": [
+          "Reporting"
+        ],
+        "operationId": "ExecuteAuthorizedRankedSearch",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RankedSearchResultDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reporting/overview": {
+      "get": {
+        "tags": [
+          "Reporting"
+        ],
+        "operationId": "GetWorkspaceOverview",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverviewDashboardDto"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2610,6 +2913,31 @@
           }
         }
       },
+      "CursorPageOfNotificationItemDto": {
+        "required": [
+          "items",
+          "nextCursor",
+          "hasMore"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationItemDto"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "hasMore": {
+            "type": "boolean"
+          }
+        }
+      },
       "CursorPageOfPaymentLedgerItemDto": {
         "required": [
           "items",
@@ -2807,6 +3135,56 @@
               "string"
             ],
             "format": "int64"
+          }
+        }
+      },
+      "DispatchNotificationRequest": {
+        "required": [
+          "deduplicationKey",
+          "ruleCode",
+          "triggerType",
+          "severity",
+          "recipientScope",
+          "title",
+          "message",
+          "subjectEntityType",
+          "subjectEntityId",
+          "actionRoute"
+        ],
+        "type": "object",
+        "properties": {
+          "deduplicationKey": {
+            "type": "string"
+          },
+          "ruleCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "triggerType": {
+            "$ref": "#/components/schemas/NotificationTriggerType"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/NotificationSeverity"
+          },
+          "recipientScope": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "subjectEntityType": {
+            "type": "string"
+          },
+          "subjectEntityId": {
+            "type": "string"
+          },
+          "actionRoute": {
+            "type": "string"
           }
         }
       },
@@ -3454,6 +3832,45 @@
       "FieldRestoreDiffStatus": {
         "type": "integer"
       },
+      "FutureDueSweepResultDto": {
+        "required": [
+          "evaluatedDate",
+          "subscriptionsInspected",
+          "notificationsCreated",
+          "deduplicatedSkips"
+        ],
+        "type": "object",
+        "properties": {
+          "evaluatedDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "subscriptionsInspected": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "notificationsCreated": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "deduplicatedSkips": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "GoogleLoginSessionDto": {
         "required": [
           "sessionId",
@@ -3662,6 +4079,354 @@
           },
           "auditReason": {
             "type": "string"
+          }
+        }
+      },
+      "MarkReadRequest": {
+        "required": [
+          "dismiss",
+          "expectedRowVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "dismiss": {
+            "type": "boolean"
+          },
+          "expectedRowVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
+      },
+      "NotificationDispatchedDto": {
+        "required": [
+          "notificationId",
+          "deduplicationKey",
+          "wasDeduplicated"
+        ],
+        "type": "object",
+        "properties": {
+          "notificationId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "deduplicationKey": {
+            "type": "string"
+          },
+          "wasDeduplicated": {
+            "type": "boolean"
+          }
+        }
+      },
+      "NotificationInboxPageDto": {
+        "required": [
+          "page",
+          "unreadCount"
+        ],
+        "type": "object",
+        "properties": {
+          "page": {
+            "$ref": "#/components/schemas/CursorPageOfNotificationItemDto"
+          },
+          "unreadCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "NotificationItemDto": {
+        "required": [
+          "id",
+          "deduplicationKey",
+          "ruleCode",
+          "triggerType",
+          "severity",
+          "recipientScope",
+          "title",
+          "message",
+          "subjectEntityType",
+          "subjectEntityId",
+          "actionRoute",
+          "isRead",
+          "readAtUtc",
+          "occurredAtUtc",
+          "rowVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deduplicationKey": {
+            "type": "string"
+          },
+          "ruleCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "triggerType": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          },
+          "recipientScope": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "subjectEntityType": {
+            "type": "string"
+          },
+          "subjectEntityId": {
+            "type": "string"
+          },
+          "actionRoute": {
+            "type": "string"
+          },
+          "isRead": {
+            "type": "boolean"
+          },
+          "readAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "occurredAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "rowVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
+      },
+      "NotificationReadDto": {
+        "required": [
+          "notificationId",
+          "isRead",
+          "isDismissed",
+          "rowVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "notificationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "isRead": {
+            "type": "boolean"
+          },
+          "isDismissed": {
+            "type": "boolean"
+          },
+          "rowVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
+      },
+      "NotificationRuleDto": {
+        "required": [
+          "id",
+          "code",
+          "name",
+          "triggerType",
+          "leadDays",
+          "severity",
+          "targetRoleOrScope",
+          "isEnabled",
+          "description",
+          "rowVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "triggerType": {
+            "type": "string"
+          },
+          "leadDays": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "severity": {
+            "type": "string"
+          },
+          "targetRoleOrScope": {
+            "type": "string"
+          },
+          "isEnabled": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "rowVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
+      },
+      "NotificationSeverity": {
+        "type": "integer"
+      },
+      "NotificationTriggerType": {
+        "type": "integer"
+      },
+      "OverviewDashboardDto": {
+        "required": [
+          "activeDepartmentCount",
+          "activeEmployeeCount",
+          "activeServiceCount",
+          "upcomingDueSubscriptionCount",
+          "overdueSubscriptionCount",
+          "unverifiedSubscriptionCount",
+          "offboardedEmployeesWithPendingAccessCount",
+          "unverifiedServiceAccountCount",
+          "unreadNotificationCount",
+          "loginRegistrySyncStatus",
+          "lastLoginRegistrySyncAtUtc",
+          "urgentSubscriptions"
+        ],
+        "type": "object",
+        "properties": {
+          "activeDepartmentCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "activeEmployeeCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "activeServiceCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "upcomingDueSubscriptionCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "overdueSubscriptionCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "unverifiedSubscriptionCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "offboardedEmployeesWithPendingAccessCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "unverifiedServiceAccountCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "unreadNotificationCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "loginRegistrySyncStatus": {
+            "type": "string"
+          },
+          "lastLoginRegistrySyncAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "urgentSubscriptions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubscriptionDueSummaryDto"
+            }
           }
         }
       },
@@ -3924,6 +4689,86 @@
       },
       "ProviderVerificationStatus": {
         "type": "integer"
+      },
+      "RankedSearchHitDto": {
+        "required": [
+          "domainCategory",
+          "entityType",
+          "entityId",
+          "businessId",
+          "title",
+          "subtitle",
+          "routePath",
+          "matchTier",
+          "rankScore"
+        ],
+        "type": "object",
+        "properties": {
+          "domainCategory": {
+            "type": "string"
+          },
+          "entityType": {
+            "type": "string"
+          },
+          "entityId": {
+            "type": "string"
+          },
+          "businessId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "subtitle": {
+            "type": "string"
+          },
+          "routePath": {
+            "type": "string"
+          },
+          "matchTier": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "rankScore": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "RankedSearchResultDto": {
+        "required": [
+          "queryText",
+          "returnedCount",
+          "hits"
+        ],
+        "type": "object",
+        "properties": {
+          "queryText": {
+            "type": "string"
+          },
+          "returnedCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "hits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RankedSearchHitDto"
+            }
+          }
+        }
       },
       "ReasonRequest": {
         "required": [
@@ -4905,6 +5750,64 @@
           }
         }
       },
+      "UpsertRuleRequest": {
+        "required": [
+          "code",
+          "name",
+          "triggerType",
+          "leadDays",
+          "severity",
+          "targetRoleOrScope",
+          "isEnabled",
+          "description",
+          "expectedRowVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "triggerType": {
+            "$ref": "#/components/schemas/NotificationTriggerType"
+          },
+          "leadDays": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/NotificationSeverity"
+          },
+          "targetRoleOrScope": {
+            "type": "string"
+          },
+          "isEnabled": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "expectedRowVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
+      },
       "VoidPaymentRequest": {
         "required": [
           "voidBusinessId",
@@ -4961,6 +5864,12 @@
     },
     {
       "name": "Billing.Payments"
+    },
+    {
+      "name": "Notifications"
+    },
+    {
+      "name": "Reporting"
     }
   ]
 }

@@ -1,17 +1,21 @@
 using EduQuest.Application.Abstractions.Persistence;
 using EduQuest.Application.Abstractions.Security;
 using EduQuest.Application.Abstractions.Sheets;
+using EduQuest.Infrastructure.BackgroundWorkers;
+using EduQuest.Infrastructure.GoogleSheets.Reporting;
 using EduQuest.Infrastructure.Observability;
 using EduQuest.Infrastructure.Persistence;
 using EduQuest.Infrastructure.Persistence.Context;
 using EduQuest.Infrastructure.Persistence.Governance;
 using EduQuest.Infrastructure.Persistence.Interceptors;
 using EduQuest.Infrastructure.Persistence.Outbox;
+using EduQuest.Infrastructure.Persistence.Queries.Reporting;
 using EduQuest.Infrastructure.Persistence.Repositories.Access;
 using EduQuest.Infrastructure.Persistence.Repositories.Billing;
 using EduQuest.Infrastructure.Persistence.Repositories.Core;
 using EduQuest.Infrastructure.Persistence.Repositories.Governance;
 using EduQuest.Infrastructure.Persistence.Repositories.Identity;
+using EduQuest.Infrastructure.Persistence.Repositories.Notifications;
 using EduQuest.Infrastructure.Persistence.Repositories.Outbox;
 using EduQuest.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
@@ -95,14 +99,18 @@ public static class DependencyInjection
         services.AddScoped<IAccessAssignmentRepository, AccessAssignmentRepository>();
         services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
         services.AddScoped<IPaymentRepository, PaymentRepository>();
+        services.AddScoped<INotificationRepository, NotificationRepository>();
+        services.AddScoped<IReportingSearchService, PostgresRankedSearchService>();
+        services.AddScoped<IReportingSheetExporter, BatchedReportingSheetExporter>();
 
-        // SafeRestore pluggable entity appliers (Slices 2, 3 & 4; Payment explicitly excluded for ledger immutability)
+        // SafeRestore pluggable entity appliers (Slices 2-5; Payment & NotificationDelivery explicitly excluded)
         services.AddScoped<ISafeRestoreTargetApplier, ApplicationUserSafeRestoreApplier>();
         services.AddScoped<ISafeRestoreTargetApplier, DepartmentSafeRestoreApplier>();
         services.AddScoped<ISafeRestoreTargetApplier, EmployeeSafeRestoreApplier>();
         services.AddScoped<ISafeRestoreTargetApplier, ServiceSafeRestoreApplier>();
         services.AddScoped<ISafeRestoreTargetApplier, ServiceAccountSafeRestoreApplier>();
         services.AddScoped<ISafeRestoreTargetApplier, SubscriptionSafeRestoreApplier>();
+        services.AddScoped<ISafeRestoreTargetApplier, NotificationRuleSafeRestoreApplier>();
 
         // Security, Audit & Outbox live implementations (SchemaContract replaced in Slice 6)
         services.AddSingleton<ICloudflareAccessJwtValidator, CloudflareAccessJwtValidator>();
@@ -114,11 +122,18 @@ public static class DependencyInjection
         services.AddScoped<IAuditTrailWriter, PostgresAuditTrailWriter>();
         services.AddScoped<ISchemaContractDetector, FailClosedSchemaContractDetector>();
 
-        // Outbox processor, cross-context handlers, and background worker
+        // Outbox processor, cross-context handlers, and background workers
         services.AddSingleton<OutboxProcessor>();
         services.AddScoped<IOutboxEventHandler, EmployeeStatusChangedOutboxHandler>();
         services.AddScoped<IOutboxEventHandler, EmployeeOffboardingAccessFlagHandler>();
+        services.AddScoped<IOutboxEventHandler, OffboardingNotificationOutboxHandler>();
+        services.AddScoped<IOutboxEventHandler, AccessGrantedNotificationOutboxHandler>();
+        services.AddScoped<IOutboxEventHandler, AccessRemovedNotificationOutboxHandler>();
+        services.AddScoped<IOutboxEventHandler, SubscriptionDueVerifiedNotificationOutboxHandler>();
+        services.AddScoped<IOutboxEventHandler, PaymentRecordedNotificationOutboxHandler>();
+        services.AddScoped<IOutboxEventHandler, PaymentVoidedNotificationOutboxHandler>();
         services.AddHostedService<OutboxDispatchWorker>();
+        services.AddHostedService<FutureDueNotificationSchedulerWorker>();
 
         return services;
     }

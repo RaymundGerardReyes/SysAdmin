@@ -4,6 +4,7 @@ using EduQuest.Application.Abstractions.Persistence;
 using EduQuest.Application.Behaviors;
 using EduQuest.Domain.Billing.Payments;
 using EduQuest.Domain.Common;
+using EduQuest.Domain.Notifications.Deliveries;
 using EduQuest.Infrastructure;
 using EduQuest.Infrastructure.Persistence.Context;
 using Microsoft.EntityFrameworkCore;
@@ -111,6 +112,7 @@ public sealed class ConventionAndPipelineTests
             .ToArray();
 
         Assert.DoesNotContain(applierEntityTypes, t => t.Name.Contains(nameof(Payment), StringComparison.OrdinalIgnoreCase));
-        Assert.Equal(6, applierEntityTypes.Length);
+        Assert.DoesNotContain(applierEntityTypes, t => t.Name.Contains(nameof(NotificationDelivery), StringComparison.OrdinalIgnoreCase));
+        Assert.Equal(7, applierEntityTypes.Length);
     }
 }

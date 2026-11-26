@@ -45,5 +45,8 @@ public sealed class OpenApiContractVerificationTests
         Assert.True(paths.TryGetProperty("/api/v1/core/employees/{employeeId}/360", out _));
         Assert.True(paths.TryGetProperty("/api/v1/access/services", out _));
         Assert.True(paths.TryGetProperty("/api/v1/billing/payments", out _));
+        Assert.True(paths.TryGetProperty("/api/v1/notifications", out _));
+        Assert.True(paths.TryGetProperty("/api/v1/reporting/search", out _));
+        Assert.True(paths.TryGetProperty("/api/v1/reporting/overview", out _));
     }
 }

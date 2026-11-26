@@ -1,0 +1,14 @@
+namespace EduQuest.Domain.Notifications.Rules;
+
+public enum NotificationTriggerType
+{
+    EmployeeOffboarding = 1,
+    AccessGranted = 2,
+    AccessRemoved = 3,
+    SubscriptionDueSoon = 4,
+    SubscriptionOverdue = 5,
+    SubscriptionDueVerified = 6,
+    PaymentRecorded = 7,
+    PaymentVoided = 8,
+    ServiceAccountUnverified = 9
+}
