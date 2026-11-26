@@ -1,4 +1,6 @@
 using System.Net;
+using EduQuest.Api.Endpoints.Access;
+using EduQuest.Api.Endpoints.Billing;
 using EduQuest.Api.Endpoints.Core;
 using EduQuest.Api.Endpoints.Governance;
 using EduQuest.Api.Endpoints.Health;
@@ -64,6 +66,11 @@ app.MapSafeRestoreEndpoints();
 app.MapSectionVisibilityEndpoints();
 app.MapDepartmentEndpoints();
 app.MapEmployeeEndpoints();
+app.MapServiceEndpoints();
+app.MapServiceAccountEndpoints();
+app.MapAccessAssignmentEndpoints();
+app.MapSubscriptionEndpoints();
+app.MapPaymentEndpoints();
 
 await app.RunAsync();
 

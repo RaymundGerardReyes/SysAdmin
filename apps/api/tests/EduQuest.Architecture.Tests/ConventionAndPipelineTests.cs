@@ -1,9 +1,13 @@
 using EduQuest.Application;
 using EduQuest.Application.Abstractions.Messaging;
+using EduQuest.Application.Abstractions.Persistence;
 using EduQuest.Application.Behaviors;
+using EduQuest.Domain.Billing.Payments;
 using EduQuest.Domain.Common;
+using EduQuest.Infrastructure;
 using EduQuest.Infrastructure.Persistence.Context;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using NetArchTest.Rules;
 using Xunit;
@@ -86,5 +90,27 @@ public sealed class ConventionAndPipelineTests
         Assert.True(
             result.IsSuccessful,
             $"EF Core configurations misplaced: {string.Join(", ", result.FailingTypes?.Select(t => t.FullName) ?? [])}");
+    }
+
+    [Fact]
+    public void SafeRestoreAppliers_ShouldExcludeAppendOnlyPaymentLedger()
+    {
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["ConnectionStrings:EduQuestDb"] = "Host=localhost;Port=5432;Database=arch_test;Username=postgres;Password=arch"
+            })
+            .Build();
+
+        var services = new ServiceCollection();
+        services.AddEduQuestInfrastructure(config);
+
+        var applierEntityTypes = services
+            .Where(d => d.ServiceType == typeof(ISafeRestoreTargetApplier) && d.ImplementationType is not null)
+            .Select(d => d.ImplementationType!)
+            .ToArray();
+
+        Assert.DoesNotContain(applierEntityTypes, t => t.Name.Contains(nameof(Payment), StringComparison.OrdinalIgnoreCase));
+        Assert.Equal(6, applierEntityTypes.Length);
     }
 }

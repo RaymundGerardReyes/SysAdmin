@@ -1,5 +1,6 @@
 using System.Text;
 using EduQuest.Application.Abstractions.Persistence;
+using EduQuest.Domain.Access.Assignments;
 using EduQuest.Domain.Core.Employees;
 using EduQuest.Infrastructure.Persistence.Context;
 using Microsoft.EntityFrameworkCore;
@@ -134,6 +135,33 @@ public sealed class EmployeeRepository(EduQuestDbContext dbContext) : IEmployeeR
         var emp = coreRow.Employee;
         var dept = coreRow.Department;
 
+        // Cross-context read-only projection of Access entitlements (zero EF navigation coupling)
+        var assignments = await (
+            from a in dbContext.AccessAssignments.AsNoTracking()
+            join svc in dbContext.Services.AsNoTracking() on a.ServiceId equals svc.Id
+            join acc in dbContext.ServiceAccounts.AsNoTracking() on a.ServiceAccountId equals acc.Id
+            where a.EmployeeId == employeeId && a.Status != EmployeeAccessStatus.Removed
+            orderby svc.Name, a.GrantedAtUtc
+            select new EmployeeServiceAccessItemDto(
+                a.Id,
+                a.ServiceId,
+                svc.BusinessId.Value,
+                svc.Name,
+                a.ServiceAccountId,
+                acc.AccountIdentifier.Value,
+                acc.IsSharedAccount,
+                acc.ExternalStatus.ToString(),
+                a.AccessRole,
+                a.Status.ToString(),
+                a.GrantedAtUtc,
+                a.RowVersion))
+            .ToListAsync(ct);
+
+        var entitlements = new Employee360EntitlementsSummaryDto(
+            ActiveAssignmentCount: assignments.Count(x => x.Status == nameof(EmployeeAccessStatus.Active)),
+            PendingOffboardingCount: assignments.Count(x => x.Status == nameof(EmployeeAccessStatus.PendingOffboarding)),
+            Assignments: assignments);
+
         return new Employee360ProfileDto(
             Id: emp.Id,
             BusinessId: emp.BusinessId.Value,
@@ -154,7 +182,8 @@ public sealed class EmployeeRepository(EduQuestDbContext dbContext) : IEmployeeR
             DuplicateReviewStatus: emp.DuplicateReviewStatus.ToString(),
             PotentialDuplicateOfEmployeeId: emp.PotentialDuplicateOfEmployeeId,
             RowVersion: emp.RowVersion,
-            LinkedIdentityAccount: linkedAccount);
+            LinkedIdentityAccount: linkedAccount,
+            Entitlements: entitlements);
     }
 
     public Task AddAsync(Employee employee, CancellationToken ct) =>

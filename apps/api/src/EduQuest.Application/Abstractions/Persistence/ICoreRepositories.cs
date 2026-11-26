@@ -36,6 +36,11 @@ public sealed record Employee360LinkedAccountDto(
     bool HasGoogleIdentityBound,
     int ActiveSessionCount);
 
+public sealed record Employee360EntitlementsSummaryDto(
+    int ActiveAssignmentCount,
+    int PendingOffboardingCount,
+    IReadOnlyList<EmployeeServiceAccessItemDto> Assignments);
+
 public sealed record Employee360ProfileDto(
     Guid Id,
     string BusinessId,
@@ -56,7 +61,8 @@ public sealed record Employee360ProfileDto(
     string DuplicateReviewStatus,
     Guid? PotentialDuplicateOfEmployeeId,
     long RowVersion,
-    Employee360LinkedAccountDto? LinkedIdentityAccount);
+    Employee360LinkedAccountDto? LinkedIdentityAccount,
+    Employee360EntitlementsSummaryDto? Entitlements = null);
 
 public interface IDepartmentRepository
 {

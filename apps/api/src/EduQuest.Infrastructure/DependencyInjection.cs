@@ -7,6 +7,8 @@ using EduQuest.Infrastructure.Persistence.Context;
 using EduQuest.Infrastructure.Persistence.Governance;
 using EduQuest.Infrastructure.Persistence.Interceptors;
 using EduQuest.Infrastructure.Persistence.Outbox;
+using EduQuest.Infrastructure.Persistence.Repositories.Access;
+using EduQuest.Infrastructure.Persistence.Repositories.Billing;
 using EduQuest.Infrastructure.Persistence.Repositories.Core;
 using EduQuest.Infrastructure.Persistence.Repositories.Governance;
 using EduQuest.Infrastructure.Persistence.Repositories.Identity;
@@ -88,11 +90,19 @@ public static class DependencyInjection
         services.AddScoped<ISectionVisibilityRepository, SectionVisibilityRepository>();
         services.AddScoped<IDepartmentRepository, DepartmentRepository>();
         services.AddScoped<IEmployeeRepository, EmployeeRepository>();
+        services.AddScoped<IServiceRepository, ServiceRepository>();
+        services.AddScoped<IServiceAccountRepository, ServiceAccountRepository>();
+        services.AddScoped<IAccessAssignmentRepository, AccessAssignmentRepository>();
+        services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
+        services.AddScoped<IPaymentRepository, PaymentRepository>();
 
-        // SafeRestore pluggable entity appliers (Slices 2 & 3)
+        // SafeRestore pluggable entity appliers (Slices 2, 3 & 4; Payment explicitly excluded for ledger immutability)
         services.AddScoped<ISafeRestoreTargetApplier, ApplicationUserSafeRestoreApplier>();
         services.AddScoped<ISafeRestoreTargetApplier, DepartmentSafeRestoreApplier>();
         services.AddScoped<ISafeRestoreTargetApplier, EmployeeSafeRestoreApplier>();
+        services.AddScoped<ISafeRestoreTargetApplier, ServiceSafeRestoreApplier>();
+        services.AddScoped<ISafeRestoreTargetApplier, ServiceAccountSafeRestoreApplier>();
+        services.AddScoped<ISafeRestoreTargetApplier, SubscriptionSafeRestoreApplier>();
 
         // Security, Audit & Outbox live implementations (SchemaContract replaced in Slice 6)
         services.AddSingleton<ICloudflareAccessJwtValidator, CloudflareAccessJwtValidator>();
@@ -107,6 +117,7 @@ public static class DependencyInjection
         // Outbox processor, cross-context handlers, and background worker
         services.AddSingleton<OutboxProcessor>();
         services.AddScoped<IOutboxEventHandler, EmployeeStatusChangedOutboxHandler>();
+        services.AddScoped<IOutboxEventHandler, EmployeeOffboardingAccessFlagHandler>();
         services.AddHostedService<OutboxDispatchWorker>();
 
         return services;
