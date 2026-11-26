@@ -5,6 +5,28 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <Version>0.1.0</Version>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+
+    <!-- Single Source of Truth: read root VERSION file and split SemVer 2.0.0 cleanly -->
+    <_RootVersionFile>$([MSBuild]::GetPathOfFileAbove('VERSION', '$(MSBuildProjectDirectory)'))</_RootVersionFile>
+    <_RawSemVer Condition="Exists('$(_RootVersionFile)')">$([System.IO.File]::ReadAllText('$(_RootVersionFile)').Trim())</_RawSemVer>
+    <_RawSemVer Condition="'$(_RawSemVer)' == ''">0.1.0</_RawSemVer>
+
+    <!-- Strip optional +build metadata before computing VersionPrefix / VersionSuffix -->
+    <_PlusIndex>$(_RawSemVer.IndexOf('+'))</_PlusIndex>
+    <_SemVerNoMeta Condition="$(_PlusIndex) &gt;= 0">$(_RawSemVer.Substring(0, $(_PlusIndex)))</_SemVerNoMeta>
+    <_SemVerNoMeta Condition="$(_PlusIndex) &lt; 0">$(_RawSemVer)</_SemVerNoMeta>
+
+    <!-- Split MAJOR.MINOR.PATCH (VersionPrefix) from optional -prerelease (VersionSuffix) -->
+    <_DashIndex>$(_SemVerNoMeta.IndexOf('-'))</_DashIndex>
+    <VersionPrefix Condition="$(_DashIndex) &gt;= 0">$(_SemVerNoMeta.Substring(0, $(_DashIndex)))</VersionPrefix>
+    <VersionPrefix Condition="$(_DashIndex) &lt; 0">$(_SemVerNoMeta)</VersionPrefix>
+
+    <!-- Allow CI to override VersionSuffix via -p:VersionSuffix=dev.<sha>; otherwise inherit from VERSION -->
+    <VersionSuffix Condition="'$(VersionSuffix)' == '' and $(_DashIndex) &gt;= 0">$(_SemVerNoMeta.Substring($([MSBuild]::Add($(_DashIndex), 1))))</VersionSuffix>
+
+    <!-- Embed +sha.<git-commit> into AssemblyInformationalVersion without affecting SemVer precedence -->
+    <IncludeSourceRevisionInInformationalVersion>true</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 </Project>

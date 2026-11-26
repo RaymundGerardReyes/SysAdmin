@@ -1,0 +1,114 @@
+using EduQuest.Application.Abstractions.Persistence;
+using EduQuest.Application.Abstractions.Security;
+using EduQuest.Application.Abstractions.Sheets;
+using EduQuest.Infrastructure.Observability;
+using EduQuest.Infrastructure.Persistence;
+using EduQuest.Infrastructure.Persistence.Context;
+using EduQuest.Infrastructure.Persistence.Governance;
+using EduQuest.Infrastructure.Persistence.Interceptors;
+using EduQuest.Infrastructure.Persistence.Outbox;
+using EduQuest.Infrastructure.Persistence.Repositories.Core;
+using EduQuest.Infrastructure.Persistence.Repositories.Governance;
+using EduQuest.Infrastructure.Persistence.Repositories.Identity;
+using EduQuest.Infrastructure.Persistence.Repositories.Outbox;
+using EduQuest.Infrastructure.Security;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
+
+namespace EduQuest.Infrastructure;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddEduQuestInfrastructure(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("EduQuestDb")
+            ?? configuration["EDUQUEST_DB_CONNECTION_STRING"];
+
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            throw new InvalidOperationException(
+                "PostgreSQL connection string is missing. Supply ConnectionStrings:EduQuestDb or EDUQUEST_DB_CONNECTION_STRING via dotenvx.");
+        }
+
+        services.AddSingleton(TimeProvider.System);
+        services.AddEduQuestOpenTelemetry(configuration);
+
+        services.Configure<CloudflareAccessOptions>(
+            configuration.GetSection(CloudflareAccessOptions.SectionName));
+        services.Configure<GoogleOidcOptions>(
+            configuration.GetSection(GoogleOidcOptions.SectionName));
+        services.AddHttpClient("CloudflareAccessJwks", client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(10);
+        });
+
+        // Shared NpgsqlDataSource powers EduQuestDbContext, PostgresIdempotencyStore, OutboxRepository, and readiness probe.
+        var dataSourceBuilder = new NpgsqlDataSourceBuilder(connectionString);
+        var dataSource = dataSourceBuilder.Build();
+        services.AddSingleton(dataSource);
+
+        // Actor context (read + write views backed by a single scoped instance).
+        services.AddScoped<CurrentActorContext>();
+        services.AddScoped<ICurrentActorContext>(sp => sp.GetRequiredService<CurrentActorContext>());
+        services.AddScoped<ICurrentActorContextAccessor>(sp => sp.GetRequiredService<CurrentActorContext>());
+
+        // Register the 4 EF Core interceptors in exact non-overlapping order: 10a -> 10b -> 10c -> 10d.
+        services.AddScoped<AuditableEntityInterceptor>();
+        services.AddScoped<OptimisticConcurrencyInterceptor>();
+        services.AddScoped<SecretRedactionAuditInterceptor>();
+        services.AddScoped<DomainEventOutboxInterceptor>();
+
+        services.AddDbContext<EduQuestDbContext>((sp, options) =>
+        {
+            options.UseNpgsql(dataSource, npgsql =>
+            {
+                npgsql.MigrationsAssembly("EduQuest.Migrations");
+                npgsql.MigrationsHistoryTable("__ef_migrations_history", "public");
+                npgsql.EnableRetryOnFailure(maxRetryCount: 3, maxRetryDelay: TimeSpan.FromSeconds(5), errorCodesToAdd: null);
+            });
+
+            options.AddInterceptors(
+                sp.GetRequiredService<AuditableEntityInterceptor>(),
+                sp.GetRequiredService<OptimisticConcurrencyInterceptor>(),
+                sp.GetRequiredService<SecretRedactionAuditInterceptor>(),
+                sp.GetRequiredService<DomainEventOutboxInterceptor>());
+        });
+
+        services.AddScoped<ChangeSetAuditCollector>();
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<IIdempotencyStore, PostgresIdempotencyStore>();
+        services.AddScoped<IOutboxRepository, OutboxRepository>();
+        services.AddScoped<IApplicationUserRepository, ApplicationUserRepository>();
+        services.AddScoped<IAuditRepository, AuditRepository>();
+        services.AddScoped<IRecordVersionRepository, RecordVersionRepository>();
+        services.AddScoped<ISectionVisibilityRepository, SectionVisibilityRepository>();
+        services.AddScoped<IDepartmentRepository, DepartmentRepository>();
+        services.AddScoped<IEmployeeRepository, EmployeeRepository>();
+
+        // SafeRestore pluggable entity appliers (Slices 2 & 3)
+        services.AddScoped<ISafeRestoreTargetApplier, ApplicationUserSafeRestoreApplier>();
+        services.AddScoped<ISafeRestoreTargetApplier, DepartmentSafeRestoreApplier>();
+        services.AddScoped<ISafeRestoreTargetApplier, EmployeeSafeRestoreApplier>();
+
+        // Security, Audit & Outbox live implementations (SchemaContract replaced in Slice 6)
+        services.AddSingleton<ICloudflareAccessJwtValidator, CloudflareAccessJwtValidator>();
+        services.AddSingleton<IGoogleOidcTokenValidator, GoogleOidcHandler>();
+        services.AddSingleton<ISecretVaultResolver, SecretVaultResolver>();
+        services.AddScoped<ResourcePolicyEvaluator>();
+        services.AddScoped<ISessionRevocationChecker, PostgresSessionRevocationChecker>();
+        services.AddScoped<IServerAuthorizationService, ServerAuthorizationService>();
+        services.AddScoped<IAuditTrailWriter, PostgresAuditTrailWriter>();
+        services.AddScoped<ISchemaContractDetector, FailClosedSchemaContractDetector>();
+
+        // Outbox processor, cross-context handlers, and background worker
+        services.AddSingleton<OutboxProcessor>();
+        services.AddScoped<IOutboxEventHandler, EmployeeStatusChangedOutboxHandler>();
+        services.AddHostedService<OutboxDispatchWorker>();
+
+        return services;
+    }
+}

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="..\EduQuest.Application\EduQuest.Application.csproj" />
+    <ProjectReference Include="..\EduQuest.Infrastructure\EduQuest.Infrastructure.csproj" />
+    <ProjectReference Include="..\EduQuest.Migrations\EduQuest.Migrations.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

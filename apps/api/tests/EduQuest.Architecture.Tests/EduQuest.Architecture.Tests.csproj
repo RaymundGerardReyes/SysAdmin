@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\EduQuest.Api\EduQuest.Api.csproj" />
+    <ProjectReference Include="..\..\src\EduQuest.Application\EduQuest.Application.csproj" />
+    <ProjectReference Include="..\..\src\EduQuest.Domain\EduQuest.Domain.csproj" />
+    <ProjectReference Include="..\..\src\EduQuest.Infrastructure\EduQuest.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\EduQuest.Migrations\EduQuest.Migrations.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="NetArchTest.eNhancedEdition" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

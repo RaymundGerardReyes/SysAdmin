@@ -1,0 +1,211 @@
+name: EduQuest API — CI & Staging CD
+
+on:
+  pull_request:
+    branches: [main, SystemAdmin-Internal]
+    paths:
+      - 'apps/api/**'
+      - 'infra/**'
+      - 'security/**'
+      - 'Directory.Build.props'
+      - 'Directory.Packages.props'
+      - 'global.json'
+      - 'VERSION'
+      - '.github/workflows/api-ci-staging.yml'
+  push:
+    branches: [main, SystemAdmin-Internal]
+    paths:
+      - 'apps/api/**'
+      - 'infra/**'
+      - 'security/**'
+      - 'Directory.Build.props'
+      - 'Directory.Packages.props'
+      - 'global.json'
+      - 'VERSION'
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: api-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  change-filter-and-hygiene:
+    runs-on: ubuntu-latest
+    outputs:
+      migrations_changed: ${{ steps.filter.outputs.migrations }}
+      api_changed: ${{ steps.filter.outputs.api }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Detect specific changed scopes
+        uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            api:
+              - 'apps/api/**'
+              - 'Directory.Build.props'
+              - 'Directory.Packages.props'
+              - 'global.json'
+            migrations:
+              - 'apps/api/src/EduQuest.Domain/**'
+              - 'apps/api/src/EduQuest.Infrastructure/Persistence/**'
+              - 'apps/api/src/EduQuest.Migrations/**'
+
+      - name: Enforce dotenvx secret guard
+        run: bash security/scanners/dotenvx-precommit-guard.sh --ci
+
+      - name: Validate SemVer 2.0.0 VERSION file
+        run: |
+          APP_VER="$(tr -d '[:space:]' < VERSION)"
+          if [[ ! "$APP_VER" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$ ]]; then
+            echo "Invalid SemVer 2.0.0 in VERSION: $APP_VER" >&2
+            exit 1
+          fi
+
+  build-test-and-migration-gate:
+    needs: change-filter-and-hygiene
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: eduquest_ci
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_ephemeral_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d eduquest_ci"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restore & Build Release (TreatWarningsAsErrors=true)
+        run: |
+          dotnet restore apps/api/src/EduQuest.Api/EduQuest.Api.csproj
+          dotnet build apps/api/src/EduQuest.Api/EduQuest.Api.csproj \
+            -c Release --no-restore -p:CI=true -p:SourceRevisionId=${{ github.sha }}
+
+      - name: Run Automated Test Projects (when present)
+        run: |
+          shopt -s globstar nullglob
+          TEST_PROJS=(apps/api/tests/**/*.csproj)
+          if (( ${#TEST_PROJS[@]} > 0 )); then
+            for proj in "${TEST_PROJS[@]}"; do
+              dotnet test "$proj" -c Release --logger "trx;LogFileName=results.trx"
+            done
+          else
+            echo "::notice::No test projects found yet under apps/api/tests/. Add Slice 1 test suite before v0.1.0 release."
+          fi
+
+      - name: NuGet Vulnerability Gate (Fail on High/Critical)
+        run: |
+          dotnet list apps/api/src/EduQuest.Api/EduQuest.Api.csproj package --vulnerable --include-transitive \
+            | tee vuln-report.txt
+          if grep -qE "Critical|High" vuln-report.txt; then
+            echo "High or Critical NuGet vulnerability detected." >&2
+            exit 1
+          fi
+
+      - name: EF Core Model Drift & Live Migration Dry-Run against PostgreSQL 17
+        env:
+          EDUQUEST_DB_CONNECTION_STRING: "Host=localhost;Port=5432;Database=eduquest_ci;Username=postgres;Password=ci_ephemeral_password"
+        run: |
+          dotnet tool install --global dotnet-ef --version 10.0.0
+          export PATH="$PATH:$HOME/.dotnet/tools"
+
+          dotnet ef migrations has-pending-model-changes \
+            --project apps/api/src/EduQuest.Migrations/EduQuest.Migrations.csproj \
+            --startup-project apps/api/src/EduQuest.Api/EduQuest.Api.csproj \
+            --configuration Release --no-build
+
+          dotnet ef database update \
+            --project apps/api/src/EduQuest.Migrations/EduQuest.Migrations.csproj \
+            --startup-project apps/api/src/EduQuest.Api/EduQuest.Api.csproj \
+            --configuration Release --no-build
+
+          dotnet ef migrations script --idempotent \
+            --project apps/api/src/EduQuest.Migrations/EduQuest.Migrations.csproj \
+            --startup-project apps/api/src/EduQuest.Api/EduQuest.Api.csproj \
+            --configuration Release --no-build \
+            --output migration-preview.sql
+
+      - name: Upload Idempotent SQL Migration Review Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ef-migration-sql-${{ github.sha }}
+          path: migration-preview.sql
+          retention-days: 14
+
+  publish-and-deploy-staging:
+    needs: build-test-and-migration-gate
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: staging
+    outputs:
+      api_digest: ${{ steps.images.outputs.api_digest }}
+      migrator_digest: ${{ steps.images.outputs.migrator_digest }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & Push Immutable SHA Images
+        id: images
+        run: |
+          APP_VER="$(tr -d '[:space:]' < VERSION)"
+          SHORT_SHA="${GITHUB_SHA::7}"
+          REPO="ghcr.io/${GITHUB_REPOSITORY,,}"
+
+          docker buildx build -f apps/api/Dockerfile --target api \
+            --build-arg APP_VERSION="${APP_VER}-dev.${SHORT_SHA}" \
+            --build-arg GIT_SHA="${GITHUB_SHA}" \
+            -t "${REPO}/eduquest-api:sha-${SHORT_SHA}" \
+            --metadata-file api-meta.json --push .
+
+          docker buildx build -f apps/api/Dockerfile --target migrator \
+            --build-arg APP_VERSION="${APP_VER}-dev.${SHORT_SHA}" \
+            --build-arg GIT_SHA="${GITHUB_SHA}" \
+            -t "${REPO}/eduquest-migrator:sha-${SHORT_SHA}" \
+            --metadata-file migrator-meta.json --push .
+
+          API_DIGEST="${REPO}/eduquest-api@$(jq -r '.["containerimage.digest"]' api-meta.json)"
+          MIG_DIGEST="${REPO}/eduquest-migrator@$(jq -r '.["containerimage.digest"]' migrator-meta.json)"
+          echo "api_digest=${API_DIGEST}" >> "$GITHUB_OUTPUT"
+          echo "migrator_digest=${MIG_DIGEST}" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy Verified Digests to Staging Host via SSH
+        if: vars.STAGING_DEPLOY_ENABLED == 'true'
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.STAGING_SSH_KEY }}
+          STAGING_HOST: ${{ secrets.STAGING_HOST }}
+          STAGING_USER: ${{ secrets.STAGING_USER }}
+          API_DIGEST: ${{ steps.images.outputs.api_digest }}
+          MIGRATOR_DIGEST: ${{ steps.images.outputs.migrator_digest }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -H "$STAGING_HOST" >> ~/.ssh/known_hosts
+
+          scp -i ~/.ssh/id_deploy \
+            infra/compose/compose.staging.yaml \
+            infra/scripts/deploy-api.sh \
+            "${STAGING_USER}@${STAGING_HOST}:/opt/eduquest/staging/"
+
+          ssh -i ~/.ssh/id_deploy "${STAGING_USER}@${STAGING_HOST}" \
+            "chmod +x /opt/eduquest/staging/deploy-api.sh && /opt/eduquest/staging/deploy-api.sh /opt/eduquest/staging/compose.staging.yaml '${API_DIGEST}' '${MIGRATOR_DIGEST}' /var/lib/eduquest/staging '${GITHUB_SHA::7}'"

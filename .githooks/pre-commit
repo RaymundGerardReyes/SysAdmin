@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+exec ./security/scanners/dotenvx-precommit-guard.sh

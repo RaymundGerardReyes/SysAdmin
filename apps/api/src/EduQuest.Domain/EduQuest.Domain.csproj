@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Pure domain kernel: zero project references and zero NuGet packages. -->
+</Project>
