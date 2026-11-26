@@ -381,6 +381,21 @@ public sealed class AccessAndBillingIntegrationTests(PostgresTestFixture fixture
         Assert.NotNull(history);
         Assert.Equal(2, history!.Items.Count);
         Assert.Equal(0m, history.Items.Sum(i => i.Amount));
+
+        // 7. Verify PostgreSQL least-privilege append-only enforcement under eduquest_app (SQLSTATE 42501 insufficient_privilege)
+        await using (var conn = await fixture.DataSource.OpenConnectionAsync())
+        await using (var tx = await conn.BeginTransactionAsync())
+        {
+            await using (var roleCmd = new Npgsql.NpgsqlCommand("SET LOCAL ROLE eduquest_app;", conn, tx))
+            {
+                await roleCmd.ExecuteNonQueryAsync();
+            }
+
+            await using var mutatePaymentCmd = new Npgsql.NpgsqlCommand(
+                "UPDATE billing.payments SET payment_method = 'Tampered';", conn, tx);
+            var pgEx = await Assert.ThrowsAsync<Npgsql.PostgresException>(() => mutatePaymentCmd.ExecuteNonQueryAsync());
+            Assert.Equal("42501", pgEx.SqlState);
+        }
     }
 
     private sealed class StaticAccessBillingJwtValidator : ICloudflareAccessJwtValidator

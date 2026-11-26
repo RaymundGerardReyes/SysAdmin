@@ -11,8 +11,16 @@ using EduQuest.Infrastructure;
 using EduQuest.Infrastructure.Observability;
 using EduQuest.Infrastructure.Security;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
+var isOpenApiExport = args.Contains("--export-openapi", StringComparer.Ordinal);
+if (isOpenApiExport)
+{
+    builder.Configuration["ConnectionStrings:EduQuestDb"] ??=
+        "Host=localhost;Port=5432;Database=openapi_export;Username=postgres;Password=openapi_export";
+    builder.Configuration["Security:CloudflareAccess:RequireCloudflareJwt"] = "false";
+}
 
 builder.Host.UseDefaultServiceProvider((_, options) =>
 {
@@ -24,6 +32,10 @@ builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 builder.Services.AddEduQuestApplication();
 builder.Services.AddEduQuestInfrastructure(builder.Configuration);
+if (isOpenApiExport)
+{
+    builder.Services.RemoveAll<IHostedService>();
+}
 
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
@@ -53,7 +65,7 @@ app.UseMiddleware<UnderstandableExceptionMiddleware>();
 app.UseMiddleware<CloudflareRealIpAndJwtMiddleware>();
 app.UseMiddleware<SessionRevocationValidationMiddleware>();
 
-if (app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment() || isOpenApiExport)
 {
     app.MapOpenApi();
 }
@@ -71,6 +83,29 @@ app.MapServiceAccountEndpoints();
 app.MapAccessAssignmentEndpoints();
 app.MapSubscriptionEndpoints();
 app.MapPaymentEndpoints();
+
+var exportIdx = Array.IndexOf(args, "--export-openapi");
+if (exportIdx >= 0 && exportIdx + 1 < args.Length)
+{
+    var outputPath = Path.GetFullPath(args[exportIdx + 1]);
+    Directory.CreateDirectory(Path.GetDirectoryName(outputPath)!);
+    app.Urls.Clear();
+    app.Urls.Add("http://127.0.0.1:0");
+    await app.StartAsync();
+    try
+    {
+        var address = app.Urls.First();
+        using var http = new HttpClient { BaseAddress = new Uri(address) };
+        var openApiJson = await http.GetStringAsync("/openapi/v1.json");
+        await File.WriteAllTextAsync(outputPath, openApiJson);
+    }
+    finally
+    {
+        await app.StopAsync();
+    }
+
+    return;
+}
 
 await app.RunAsync();
 

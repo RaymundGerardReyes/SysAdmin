@@ -1,0 +1,10 @@
+# Dotenvx configuration for EduQuest API (.NET 10)
+# Never commit .env.keys; commit only dotenvx-encrypted .env.<environment> files or .env.example.
+version: 1
+environments:
+  development:
+    path: .env
+  staging:
+    path: .env.staging
+  production:
+    path: .env.production

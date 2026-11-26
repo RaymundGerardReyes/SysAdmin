@@ -104,7 +104,7 @@ public sealed class CloudflareRealIpAndJwtMiddleware(
 
     private bool IsBypassedRoute(PathString path) =>
         path.StartsWithSegments("/health") ||
-        (environment.IsDevelopment() && path.StartsWithSegments("/openapi"));
+        ((environment.IsDevelopment() || !_options.RequireCloudflareJwt) && path.StartsWithSegments("/openapi"));
 
     private static async Task WriteUnauthorizedAsync(HttpContext context, string errorCode, string detail)
     {
