@@ -6,6 +6,12 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-11-27
+### Added
+- `Migration` bounded context (`migration` schema) across Domain, Application, Infrastructure, and Minimal API (`ContractEndpoints`, `RehearsalEndpoints`, `LoginRegistrySyncEndpoints`), including `ContractRegistrySnapshot`, `DataQualityException`, `MigrationRun`, `SourceRecordProvenance`, `LoginRegistryShadowRow`, `ReconciliationEquationPolicy`, and `MigrationControlPlaneIntegrationTests`.
+- Live Google Sheets schema contract registry & detector (`SchemaContractRegistry`, `SchemaContractDetector` with permanent `ThirdPartyLegacyV1` hard-block), read-only versioned adapters, `LoginRegistryDiffEngine`, `LoginRegistrySheetSynchronizer`, and `LoginRegistryFastSyncWorker` / `LoginRegistryFullReconcileWorker`.
+- `apps/sheets-legacy` Phases 0–6 (`EQ0_*` through `EQ6_*`) V8 Google Apps Script read-only pipeline (`spreadsheets.readonly` scope, zero sheet mutations).
+
 ## [0.5.0] - 2026-11-27
 ### Added
 - `Notifications` bounded context (`notifications` schema) across Domain, Application, Infrastructure, and Minimal API (`NotificationEndpoints`), including `NotificationRule`, deduplicated `Notification`, append-only `NotificationDelivery`, 6 Outbox domain-event subscribers, and `FutureDueNotificationSchedulerWorker`.
