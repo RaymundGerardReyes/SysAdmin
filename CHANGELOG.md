@@ -6,6 +6,14 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-26
+### Added
+- `Access` bounded context (`access` schema) across Domain, Application, Infrastructure, and Minimal API (`ServiceEndpoints`, `ServiceAccountEndpoints`, `AccessAssignmentEndpoints`), including `SharedAccountProtectionPolicy`, `CredentialVaultReference` pointers, and `EmployeeOffboardingAccessFlagHandler` (`Core -> Outbox -> Access`).
+- `Employee360Profile` entitlement projection (`ActiveAssignmentCount`, `PendingOffboardingCount`, and active/pending-offboarding `AccessAssignment` items).
+- `Billing` bounded context (`billing` schema) across Domain, Application, Infrastructure, and Minimal API (`SubscriptionEndpoints`, `PaymentEndpoints`), including `BillingDueStatusCalculator`, `UnverifiedDueDateCannotBeMarkedPaidRule`, `Money` (`numeric(18,4)` + ISO-4217 currency), and strictly append-only `Payment` ledger with compensating `VoidEntry` rows.
+- `ISafeRestoreTargetApplier` implementations for `Service`, `ServiceAccount`, and `Subscription` (explicitly excluding `Payment`, enforced by `SafeRestoreAppliers_ShouldExcludeAppendOnlyPaymentLedger`).
+- EF Core migration `AddAccessAndBilling` with role-guarded `REVOKE UPDATE, DELETE, TRUNCATE ON billing.payments FROM eduquest_app`, plus `AccessAndBillingIntegrationTests`.
+
 ## [0.3.0] - 2026-11-26
 ### Added
 - `Governance` bounded context (`governance` schema) across Domain, Application, Infrastructure, and Minimal API (`AuditEndpoints`, `SafeRestoreEndpoints`, `SectionVisibilityEndpoints`), with `SecretRedactionAuditInterceptor` and `GovernanceBackboneIntegrationTests`.
