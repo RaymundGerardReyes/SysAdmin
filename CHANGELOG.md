@@ -6,6 +6,13 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-27
+### Added
+- `Notifications` bounded context (`notifications` schema) across Domain, Application, Infrastructure, and Minimal API (`NotificationEndpoints`), including `NotificationRule`, deduplicated `Notification`, append-only `NotificationDelivery`, 6 Outbox domain-event subscribers, and `FutureDueNotificationSchedulerWorker`.
+- `NotificationRuleSafeRestoreApplier` registered for SafeRestore while excluding `NotificationDelivery` (enforced by Architecture tests).
+- `Reporting` read model (`PostgresRankedSearchService` + `RankedSearchEndpoints` + `BatchedReportingSheetExporter`) with authorization-first SQL `tsvector`/trigram 5-tier search, `DocumentSectionVisibility` SQL pushdown, and workspace `OverviewDashboardDto` KPI aggregations.
+- EF Core migration `AddNotificationsAndReporting` (`pg_trgm`, GIN FTS/trigram indexes, and role-guarded append-only `notification_deliveries` revoke) + `NotificationsAndSearchIntegrationTests`.
+
 ## [0.4.1] - 2026-11-27
 ### Added
 - Deterministic CLI OpenAPI 3.x document export (`--export-openapi <path>` in `Program.cs` -> `apps/api/openapi/eduquest-api.v1.json`) and `OpenApiContractVerificationTests` in `EduQuest.Architecture.Tests`.
