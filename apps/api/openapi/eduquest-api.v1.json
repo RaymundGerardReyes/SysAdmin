@@ -6,7 +6,7 @@
   },
   "servers": [
     {
-      "url": "http://127.0.0.1:23613/"
+      "url": "http://127.0.0.1:18784/"
     }
   ],
   "paths": {
@@ -2432,6 +2432,428 @@
           }
         }
       }
+    },
+    "/api/v1/migration/contracts": {
+      "get": {
+        "tags": [
+          "Migration.ContractsAndQuality"
+        ],
+        "operationId": "ListContractStatuses",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ContractRegistryStatusDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/migration/contracts/safety-gate": {
+      "post": {
+        "tags": [
+          "Migration.ContractsAndQuality"
+        ],
+        "operationId": "ExecuteContractSafetyGate",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SafetyGateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractSafetyGateResultDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/migration/contracts/inventory": {
+      "post": {
+        "tags": [
+          "Migration.ContractsAndQuality"
+        ],
+        "operationId": "RunWorkbookInventory",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InventoryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkbookInventoryReportDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/migration/quality-exceptions": {
+      "get": {
+        "tags": [
+          "Migration.ContractsAndQuality"
+        ],
+        "operationId": "ListQualityExceptions",
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "blockingOnly",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "disposition",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/QualityDisposition"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CursorPageOfDataQualityExceptionDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/migration/quality-exceptions/profile": {
+      "post": {
+        "tags": [
+          "Migration.ContractsAndQuality"
+        ],
+        "operationId": "RunDataQualityProfiler",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QualityProfilerRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataQualityProfileResultDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/migration/quality-exceptions/{exceptionId}/triage": {
+      "post": {
+        "tags": [
+          "Migration.ContractsAndQuality"
+        ],
+        "operationId": "TriageQualityException",
+        "parameters": [
+          {
+            "name": "exceptionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TriageExceptionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataQualityExceptionDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/migration/rehearsals": {
+      "get": {
+        "tags": [
+          "Migration.Rehearsals"
+        ],
+        "operationId": "GetMigrationReconciliationReport",
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MigrationReconciliationScorecardDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Migration.Rehearsals"
+        ],
+        "operationId": "ExecuteMigrationRehearsal",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExecuteRehearsalRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MigrationReconciliationScorecardDto"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition Failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/migration/login-registry-sync/health": {
+      "get": {
+        "tags": [
+          "Migration.LoginRegistrySync"
+        ],
+        "operationId": "GetLoginRegistrySyncHealth",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginRegistrySyncHealthDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/migration/login-registry-sync/run": {
+      "post": {
+        "tags": [
+          "Migration.LoginRegistrySync"
+        ],
+        "operationId": "SyncLoginRegistrySheet",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TriggerSyncRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginRegistrySyncResultDto"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2581,6 +3003,80 @@
       },
       "BillingVerificationStatus": {
         "type": "integer"
+      },
+      "ContractRegistryStatusDto": {
+        "required": [
+          "contractKey",
+          "sheetTabName",
+          "contractVersion",
+          "expectedFingerprint",
+          "observedFingerprint",
+          "status",
+          "evaluatedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "contractKey": {
+            "type": "string"
+          },
+          "sheetTabName": {
+            "type": "string"
+          },
+          "contractVersion": {
+            "type": "string"
+          },
+          "expectedFingerprint": {
+            "type": "string"
+          },
+          "observedFingerprint": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "evaluatedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ContractSafetyGateResultDto": {
+        "required": [
+          "contractKey",
+          "sheetTabName",
+          "observedFingerprint",
+          "expectedFingerprint",
+          "status",
+          "safetyVerdict",
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "contractKey": {
+            "type": "string"
+          },
+          "sheetTabName": {
+            "type": "string"
+          },
+          "observedFingerprint": {
+            "type": "string"
+          },
+          "expectedFingerprint": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "safetyVerdict": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
       },
       "CreateDepartmentRequest": {
         "required": [
@@ -2863,6 +3359,31 @@
           }
         }
       },
+      "CursorPageOfDataQualityExceptionDto": {
+        "required": [
+          "items",
+          "nextCursor",
+          "hasMore"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataQualityExceptionDto"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "hasMore": {
+            "type": "boolean"
+          }
+        }
+      },
       "CursorPageOfDepartmentDto": {
         "required": [
           "items",
@@ -2985,6 +3506,132 @@
           },
           "hasMore": {
             "type": "boolean"
+          }
+        }
+      },
+      "DataQualityExceptionDto": {
+        "required": [
+          "id",
+          "migrationRunId",
+          "ruleCode",
+          "severity",
+          "sourceSheetName",
+          "sourceRowNumber",
+          "sourceBusinessKey",
+          "fieldName",
+          "description",
+          "isBlocking",
+          "disposition",
+          "resolutionNotes",
+          "resolvedAtUtc",
+          "rowVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "migrationRunId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "ruleCode": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          },
+          "sourceSheetName": {
+            "type": "string"
+          },
+          "sourceRowNumber": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "sourceBusinessKey": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "fieldName": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "isBlocking": {
+            "type": "boolean"
+          },
+          "disposition": {
+            "type": "string"
+          },
+          "resolutionNotes": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "resolvedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "rowVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
+      },
+      "DataQualityProfileResultDto": {
+        "required": [
+          "totalFindingsRecorded",
+          "blockingCount",
+          "warningCount",
+          "gateVerdict"
+        ],
+        "type": "object",
+        "properties": {
+          "totalFindingsRecorded": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "blockingCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "warningCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "gateVerdict": {
+            "type": "string"
           }
         }
       },
@@ -3761,6 +4408,75 @@
       "EmploymentStatus": {
         "type": "integer"
       },
+      "ExecuteRehearsalRequest": {
+        "required": [
+          "workbookId",
+          "contractKey",
+          "manifestHash",
+          "isDryRun",
+          "sourceRowCount",
+          "stagedValidCount",
+          "quarantinedExceptionCount",
+          "skippedEmptyCount",
+          "provenanceSample"
+        ],
+        "type": "object",
+        "properties": {
+          "workbookId": {
+            "type": "string"
+          },
+          "contractKey": {
+            "type": "string"
+          },
+          "manifestHash": {
+            "type": "string"
+          },
+          "isDryRun": {
+            "type": "boolean"
+          },
+          "sourceRowCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "stagedValidCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "quarantinedExceptionCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "skippedEmptyCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "provenanceSample": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ProvenanceInputDto"
+            }
+          }
+        }
+      },
       "ExternalAccountStatus": {
         "type": "integer"
       },
@@ -4082,6 +4798,123 @@
           }
         }
       },
+      "InventoryRequest": {
+        "required": [
+          "workbookId",
+          "tabs"
+        ],
+        "type": "object",
+        "properties": {
+          "workbookId": {
+            "type": "string"
+          },
+          "tabs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkbookTabInventoryInput"
+            }
+          }
+        }
+      },
+      "LoginRegistrySheetEntry": {
+        "required": [
+          "userBusinessId",
+          "email",
+          "desiredEnabled"
+        ],
+        "type": "object",
+        "properties": {
+          "userBusinessId": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "desiredEnabled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "LoginRegistrySyncHealthDto": {
+        "required": [
+          "trackedShadowRowCount",
+          "lastObservedAtUtc",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "trackedShadowRowCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "lastObservedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "LoginRegistrySyncResultDto": {
+        "required": [
+          "mode",
+          "observedRows",
+          "updatedShadowRows",
+          "updatedUsers",
+          "revokedSessions",
+          "completedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string"
+          },
+          "observedRows": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "updatedShadowRows": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "updatedUsers": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "revokedSessions": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "completedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "MarkReadRequest": {
         "required": [
           "dismiss",
@@ -4099,6 +4932,97 @@
               "string"
             ],
             "format": "int64"
+          }
+        }
+      },
+      "MigrationReconciliationScorecardDto": {
+        "required": [
+          "runId",
+          "workbookId",
+          "manifestHash",
+          "isDryRun",
+          "sourceRowCount",
+          "stagedValidCount",
+          "quarantinedExceptionCount",
+          "skippedEmptyCount",
+          "unresolvedBlockingCount",
+          "isCountEquationBalanced",
+          "status",
+          "summaryNotes",
+          "startedAtUtc",
+          "completedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workbookId": {
+            "type": "string"
+          },
+          "manifestHash": {
+            "type": "string"
+          },
+          "isDryRun": {
+            "type": "boolean"
+          },
+          "sourceRowCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "stagedValidCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "quarantinedExceptionCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "skippedEmptyCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "unresolvedBlockingCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "isCountEquationBalanced": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "summaryNotes": {
+            "type": "string"
+          },
+          "startedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completedAtUtc": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -4653,6 +5577,38 @@
           }
         }
       },
+      "ProvenanceInputDto": {
+        "required": [
+          "sourceSheetName",
+          "sourceRowNumber",
+          "sourceRowHash",
+          "targetEntityType",
+          "targetBusinessId"
+        ],
+        "type": "object",
+        "properties": {
+          "sourceSheetName": {
+            "type": "string"
+          },
+          "sourceRowNumber": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "sourceRowHash": {
+            "type": "string"
+          },
+          "targetEntityType": {
+            "type": "string"
+          },
+          "targetBusinessId": {
+            "type": "string"
+          }
+        }
+      },
       "ProviderVerificationRecordedDto": {
         "required": [
           "serviceAccountId",
@@ -4689,6 +5645,78 @@
       },
       "ProviderVerificationStatus": {
         "type": "integer"
+      },
+      "QualityDisposition": {
+        "type": "integer"
+      },
+      "QualityExceptionInput": {
+        "required": [
+          "ruleCode",
+          "severity",
+          "sourceSheetName",
+          "sourceRowNumber",
+          "sourceBusinessKey",
+          "fieldName",
+          "description",
+          "isBlocking"
+        ],
+        "type": "object",
+        "properties": {
+          "ruleCode": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          },
+          "sourceSheetName": {
+            "type": "string"
+          },
+          "sourceRowNumber": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "sourceBusinessKey": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "fieldName": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "isBlocking": {
+            "type": "boolean"
+          }
+        }
+      },
+      "QualityProfilerRequest": {
+        "required": [
+          "migrationRunId",
+          "findings"
+        ],
+        "type": "object",
+        "properties": {
+          "migrationRunId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QualityExceptionInput"
+            }
+          }
+        }
       },
       "RankedSearchHitDto": {
         "required": [
@@ -5123,6 +6151,28 @@
           "restoredAtUtc": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "SafetyGateRequest": {
+        "required": [
+          "contractKey",
+          "sheetTabName",
+          "observedHeaders"
+        ],
+        "type": "object",
+        "properties": {
+          "contractKey": {
+            "type": "string"
+          },
+          "sheetTabName": {
+            "type": "string"
+          },
+          "observedHeaders": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -5599,6 +6649,58 @@
           }
         }
       },
+      "TriageExceptionRequest": {
+        "required": [
+          "disposition",
+          "resolutionNotes",
+          "expectedRowVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "disposition": {
+            "$ref": "#/components/schemas/QualityDisposition"
+          },
+          "resolutionNotes": {
+            "type": "string"
+          },
+          "expectedRowVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
+      },
+      "TriggerSyncRequest": {
+        "required": [
+          "mode",
+          "spreadsheetId",
+          "inlineEntries"
+        ],
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string"
+          },
+          "spreadsheetId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "inlineEntries": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/LoginRegistrySheetEntry"
+            }
+          }
+        }
+      },
       "UpdateDepartmentRequest": {
         "required": [
           "name",
@@ -5822,6 +6924,110 @@
             "type": "string"
           }
         }
+      },
+      "WorkbookInventoryReportDto": {
+        "required": [
+          "workbookId",
+          "totalTabs",
+          "totalRows",
+          "inspectedAtUtc",
+          "tabs"
+        ],
+        "type": "object",
+        "properties": {
+          "workbookId": {
+            "type": "string"
+          },
+          "totalTabs": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "totalRows": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "inspectedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "tabs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkbookTabInventoryResultDto"
+            }
+          }
+        }
+      },
+      "WorkbookTabInventoryInput": {
+        "required": [
+          "tabName",
+          "contractKey",
+          "headers",
+          "nonEmptyRowCount"
+        ],
+        "type": "object",
+        "properties": {
+          "tabName": {
+            "type": "string"
+          },
+          "contractKey": {
+            "type": "string"
+          },
+          "headers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "nonEmptyRowCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "WorkbookTabInventoryResultDto": {
+        "required": [
+          "tabName",
+          "contractKey",
+          "headerFingerprint",
+          "nonEmptyRowCount",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "tabName": {
+            "type": "string"
+          },
+          "contractKey": {
+            "type": "string"
+          },
+          "headerFingerprint": {
+            "type": "string"
+          },
+          "nonEmptyRowCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
       }
     }
   },
@@ -5870,6 +7076,15 @@
     },
     {
       "name": "Reporting"
+    },
+    {
+      "name": "Migration.ContractsAndQuality"
+    },
+    {
+      "name": "Migration.Rehearsals"
+    },
+    {
+      "name": "Migration.LoginRegistrySync"
     }
   ]
 }

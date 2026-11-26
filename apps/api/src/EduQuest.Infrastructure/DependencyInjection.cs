@@ -2,7 +2,10 @@ using EduQuest.Application.Abstractions.Persistence;
 using EduQuest.Application.Abstractions.Security;
 using EduQuest.Application.Abstractions.Sheets;
 using EduQuest.Infrastructure.BackgroundWorkers;
+using EduQuest.Infrastructure.GoogleSheets;
+using EduQuest.Infrastructure.GoogleSheets.Contracts;
 using EduQuest.Infrastructure.GoogleSheets.Reporting;
+using EduQuest.Infrastructure.GoogleSheets.Synchronization;
 using EduQuest.Infrastructure.Observability;
 using EduQuest.Infrastructure.Persistence;
 using EduQuest.Infrastructure.Persistence.Context;
@@ -15,6 +18,7 @@ using EduQuest.Infrastructure.Persistence.Repositories.Billing;
 using EduQuest.Infrastructure.Persistence.Repositories.Core;
 using EduQuest.Infrastructure.Persistence.Repositories.Governance;
 using EduQuest.Infrastructure.Persistence.Repositories.Identity;
+using EduQuest.Infrastructure.Persistence.Repositories.Migration;
 using EduQuest.Infrastructure.Persistence.Repositories.Notifications;
 using EduQuest.Infrastructure.Persistence.Repositories.Outbox;
 using EduQuest.Infrastructure.Security;
@@ -100,8 +104,11 @@ public static class DependencyInjection
         services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
         services.AddScoped<IPaymentRepository, PaymentRepository>();
         services.AddScoped<INotificationRepository, NotificationRepository>();
+        services.AddScoped<IMigrationRepository, MigrationRepository>();
         services.AddScoped<IReportingSearchService, PostgresRankedSearchService>();
         services.AddScoped<IReportingSheetExporter, BatchedReportingSheetExporter>();
+        services.AddSingleton<IReadOnlySheetGateway, ReadOnlySheetGateway>();
+        services.AddScoped<ILoginRegistrySyncService, LoginRegistrySheetSynchronizer>();
 
         // SafeRestore pluggable entity appliers (Slices 2-5; Payment & NotificationDelivery explicitly excluded)
         services.AddScoped<ISafeRestoreTargetApplier, ApplicationUserSafeRestoreApplier>();
@@ -120,7 +127,7 @@ public static class DependencyInjection
         services.AddScoped<ISessionRevocationChecker, PostgresSessionRevocationChecker>();
         services.AddScoped<IServerAuthorizationService, ServerAuthorizationService>();
         services.AddScoped<IAuditTrailWriter, PostgresAuditTrailWriter>();
-        services.AddScoped<ISchemaContractDetector, FailClosedSchemaContractDetector>();
+        services.AddScoped<ISchemaContractDetector, SchemaContractDetector>();
 
         // Outbox processor, cross-context handlers, and background workers
         services.AddSingleton<OutboxProcessor>();
@@ -134,6 +141,8 @@ public static class DependencyInjection
         services.AddScoped<IOutboxEventHandler, PaymentVoidedNotificationOutboxHandler>();
         services.AddHostedService<OutboxDispatchWorker>();
         services.AddHostedService<FutureDueNotificationSchedulerWorker>();
+        services.AddHostedService<LoginRegistryFastSyncWorker>();
+        services.AddHostedService<LoginRegistryFullReconcileWorker>();
 
         return services;
     }
