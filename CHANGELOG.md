@@ -6,6 +6,12 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-11-27
+### Added
+- Deterministic CLI OpenAPI 3.x document export (`--export-openapi <path>` in `Program.cs` -> `apps/api/openapi/eduquest-api.v1.json`) and `OpenApiContractVerificationTests` in `EduQuest.Architecture.Tests`.
+- Dual-mode `PostgresTestFixture` supporting both `Testcontainers.PostgreSql` and native PostgreSQL 17 (`EDUQUEST_TEST_POSTGRES_ADMIN_CONNECTION_STRING`) with live `eduquest_app` append-only SQLSTATE `42501` verification on `billing.payments`.
+- Populated `apps/api/Dotenvxfile` and ignored local `*.zip` archives in `.gitignore`.
+
 ## [0.4.0] - 2026-11-26
 ### Added
 - `Access` bounded context (`access` schema) across Domain, Application, Infrastructure, and Minimal API (`ServiceEndpoints`, `ServiceAccountEndpoints`, `AccessAssignmentEndpoints`), including `SharedAccountProtectionPolicy`, `CredentialVaultReference` pointers, and `EmployeeOffboardingAccessFlagHandler` (`Core -> Outbox -> Access`).
