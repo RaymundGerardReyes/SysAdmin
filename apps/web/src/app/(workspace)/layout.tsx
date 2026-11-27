@@ -1,0 +1,20 @@
+import type { ReactNode } from 'react';
+import { resolveServerSession } from '@/lib/auth/session.server';
+import { WorkspaceSidebar } from '@/components/navigation/workspace-sidebar';
+import { TopCommandBar } from '@/components/navigation/top-command-bar';
+
+export default async function WorkspaceLayout({ children }: { readonly children: ReactNode }) {
+  const session = await resolveServerSession();
+
+  return (
+    <div className="eq-workspace-grid">
+      <WorkspaceSidebar session={session} />
+      <div style={{ display: 'flex', flexDirection: 'column', minInlineSize: 0 }}>
+        <TopCommandBar session={session} />
+        <main id="main-content" style={{ padding: '1.5rem', flex: 1 }}>
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}

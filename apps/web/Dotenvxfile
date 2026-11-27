@@ -1,0 +1,9 @@
+# Dotenvx configuration for EduQuest Web (Next.js App Router)
+version: 1
+environments:
+  development:
+    path: .env.local
+  staging:
+    path: .env.staging
+  production:
+    path: .env.production

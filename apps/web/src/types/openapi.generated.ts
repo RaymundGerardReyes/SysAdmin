@@ -1,0 +1,1243 @@
+/* AUTO-GENERATED FROM apps/api/openapi/eduquest-api.v1.json — DO NOT HAND-EDIT */
+
+export interface components {
+  readonly schemas: {
+    readonly "AssignHeadRequest": {
+      readonly "headEmployeeId": string;
+      readonly "expectedRowVersion": unknown;
+    };
+    readonly "AuditChangeDto": {
+      readonly "entityType": string;
+      readonly "entityId": string;
+      readonly "fieldName": string;
+      readonly "oldValueJson": string | null;
+      readonly "newValueJson": string | null;
+    };
+    readonly "AuditEventSummaryDto": {
+      readonly "id": string;
+      readonly "commandName": string;
+      readonly "actionType": string;
+      readonly "actorType": string;
+      readonly "actorId": string;
+      readonly "resultStatus": string;
+      readonly "correlationId": string;
+      readonly "clientIpAddress": string | null;
+      readonly "targetEntityType": string | null;
+      readonly "targetEntityId": string | null;
+      readonly "auditReason": string | null;
+      readonly "errorCode": string | null;
+      readonly "occurredAtUtc": string;
+      readonly "changes": ReadonlyArray<components['schemas']["AuditChangeDto"]>;
+    };
+    readonly "AuditResultStatus": number;
+    readonly "BillingCycle": number;
+    readonly "BillingVerificationStatus": number;
+    readonly "ContractRegistryStatusDto": {
+      readonly "contractKey": string;
+      readonly "sheetTabName": string;
+      readonly "contractVersion": string;
+      readonly "expectedFingerprint": string;
+      readonly "observedFingerprint": string | null;
+      readonly "status": string;
+      readonly "evaluatedAtUtc": string;
+    };
+    readonly "ContractSafetyGateResultDto": {
+      readonly "contractKey": string;
+      readonly "sheetTabName": string;
+      readonly "observedFingerprint": string;
+      readonly "expectedFingerprint": string;
+      readonly "status": string;
+      readonly "safetyVerdict": string;
+      readonly "message": string;
+    };
+    readonly "CreateDepartmentRequest": {
+      readonly "businessId": string;
+      readonly "name": string;
+      readonly "description": string | null;
+      readonly "parentDepartmentId": string | null;
+    };
+    readonly "CreateEmployeeRequest": {
+      readonly "businessId": string;
+      readonly "firstName": string;
+      readonly "middleName": string | null;
+      readonly "lastName": string;
+      readonly "suffix": string | null;
+      readonly "workEmail": string;
+      readonly "departmentId": string;
+      readonly "jobTitle": string;
+      readonly "startDate": string;
+      readonly "endDate"?: string | null;
+      readonly "initialStatus"?: components['schemas']["EmploymentStatus"];
+    };
+    readonly "CreateServiceAccountRequest": {
+      readonly "serviceId": string;
+      readonly "accountIdentifier": string;
+      readonly "displayLabel": string;
+      readonly "isSharedAccount": boolean;
+      readonly "credentialVaultRef": string | null;
+    };
+    readonly "CreateServiceRequest": {
+      readonly "businessId": string;
+      readonly "name": string;
+      readonly "category": string;
+      readonly "providerVendor": string | null;
+      readonly "portalUrl": string | null;
+      readonly "notes": string | null;
+    };
+    readonly "CreateSubscriptionRequest": {
+      readonly "businessId": string;
+      readonly "serviceId": string;
+      readonly "planName": string;
+      readonly "cycle": components['schemas']["BillingCycle"];
+      readonly "expectedAmount": unknown;
+      readonly "currencyCode": string;
+    };
+    readonly "CurrentSessionDetails": {
+      readonly "sessionId": string;
+      readonly "userId": string;
+      readonly "userBusinessId": string;
+      readonly "email": string;
+      readonly "displayName": string;
+      readonly "userStatus": string;
+      readonly "issuedAtUtc": string;
+      readonly "expiresAtUtc": string;
+      readonly "roles": ReadonlyArray<string>;
+      readonly "permissions": ReadonlyArray<string>;
+    };
+    readonly "CursorPageOfAuditEventSummaryDto": {
+      readonly "items": ReadonlyArray<components['schemas']["AuditEventSummaryDto"]>;
+      readonly "nextCursor": string | null;
+      readonly "hasMore": boolean;
+    };
+    readonly "CursorPageOfDataQualityExceptionDto": {
+      readonly "items": ReadonlyArray<components['schemas']["DataQualityExceptionDto"]>;
+      readonly "nextCursor": string | null;
+      readonly "hasMore": boolean;
+    };
+    readonly "CursorPageOfDepartmentDto": {
+      readonly "items": ReadonlyArray<components['schemas']["DepartmentDto"]>;
+      readonly "nextCursor": string | null;
+      readonly "hasMore": boolean;
+    };
+    readonly "CursorPageOfEmployeeListItemDto": {
+      readonly "items": ReadonlyArray<components['schemas']["EmployeeListItemDto"]>;
+      readonly "nextCursor": string | null;
+      readonly "hasMore": boolean;
+    };
+    readonly "CursorPageOfNotificationItemDto": {
+      readonly "items": ReadonlyArray<components['schemas']["NotificationItemDto"]>;
+      readonly "nextCursor": string | null;
+      readonly "hasMore": boolean;
+    };
+    readonly "CursorPageOfPaymentLedgerItemDto": {
+      readonly "items": ReadonlyArray<components['schemas']["PaymentLedgerItemDto"]>;
+      readonly "nextCursor": string | null;
+      readonly "hasMore": boolean;
+    };
+    readonly "CursorPageOfServiceDto": {
+      readonly "items": ReadonlyArray<components['schemas']["ServiceDto"]>;
+      readonly "nextCursor": string | null;
+      readonly "hasMore": boolean;
+    };
+    readonly "DataQualityExceptionDto": {
+      readonly "id": string;
+      readonly "migrationRunId": string | null;
+      readonly "ruleCode": string;
+      readonly "severity": string;
+      readonly "sourceSheetName": string;
+      readonly "sourceRowNumber": unknown;
+      readonly "sourceBusinessKey": string | null;
+      readonly "fieldName": string;
+      readonly "description": string;
+      readonly "isBlocking": boolean;
+      readonly "disposition": string;
+      readonly "resolutionNotes": string | null;
+      readonly "resolvedAtUtc": string | null;
+      readonly "rowVersion": unknown;
+    };
+    readonly "DataQualityProfileResultDto": {
+      readonly "totalFindingsRecorded": unknown;
+      readonly "blockingCount": unknown;
+      readonly "warningCount": unknown;
+      readonly "gateVerdict": string;
+    };
+    readonly "DepartmentCreatedDto": {
+      readonly "id": string;
+      readonly "businessId": string;
+      readonly "name": string;
+      readonly "rowVersion": unknown;
+    };
+    readonly "DepartmentDto": {
+      readonly "id": string;
+      readonly "businessId": string;
+      readonly "name": string;
+      readonly "description": string | null;
+      readonly "status": string;
+      readonly "parentDepartmentId": string | null;
+      readonly "headEmployeeId": string | null;
+      readonly "headEmployeeName": string | null;
+      readonly "rowVersion": unknown;
+    };
+    readonly "DepartmentHeadAssignedDto": {
+      readonly "departmentId": string;
+      readonly "headEmployeeId": string;
+      readonly "rowVersion": unknown;
+    };
+    readonly "DepartmentStatus": number;
+    readonly "DepartmentUpdatedDto": {
+      readonly "id": string;
+      readonly "name": string;
+      readonly "status": string;
+      readonly "rowVersion": unknown;
+    };
+    readonly "DispatchNotificationRequest": {
+      readonly "deduplicationKey": string;
+      readonly "ruleCode": string | null;
+      readonly "triggerType": components['schemas']["NotificationTriggerType"];
+      readonly "severity": components['schemas']["NotificationSeverity"];
+      readonly "recipientScope": string;
+      readonly "title": string;
+      readonly "message": string;
+      readonly "subjectEntityType": string;
+      readonly "subjectEntityId": string;
+      readonly "actionRoute": string;
+    };
+    readonly "DuplicatePersonResolvedDto": {
+      readonly "employeeId": string;
+      readonly "duplicateReviewStatus": string;
+      readonly "employmentStatus": string;
+      readonly "rowVersion": unknown;
+    };
+    readonly "DuplicateReviewStatus": number;
+    readonly "EmergencyDisableResultDto": {
+      readonly "targetUserId": string;
+      readonly "newStatus": string;
+      readonly "revokedSessionCount": unknown;
+      readonly "disabledAtUtc": string;
+    };
+    readonly "Employee360EntitlementsSummaryDto": {
+      readonly "activeAssignmentCount": unknown;
+      readonly "pendingOffboardingCount": unknown;
+      readonly "assignments": ReadonlyArray<components['schemas']["EmployeeServiceAccessItemDto"]>;
+    };
+    readonly "Employee360LinkedAccountDto": {
+      readonly "applicationUserId": string;
+      readonly "userBusinessId": string;
+      readonly "normalizedEmail": string;
+      readonly "userStatus": string;
+      readonly "registryDesiredStatus": string;
+      readonly "employmentStanding": string;
+      readonly "hasGoogleIdentityBound": boolean;
+      readonly "activeSessionCount": unknown;
+    };
+    readonly "Employee360ProfileDto": {
+      readonly "id": string;
+      readonly "businessId": string;
+      readonly "firstName": string;
+      readonly "middleName": string | null;
+      readonly "lastName": string;
+      readonly "suffix": string | null;
+      readonly "derivedFullName": string;
+      readonly "workEmail": string;
+      readonly "departmentId": string;
+      readonly "departmentBusinessId": string;
+      readonly "departmentName": string;
+      readonly "isDepartmentHead": boolean;
+      readonly "jobTitle": string;
+      readonly "status": string;
+      readonly "startDate": string;
+      readonly "endDate": string | null;
+      readonly "duplicateReviewStatus": string;
+      readonly "potentialDuplicateOfEmployeeId": string | null;
+      readonly "rowVersion": unknown;
+      readonly "linkedIdentityAccount": null | components['schemas']["Employee360LinkedAccountDto"];
+      readonly "entitlements"?: null | components['schemas']["Employee360EntitlementsSummaryDto"];
+    };
+    readonly "EmployeeAccessGrantedDto": {
+      readonly "assignmentId": string;
+      readonly "serviceId": string;
+      readonly "serviceAccountId": string;
+      readonly "employeeId": string;
+      readonly "accessRole": string;
+      readonly "status": string;
+      readonly "rowVersion": unknown;
+    };
+    readonly "EmployeeAccessRemovedDto": {
+      readonly "assignmentId": string;
+      readonly "serviceId": string;
+      readonly "serviceAccountId": string;
+      readonly "employeeId": string;
+      readonly "status": string;
+      readonly "rowVersion": unknown;
+    };
+    readonly "EmployeeAccessStatus": number;
+    readonly "EmployeeCreatedDto": {
+      readonly "id": string;
+      readonly "businessId": string;
+      readonly "derivedFullName": string;
+      readonly "duplicateReviewStatus": string;
+      readonly "potentialDuplicateOfEmployeeId": string | null;
+      readonly "rowVersion": unknown;
+    };
+    readonly "EmployeeDepartmentUpdatedDto": {
+      readonly "employeeId": string;
+      readonly "departmentId": string;
+      readonly "rowVersion": unknown;
+    };
+    readonly "EmployeeListItemDto": {
+      readonly "id": string;
+      readonly "businessId": string;
+      readonly "derivedFullName": string;
+      readonly "workEmail": string;
+      readonly "departmentId": string;
+      readonly "departmentName": string;
+      readonly "jobTitle": string;
+      readonly "status": string;
+      readonly "duplicateReviewStatus": string;
+      readonly "rowVersion": unknown;
+    };
+    readonly "EmployeeServiceAccessItemDto": {
+      readonly "assignmentId": string;
+      readonly "serviceId": string;
+      readonly "serviceBusinessId": string;
+      readonly "serviceName": string;
+      readonly "serviceAccountId": string;
+      readonly "accountIdentifier": string;
+      readonly "isSharedAccount": boolean;
+      readonly "externalAccountStatus": string;
+      readonly "accessRole": string;
+      readonly "status": string;
+      readonly "grantedAtUtc": string;
+      readonly "rowVersion": unknown;
+    };
+    readonly "EmployeeStatusUpdatedDto": {
+      readonly "employeeId": string;
+      readonly "newStatus": string;
+      readonly "endDate": string | null;
+      readonly "rowVersion": unknown;
+    };
+    readonly "EmploymentStatus": number;
+    readonly "ExecuteRehearsalRequest": {
+      readonly "workbookId": string;
+      readonly "contractKey": string;
+      readonly "manifestHash": string;
+      readonly "isDryRun": boolean;
+      readonly "sourceRowCount": unknown;
+      readonly "stagedValidCount": unknown;
+      readonly "quarantinedExceptionCount": unknown;
+      readonly "skippedEmptyCount": unknown;
+      readonly "provenanceSample": ReadonlyArray<components['schemas']["ProvenanceInputDto"]> | null;
+    };
+    readonly "ExternalAccountStatus": number;
+    readonly "ExternalAccountStatusUpdatedDto": {
+      readonly "serviceAccountId": string;
+      readonly "externalStatus": string;
+      readonly "isSharedAccount": boolean;
+      readonly "rowVersion": unknown;
+    };
+    readonly "FieldRestoreDiffItem": {
+      readonly "fieldName": string;
+      readonly "targetValueJson": string | null;
+      readonly "currentLiveValueJson": string | null;
+      readonly "expectedLiveValueJson": string | null;
+      readonly "status": components['schemas']["FieldRestoreDiffStatus"];
+    };
+    readonly "FieldRestoreDiffStatus": number;
+    readonly "FutureDueSweepResultDto": {
+      readonly "evaluatedDate": string;
+      readonly "subscriptionsInspected": unknown;
+      readonly "notificationsCreated": unknown;
+      readonly "deduplicatedSkips": unknown;
+    };
+    readonly "GoogleLoginSessionDto": {
+      readonly "sessionId": string;
+      readonly "userId": string;
+      readonly "userBusinessId": string;
+      readonly "email": string;
+      readonly "expiresAtUtc": string;
+      readonly "wasFirstTimeBind": boolean;
+    };
+    readonly "GoogleTokenRequest": {
+      readonly "idToken": string;
+    };
+    readonly "GrantEmployeeAccessRequest": {
+      readonly "serviceAccountId": string;
+      readonly "employeeId": string;
+      readonly "accessRole": string;
+    };
+    readonly "HealthStatusResponse": {
+      readonly "status": string;
+      readonly "version": string;
+      readonly "commitSha": string;
+      readonly "informationalVersion": string;
+      readonly "timestampUtc": string;
+    };
+    readonly "HiddenSectionDto": {
+      readonly "id": string;
+      readonly "documentKey": string;
+      readonly "sectionPath": string;
+      readonly "headingTitle": string;
+      readonly "hiddenReason": string | null;
+      readonly "hiddenByActorId": string | null;
+      readonly "hiddenAtUtc": string | null;
+      readonly "rowVersion": unknown;
+    };
+    readonly "HideHeadingSectionsResultDto": {
+      readonly "documentKey": string;
+      readonly "normalizedRootHiddenPaths": ReadonlyArray<string>;
+      readonly "cascadedDescendantPaths": ReadonlyArray<string>;
+    };
+    readonly "HideSectionSelection": {
+      readonly "sectionPath": string;
+      readonly "headingTitle": string;
+    };
+    readonly "HideSectionsRequest": {
+      readonly "documentKey": string;
+      readonly "selections": ReadonlyArray<components['schemas']["HideSectionSelection"]>;
+      readonly "auditReason": string;
+    };
+    readonly "InventoryRequest": {
+      readonly "workbookId": string;
+      readonly "tabs": ReadonlyArray<components['schemas']["WorkbookTabInventoryInput"]>;
+    };
+    readonly "LoginRegistrySheetEntry": {
+      readonly "userBusinessId": string;
+      readonly "email": string;
+      readonly "desiredEnabled": boolean;
+    };
+    readonly "LoginRegistrySyncHealthDto": {
+      readonly "trackedShadowRowCount": unknown;
+      readonly "lastObservedAtUtc": string | null;
+      readonly "status": string;
+    };
+    readonly "LoginRegistrySyncResultDto": {
+      readonly "mode": string;
+      readonly "observedRows": unknown;
+      readonly "updatedShadowRows": unknown;
+      readonly "updatedUsers": unknown;
+      readonly "revokedSessions": unknown;
+      readonly "completedAtUtc": string;
+    };
+    readonly "MarkReadRequest": {
+      readonly "dismiss": boolean;
+      readonly "expectedRowVersion": unknown;
+    };
+    readonly "MigrationReconciliationScorecardDto": {
+      readonly "runId": string;
+      readonly "workbookId": string;
+      readonly "manifestHash": string;
+      readonly "isDryRun": boolean;
+      readonly "sourceRowCount": unknown;
+      readonly "stagedValidCount": unknown;
+      readonly "quarantinedExceptionCount": unknown;
+      readonly "skippedEmptyCount": unknown;
+      readonly "unresolvedBlockingCount": unknown;
+      readonly "isCountEquationBalanced": boolean;
+      readonly "status": string;
+      readonly "summaryNotes": string;
+      readonly "startedAtUtc": string;
+      readonly "completedAtUtc": string;
+    };
+    readonly "NotificationDispatchedDto": {
+      readonly "notificationId": string | null;
+      readonly "deduplicationKey": string;
+      readonly "wasDeduplicated": boolean;
+    };
+    readonly "NotificationInboxPageDto": {
+      readonly "page": components['schemas']["CursorPageOfNotificationItemDto"];
+      readonly "unreadCount": unknown;
+    };
+    readonly "NotificationItemDto": {
+      readonly "id": string;
+      readonly "deduplicationKey": string;
+      readonly "ruleCode": string | null;
+      readonly "triggerType": string;
+      readonly "severity": string;
+      readonly "recipientScope": string;
+      readonly "title": string;
+      readonly "message": string;
+      readonly "subjectEntityType": string;
+      readonly "subjectEntityId": string;
+      readonly "actionRoute": string;
+      readonly "isRead": boolean;
+      readonly "readAtUtc": string | null;
+      readonly "occurredAtUtc": string;
+      readonly "rowVersion": unknown;
+    };
+    readonly "NotificationReadDto": {
+      readonly "notificationId": string;
+      readonly "isRead": boolean;
+      readonly "isDismissed": boolean;
+      readonly "rowVersion": unknown;
+    };
+    readonly "NotificationRuleDto": {
+      readonly "id": string;
+      readonly "code": string;
+      readonly "name": string;
+      readonly "triggerType": string;
+      readonly "leadDays": unknown | null;
+      readonly "severity": string;
+      readonly "targetRoleOrScope": string;
+      readonly "isEnabled": boolean;
+      readonly "description": string | null;
+      readonly "rowVersion": unknown;
+    };
+    readonly "NotificationSeverity": number;
+    readonly "NotificationTriggerType": number;
+    readonly "OverviewDashboardDto": {
+      readonly "activeDepartmentCount": unknown;
+      readonly "activeEmployeeCount": unknown;
+      readonly "activeServiceCount": unknown;
+      readonly "upcomingDueSubscriptionCount": unknown;
+      readonly "overdueSubscriptionCount": unknown;
+      readonly "unverifiedSubscriptionCount": unknown;
+      readonly "offboardedEmployeesWithPendingAccessCount": unknown;
+      readonly "unverifiedServiceAccountCount": unknown;
+      readonly "unreadNotificationCount": unknown;
+      readonly "loginRegistrySyncStatus": string;
+      readonly "lastLoginRegistrySyncAtUtc": string | null;
+      readonly "urgentSubscriptions": ReadonlyArray<components['schemas']["SubscriptionDueSummaryDto"]>;
+    };
+    readonly "PaymentLedgerItemDto": {
+      readonly "id": string;
+      readonly "businessId": string;
+      readonly "subscriptionId": string;
+      readonly "subscriptionBusinessId": string;
+      readonly "amount": unknown;
+      readonly "currencyCode": string;
+      readonly "periodStartDate": string;
+      readonly "periodEndDate": string;
+      readonly "paidOnDate": string;
+      readonly "paymentMethod": string;
+      readonly "referenceNumber": string | null;
+      readonly "entryStatus": string;
+      readonly "voidedPaymentId": string | null;
+      readonly "voidReason": string | null;
+      readonly "recordedAtUtc": string;
+      readonly "recordedByActorId": string;
+    };
+    readonly "PaymentRecordedDto": {
+      readonly "id": string;
+      readonly "businessId": string;
+      readonly "subscriptionId": string;
+      readonly "amount": unknown;
+      readonly "currencyCode": string;
+      readonly "paidOnDate": string;
+      readonly "entryStatus": string;
+      readonly "rowVersion": unknown;
+    };
+    readonly "PaymentStatus": number;
+    readonly "PaymentVoidedDto": {
+      readonly "voidEntryId": string;
+      readonly "voidBusinessId": string;
+      readonly "originalPaymentId": string;
+      readonly "offsettingAmount": unknown;
+      readonly "currencyCode": string;
+      readonly "entryStatus": string;
+    };
+    readonly "ProblemDetails": {
+      readonly "type"?: string | null;
+      readonly "title"?: string | null;
+      readonly "status"?: unknown | null;
+      readonly "detail"?: string | null;
+      readonly "instance"?: string | null;
+    };
+    readonly "ProvenanceInputDto": {
+      readonly "sourceSheetName": string;
+      readonly "sourceRowNumber": unknown;
+      readonly "sourceRowHash": string;
+      readonly "targetEntityType": string;
+      readonly "targetBusinessId": string;
+    };
+    readonly "ProviderVerificationRecordedDto": {
+      readonly "serviceAccountId": string;
+      readonly "verificationStatus": string;
+      readonly "externalStatus": string;
+      readonly "verifiedAtUtc": string;
+      readonly "rowVersion": unknown;
+    };
+    readonly "ProviderVerificationStatus": number;
+    readonly "QualityDisposition": number;
+    readonly "QualityExceptionInput": {
+      readonly "ruleCode": string;
+      readonly "severity": string;
+      readonly "sourceSheetName": string;
+      readonly "sourceRowNumber": unknown;
+      readonly "sourceBusinessKey": string | null;
+      readonly "fieldName": string;
+      readonly "description": string;
+      readonly "isBlocking": boolean;
+    };
+    readonly "QualityProfilerRequest": {
+      readonly "migrationRunId": string | null;
+      readonly "findings": ReadonlyArray<components['schemas']["QualityExceptionInput"]>;
+    };
+    readonly "RankedSearchHitDto": {
+      readonly "domainCategory": string;
+      readonly "entityType": string;
+      readonly "entityId": string;
+      readonly "businessId": string;
+      readonly "title": string;
+      readonly "subtitle": string;
+      readonly "routePath": string;
+      readonly "matchTier": unknown;
+      readonly "rankScore": unknown;
+    };
+    readonly "RankedSearchResultDto": {
+      readonly "queryText": string;
+      readonly "returnedCount": unknown;
+      readonly "hits": ReadonlyArray<components['schemas']["RankedSearchHitDto"]>;
+    };
+    readonly "ReasonRequest": {
+      readonly "auditReason": string;
+    };
+    readonly "RebindGoogleIdentityResultDto": {
+      readonly "userId": string;
+      readonly "newGoogleSubject": string;
+      readonly "revokedSessionsCount": unknown;
+      readonly "reboundAtUtc": string;
+    };
+    readonly "RebindGoogleRequest": {
+      readonly "newGoogleSubject": string;
+      readonly "verifiedEmail": string;
+      readonly "auditReason": string;
+    };
+    readonly "RecordPaymentRequest": {
+      readonly "businessId": string;
+      readonly "subscriptionId": string;
+      readonly "amount": unknown;
+      readonly "currencyCode": string;
+      readonly "periodStartDate": string;
+      readonly "periodEndDate": string;
+      readonly "paidOnDate": string;
+      readonly "paymentMethod": string;
+      readonly "referenceNumber": string | null;
+    };
+    readonly "RecordProviderVerificationRequest": {
+      readonly "verificationStatus": components['schemas']["ProviderVerificationStatus"];
+      readonly "verificationNotes": string | null;
+      readonly "expectedRowVersion": unknown;
+    };
+    readonly "RecordVersionDiffDto": {
+      readonly "targetVersionId": string;
+      readonly "entityType": string;
+      readonly "entityId": string;
+      readonly "targetVersionNumber": unknown;
+      readonly "currentLiveRowVersion": unknown;
+      readonly "currentLiveSnapshotJson": string;
+      readonly "hasBlockingConflicts": boolean;
+      readonly "fieldDiffs": ReadonlyArray<components['schemas']["FieldRestoreDiffItem"]>;
+    };
+    readonly "RemoveEmployeeAccessRequest": {
+      readonly "auditReason": string;
+      readonly "expectedRowVersion": unknown;
+    };
+    readonly "ResolveDuplicatePersonRequest": {
+      readonly "mergeIntoPrimary": boolean;
+      readonly "primaryEmployeeId": string | null;
+      readonly "auditReason": string;
+      readonly "expectedRowVersion": unknown;
+    };
+    readonly "RestoreHeadingSectionResultDto": {
+      readonly "documentKey": string;
+      readonly "sectionPath": string;
+      readonly "restoredAtUtc": string;
+    };
+    readonly "RestoreSectionRequest": {
+      readonly "documentKey": string;
+      readonly "sectionPath": string;
+      readonly "auditReason": string;
+    };
+    readonly "SafeRestoreRequest": {
+      readonly "targetVersionId": string;
+      readonly "expectedLiveRowVersion": unknown;
+      readonly "fieldMask": ReadonlyArray<string>;
+      readonly "auditReason": string;
+      readonly "expectedLiveSnapshotJson"?: string | null;
+    };
+    readonly "SafeRestoreResultDto": {
+      readonly "entityType": string;
+      readonly "entityId": string;
+      readonly "restoredFromVersionId": string;
+      readonly "restoredFields": ReadonlyArray<string>;
+      readonly "restoredAtUtc": string;
+    };
+    readonly "SafetyGateRequest": {
+      readonly "contractKey": string;
+      readonly "sheetTabName": string;
+      readonly "observedHeaders": ReadonlyArray<string>;
+    };
+    readonly "ServiceAccountCreatedDto": {
+      readonly "id": string;
+      readonly "serviceId": string;
+      readonly "accountIdentifier": string;
+      readonly "displayLabel": string;
+      readonly "isSharedAccount": boolean;
+      readonly "externalStatus": string;
+      readonly "verificationStatus": string;
+      readonly "rowVersion": unknown;
+    };
+    readonly "ServiceAccountDto": {
+      readonly "id": string;
+      readonly "serviceId": string;
+      readonly "serviceBusinessId": string;
+      readonly "serviceName": string;
+      readonly "accountIdentifier": string;
+      readonly "displayLabel": string;
+      readonly "isSharedAccount": boolean;
+      readonly "credentialVaultRef": string | null;
+      readonly "externalStatus": string;
+      readonly "verificationStatus": string;
+      readonly "verifiedAtUtc": string | null;
+      readonly "activeAssignmentCount": unknown;
+      readonly "rowVersion": unknown;
+    };
+    readonly "ServiceCreatedDto": {
+      readonly "id": string;
+      readonly "businessId": string;
+      readonly "name": string;
+      readonly "status": string;
+      readonly "rowVersion": unknown;
+    };
+    readonly "ServiceDto": {
+      readonly "id": string;
+      readonly "businessId": string;
+      readonly "name": string;
+      readonly "category": string;
+      readonly "providerVendor": string | null;
+      readonly "portalUrl": string | null;
+      readonly "status": string;
+      readonly "notes": string | null;
+      readonly "rowVersion": unknown;
+    };
+    readonly "ServiceEmployeeAccessItemDto": {
+      readonly "assignmentId": string;
+      readonly "serviceId": string;
+      readonly "serviceAccountId": string;
+      readonly "accountIdentifier": string;
+      readonly "isSharedAccount": boolean;
+      readonly "employeeId": string;
+      readonly "employeeBusinessId": string;
+      readonly "employeeFullName": string;
+      readonly "accessRole": string;
+      readonly "status": string;
+      readonly "grantedAtUtc": string;
+      readonly "rowVersion": unknown;
+    };
+    readonly "ServiceStatus": number;
+    readonly "SessionRevocationResultDto": {
+      readonly "targetUserId": string;
+      readonly "revokedSessionCount": unknown;
+      readonly "revokedAtUtc": string;
+    };
+    readonly "SubscriptionCreatedDto": {
+      readonly "id": string;
+      readonly "businessId": string;
+      readonly "serviceId": string;
+      readonly "planName": string;
+      readonly "cycle": string;
+      readonly "expectedAmount": unknown;
+      readonly "currencyCode": string;
+      readonly "verificationStatus": string;
+      readonly "rowVersion": unknown;
+    };
+    readonly "SubscriptionDueSummaryDto": {
+      readonly "id": string;
+      readonly "businessId": string;
+      readonly "serviceId": string;
+      readonly "serviceName": string;
+      readonly "planName": string;
+      readonly "cycle": string;
+      readonly "expectedAmount": unknown;
+      readonly "currencyCode": string;
+      readonly "subscriptionStatus": string;
+      readonly "verificationStatus": string;
+      readonly "verifiedNextDueDate": string | null;
+      readonly "calculatedDueStatus": string;
+      readonly "rowVersion": unknown;
+    };
+    readonly "SubscriptionDueVerifiedDto": {
+      readonly "subscriptionId": string;
+      readonly "verifiedNextDueDate": string;
+      readonly "verificationStatus": string;
+      readonly "calculatedDueStatus": string;
+      readonly "rowVersion": unknown;
+    };
+    readonly "TriageExceptionRequest": {
+      readonly "disposition": components['schemas']["QualityDisposition"];
+      readonly "resolutionNotes": string;
+      readonly "expectedRowVersion": unknown;
+    };
+    readonly "TriggerSyncRequest": {
+      readonly "mode": string;
+      readonly "spreadsheetId": string | null;
+      readonly "inlineEntries": ReadonlyArray<components['schemas']["LoginRegistrySheetEntry"]> | null;
+    };
+    readonly "UpdateDepartmentRequest": {
+      readonly "name": string;
+      readonly "description": string | null;
+      readonly "status": components['schemas']["DepartmentStatus"];
+      readonly "parentDepartmentId": string | null;
+      readonly "expectedRowVersion": unknown;
+    };
+    readonly "UpdateEmployeeDepartmentRequest": {
+      readonly "newDepartmentId": string;
+      readonly "expectedRowVersion": unknown;
+    };
+    readonly "UpdateEmployeeStatusRequest": {
+      readonly "newStatus": components['schemas']["EmploymentStatus"];
+      readonly "endDate": string | null;
+      readonly "auditReason": string;
+      readonly "expectedRowVersion": unknown;
+    };
+    readonly "UpdateExternalAccountStatusRequest": {
+      readonly "newStatus": components['schemas']["ExternalAccountStatus"];
+      readonly "auditReason": string | null;
+      readonly "expectedRowVersion": unknown;
+    };
+    readonly "UpdateVerifiedNextDueRequest": {
+      readonly "verifiedNextDueDate": string;
+      readonly "verificationStatus": components['schemas']["BillingVerificationStatus"];
+      readonly "verificationNotes": string | null;
+      readonly "expectedRowVersion": unknown;
+    };
+    readonly "UpsertRuleRequest": {
+      readonly "code": string;
+      readonly "name": string;
+      readonly "triggerType": components['schemas']["NotificationTriggerType"];
+      readonly "leadDays": unknown | null;
+      readonly "severity": components['schemas']["NotificationSeverity"];
+      readonly "targetRoleOrScope": string;
+      readonly "isEnabled": boolean;
+      readonly "description": string | null;
+      readonly "expectedRowVersion": unknown | null;
+    };
+    readonly "VoidPaymentRequest": {
+      readonly "voidBusinessId": string;
+      readonly "auditReason": string;
+    };
+    readonly "WorkbookInventoryReportDto": {
+      readonly "workbookId": string;
+      readonly "totalTabs": unknown;
+      readonly "totalRows": unknown;
+      readonly "inspectedAtUtc": string;
+      readonly "tabs": ReadonlyArray<components['schemas']["WorkbookTabInventoryResultDto"]>;
+    };
+    readonly "WorkbookTabInventoryInput": {
+      readonly "tabName": string;
+      readonly "contractKey": string;
+      readonly "headers": ReadonlyArray<string>;
+      readonly "nonEmptyRowCount": unknown;
+    };
+    readonly "WorkbookTabInventoryResultDto": {
+      readonly "tabName": string;
+      readonly "contractKey": string;
+      readonly "headerFingerprint": string;
+      readonly "nonEmptyRowCount": unknown;
+      readonly "status": string;
+    };
+  };
+}
+
+export interface paths {
+  readonly "/api/v1/access/assignments/by-employee/{employeeId}": {
+    readonly get: {
+      readonly operationId: "GetServicesByEmployee";
+      readonly requestBody: never;
+      readonly response: ReadonlyArray<components['schemas']["EmployeeServiceAccessItemDto"]>;
+    };
+  };
+  readonly "/api/v1/access/assignments/by-service/{serviceId}": {
+    readonly get: {
+      readonly operationId: "GetEmployeesByService";
+      readonly requestBody: never;
+      readonly response: ReadonlyArray<components['schemas']["ServiceEmployeeAccessItemDto"]>;
+    };
+  };
+  readonly "/api/v1/access/assignments/grant": {
+    readonly post: {
+      readonly operationId: "GrantEmployeeAccess";
+      readonly requestBody: components['schemas']["GrantEmployeeAccessRequest"];
+      readonly response: components['schemas']["EmployeeAccessGrantedDto"];
+    };
+  };
+  readonly "/api/v1/access/assignments/{assignmentId}/remove": {
+    readonly post: {
+      readonly operationId: "RemoveEmployeeAccess";
+      readonly requestBody: components['schemas']["RemoveEmployeeAccessRequest"];
+      readonly response: components['schemas']["EmployeeAccessRemovedDto"];
+    };
+  };
+  readonly "/api/v1/access/service-accounts": {
+    readonly get: {
+      readonly operationId: "ListServiceAccounts";
+      readonly requestBody: never;
+      readonly response: ReadonlyArray<components['schemas']["ServiceAccountDto"]>;
+    };
+    readonly post: {
+      readonly operationId: "CreateServiceAccount";
+      readonly requestBody: components['schemas']["CreateServiceAccountRequest"];
+      readonly response: components['schemas']["ServiceAccountCreatedDto"];
+    };
+  };
+  readonly "/api/v1/access/service-accounts/{serviceAccountId}/status": {
+    readonly post: {
+      readonly operationId: "UpdateExternalAccountStatus";
+      readonly requestBody: components['schemas']["UpdateExternalAccountStatusRequest"];
+      readonly response: components['schemas']["ExternalAccountStatusUpdatedDto"];
+    };
+  };
+  readonly "/api/v1/access/service-accounts/{serviceAccountId}/verify": {
+    readonly post: {
+      readonly operationId: "RecordProviderVerification";
+      readonly requestBody: components['schemas']["RecordProviderVerificationRequest"];
+      readonly response: components['schemas']["ProviderVerificationRecordedDto"];
+    };
+  };
+  readonly "/api/v1/access/services": {
+    readonly get: {
+      readonly operationId: "ListServices";
+      readonly requestBody: never;
+      readonly response: components['schemas']["CursorPageOfServiceDto"];
+    };
+    readonly post: {
+      readonly operationId: "CreateService";
+      readonly requestBody: components['schemas']["CreateServiceRequest"];
+      readonly response: components['schemas']["ServiceCreatedDto"];
+    };
+  };
+  readonly "/api/v1/auth/google/bind-first-login": {
+    readonly post: {
+      readonly operationId: "BindFirstLoginGoogleIdentity";
+      readonly requestBody: components['schemas']["GoogleTokenRequest"];
+      readonly response: components['schemas']["GoogleLoginSessionDto"];
+    };
+  };
+  readonly "/api/v1/auth/google/complete-login": {
+    readonly post: {
+      readonly operationId: "CompleteGoogleLogin";
+      readonly requestBody: components['schemas']["GoogleTokenRequest"];
+      readonly response: components['schemas']["GoogleLoginSessionDto"];
+    };
+  };
+  readonly "/api/v1/billing/payments": {
+    readonly get: {
+      readonly operationId: "ListPaymentHistory";
+      readonly requestBody: never;
+      readonly response: components['schemas']["CursorPageOfPaymentLedgerItemDto"];
+    };
+    readonly post: {
+      readonly operationId: "RecordPaymentTransaction";
+      readonly requestBody: components['schemas']["RecordPaymentRequest"];
+      readonly response: components['schemas']["PaymentRecordedDto"];
+    };
+  };
+  readonly "/api/v1/billing/payments/{paymentId}/void": {
+    readonly post: {
+      readonly operationId: "VoidPaymentTransaction";
+      readonly requestBody: components['schemas']["VoidPaymentRequest"];
+      readonly response: components['schemas']["PaymentVoidedDto"];
+    };
+  };
+  readonly "/api/v1/billing/subscriptions": {
+    readonly post: {
+      readonly operationId: "CreateSubscription";
+      readonly requestBody: components['schemas']["CreateSubscriptionRequest"];
+      readonly response: components['schemas']["SubscriptionCreatedDto"];
+    };
+  };
+  readonly "/api/v1/billing/subscriptions/due-summary": {
+    readonly get: {
+      readonly operationId: "GetSubscriptionDueSummary";
+      readonly requestBody: never;
+      readonly response: ReadonlyArray<components['schemas']["SubscriptionDueSummaryDto"]>;
+    };
+  };
+  readonly "/api/v1/billing/subscriptions/{subscriptionId}/verify-due": {
+    readonly post: {
+      readonly operationId: "UpdateVerifiedNextDue";
+      readonly requestBody: components['schemas']["UpdateVerifiedNextDueRequest"];
+      readonly response: components['schemas']["SubscriptionDueVerifiedDto"];
+    };
+  };
+  readonly "/api/v1/core/departments": {
+    readonly get: {
+      readonly operationId: "ListDepartments";
+      readonly requestBody: never;
+      readonly response: components['schemas']["CursorPageOfDepartmentDto"];
+    };
+    readonly post: {
+      readonly operationId: "CreateDepartment";
+      readonly requestBody: components['schemas']["CreateDepartmentRequest"];
+      readonly response: components['schemas']["DepartmentCreatedDto"];
+    };
+  };
+  readonly "/api/v1/core/departments/{departmentId}": {
+    readonly get: {
+      readonly operationId: "GetDepartmentById";
+      readonly requestBody: never;
+      readonly response: components['schemas']["DepartmentDto"];
+    };
+    readonly put: {
+      readonly operationId: "UpdateDepartment";
+      readonly requestBody: components['schemas']["UpdateDepartmentRequest"];
+      readonly response: components['schemas']["DepartmentUpdatedDto"];
+    };
+  };
+  readonly "/api/v1/core/departments/{departmentId}/head": {
+    readonly post: {
+      readonly operationId: "AssignDepartmentHead";
+      readonly requestBody: components['schemas']["AssignHeadRequest"];
+      readonly response: components['schemas']["DepartmentHeadAssignedDto"];
+    };
+  };
+  readonly "/api/v1/core/employees": {
+    readonly get: {
+      readonly operationId: "ListEmployees";
+      readonly requestBody: never;
+      readonly response: components['schemas']["CursorPageOfEmployeeListItemDto"];
+    };
+    readonly post: {
+      readonly operationId: "CreateEmployee";
+      readonly requestBody: components['schemas']["CreateEmployeeRequest"];
+      readonly response: components['schemas']["EmployeeCreatedDto"];
+    };
+  };
+  readonly "/api/v1/core/employees/{employeeId}/360": {
+    readonly get: {
+      readonly operationId: "GetEmployee360Profile";
+      readonly requestBody: never;
+      readonly response: components['schemas']["Employee360ProfileDto"];
+    };
+  };
+  readonly "/api/v1/core/employees/{employeeId}/department": {
+    readonly put: {
+      readonly operationId: "UpdateEmployeeDepartment";
+      readonly requestBody: components['schemas']["UpdateEmployeeDepartmentRequest"];
+      readonly response: components['schemas']["EmployeeDepartmentUpdatedDto"];
+    };
+  };
+  readonly "/api/v1/core/employees/{employeeId}/resolve-duplicate": {
+    readonly post: {
+      readonly operationId: "ResolveDuplicatePerson";
+      readonly requestBody: components['schemas']["ResolveDuplicatePersonRequest"];
+      readonly response: components['schemas']["DuplicatePersonResolvedDto"];
+    };
+  };
+  readonly "/api/v1/core/employees/{employeeId}/status": {
+    readonly post: {
+      readonly operationId: "UpdateEmployeeStatus";
+      readonly requestBody: components['schemas']["UpdateEmployeeStatusRequest"];
+      readonly response: components['schemas']["EmployeeStatusUpdatedDto"];
+    };
+  };
+  readonly "/api/v1/governance/audit/events": {
+    readonly get: {
+      readonly operationId: "SearchAuditEvents";
+      readonly requestBody: never;
+      readonly response: components['schemas']["CursorPageOfAuditEventSummaryDto"];
+    };
+  };
+  readonly "/api/v1/governance/safe-restore/restore": {
+    readonly post: {
+      readonly operationId: "SafeRestoreRecordFields";
+      readonly requestBody: components['schemas']["SafeRestoreRequest"];
+      readonly response: components['schemas']["SafeRestoreResultDto"];
+    };
+  };
+  readonly "/api/v1/governance/safe-restore/versions/{versionId}/diff": {
+    readonly get: {
+      readonly operationId: "CompareRecordVersionDiff";
+      readonly requestBody: never;
+      readonly response: components['schemas']["RecordVersionDiffDto"];
+    };
+  };
+  readonly "/api/v1/governance/section-visibility/hidden": {
+    readonly get: {
+      readonly operationId: "ListHiddenSections";
+      readonly requestBody: never;
+      readonly response: ReadonlyArray<components['schemas']["HiddenSectionDto"]>;
+    };
+  };
+  readonly "/api/v1/governance/section-visibility/hide": {
+    readonly post: {
+      readonly operationId: "HideHeadingSections";
+      readonly requestBody: components['schemas']["HideSectionsRequest"];
+      readonly response: components['schemas']["HideHeadingSectionsResultDto"];
+    };
+  };
+  readonly "/api/v1/governance/section-visibility/restore": {
+    readonly post: {
+      readonly operationId: "RestoreHeadingSection";
+      readonly requestBody: components['schemas']["RestoreSectionRequest"];
+      readonly response: components['schemas']["RestoreHeadingSectionResultDto"];
+    };
+  };
+  readonly "/api/v1/identity/sessions/current": {
+    readonly get: {
+      readonly operationId: "GetCurrentSession";
+      readonly requestBody: never;
+      readonly response: components['schemas']["CurrentSessionDetails"];
+    };
+  };
+  readonly "/api/v1/identity/users/{targetUserId}/emergency-disable": {
+    readonly post: {
+      readonly operationId: "EmergencyDisableUser";
+      readonly requestBody: components['schemas']["ReasonRequest"];
+      readonly response: components['schemas']["EmergencyDisableResultDto"];
+    };
+  };
+  readonly "/api/v1/identity/users/{targetUserId}/rebind-google": {
+    readonly post: {
+      readonly operationId: "RebindGoogleIdentity";
+      readonly requestBody: components['schemas']["RebindGoogleRequest"];
+      readonly response: components['schemas']["RebindGoogleIdentityResultDto"];
+    };
+  };
+  readonly "/api/v1/identity/users/{targetUserId}/sessions/revoke": {
+    readonly post: {
+      readonly operationId: "RevokeUserSessions";
+      readonly requestBody: components['schemas']["ReasonRequest"];
+      readonly response: components['schemas']["SessionRevocationResultDto"];
+    };
+  };
+  readonly "/api/v1/migration/contracts": {
+    readonly get: {
+      readonly operationId: "ListContractStatuses";
+      readonly requestBody: never;
+      readonly response: ReadonlyArray<components['schemas']["ContractRegistryStatusDto"]>;
+    };
+  };
+  readonly "/api/v1/migration/contracts/inventory": {
+    readonly post: {
+      readonly operationId: "RunWorkbookInventory";
+      readonly requestBody: components['schemas']["InventoryRequest"];
+      readonly response: components['schemas']["WorkbookInventoryReportDto"];
+    };
+  };
+  readonly "/api/v1/migration/contracts/safety-gate": {
+    readonly post: {
+      readonly operationId: "ExecuteContractSafetyGate";
+      readonly requestBody: components['schemas']["SafetyGateRequest"];
+      readonly response: components['schemas']["ContractSafetyGateResultDto"];
+    };
+  };
+  readonly "/api/v1/migration/login-registry-sync/health": {
+    readonly get: {
+      readonly operationId: "GetLoginRegistrySyncHealth";
+      readonly requestBody: never;
+      readonly response: components['schemas']["LoginRegistrySyncHealthDto"];
+    };
+  };
+  readonly "/api/v1/migration/login-registry-sync/run": {
+    readonly post: {
+      readonly operationId: "SyncLoginRegistrySheet";
+      readonly requestBody: components['schemas']["TriggerSyncRequest"];
+      readonly response: components['schemas']["LoginRegistrySyncResultDto"];
+    };
+  };
+  readonly "/api/v1/migration/quality-exceptions": {
+    readonly get: {
+      readonly operationId: "ListQualityExceptions";
+      readonly requestBody: never;
+      readonly response: components['schemas']["CursorPageOfDataQualityExceptionDto"];
+    };
+  };
+  readonly "/api/v1/migration/quality-exceptions/profile": {
+    readonly post: {
+      readonly operationId: "RunDataQualityProfiler";
+      readonly requestBody: components['schemas']["QualityProfilerRequest"];
+      readonly response: components['schemas']["DataQualityProfileResultDto"];
+    };
+  };
+  readonly "/api/v1/migration/quality-exceptions/{exceptionId}/triage": {
+    readonly post: {
+      readonly operationId: "TriageQualityException";
+      readonly requestBody: components['schemas']["TriageExceptionRequest"];
+      readonly response: components['schemas']["DataQualityExceptionDto"];
+    };
+  };
+  readonly "/api/v1/migration/rehearsals": {
+    readonly get: {
+      readonly operationId: "GetMigrationReconciliationReport";
+      readonly requestBody: never;
+      readonly response: ReadonlyArray<components['schemas']["MigrationReconciliationScorecardDto"]>;
+    };
+    readonly post: {
+      readonly operationId: "ExecuteMigrationRehearsal";
+      readonly requestBody: components['schemas']["ExecuteRehearsalRequest"];
+      readonly response: components['schemas']["MigrationReconciliationScorecardDto"];
+    };
+  };
+  readonly "/api/v1/notifications": {
+    readonly get: {
+      readonly operationId: "ListUserNotifications";
+      readonly requestBody: never;
+      readonly response: components['schemas']["NotificationInboxPageDto"];
+    };
+  };
+  readonly "/api/v1/notifications/dispatch": {
+    readonly post: {
+      readonly operationId: "DispatchEventNotification";
+      readonly requestBody: components['schemas']["DispatchNotificationRequest"];
+      readonly response: components['schemas']["NotificationDispatchedDto"];
+    };
+  };
+  readonly "/api/v1/notifications/evaluate-due": {
+    readonly post: {
+      readonly operationId: "EvaluateFutureDueNotifications";
+      readonly requestBody: never;
+      readonly response: components['schemas']["FutureDueSweepResultDto"];
+    };
+  };
+  readonly "/api/v1/notifications/rules": {
+    readonly get: {
+      readonly operationId: "ListNotificationRules";
+      readonly requestBody: never;
+      readonly response: ReadonlyArray<components['schemas']["NotificationRuleDto"]>;
+    };
+    readonly put: {
+      readonly operationId: "UpsertNotificationRule";
+      readonly requestBody: components['schemas']["UpsertRuleRequest"];
+      readonly response: components['schemas']["NotificationRuleDto"];
+    };
+  };
+  readonly "/api/v1/notifications/{notificationId}/read": {
+    readonly post: {
+      readonly operationId: "MarkNotificationRead";
+      readonly requestBody: components['schemas']["MarkReadRequest"];
+      readonly response: components['schemas']["NotificationReadDto"];
+    };
+  };
+  readonly "/api/v1/reporting/overview": {
+    readonly get: {
+      readonly operationId: "GetWorkspaceOverview";
+      readonly requestBody: never;
+      readonly response: components['schemas']["OverviewDashboardDto"];
+    };
+  };
+  readonly "/api/v1/reporting/search": {
+    readonly get: {
+      readonly operationId: "ExecuteAuthorizedRankedSearch";
+      readonly requestBody: never;
+      readonly response: components['schemas']["RankedSearchResultDto"];
+    };
+  };
+  readonly "/health/live": {
+    readonly get: {
+      readonly operationId: "GetHealthLiveness";
+      readonly requestBody: never;
+      readonly response: components['schemas']["HealthStatusResponse"];
+    };
+  };
+  readonly "/health/ready": {
+    readonly get: {
+      readonly operationId: "GetHealthReadiness";
+      readonly requestBody: never;
+      readonly response: components['schemas']["HealthStatusResponse"];
+    };
+  };
+}
+
+export type ApiSchema<K extends keyof components['schemas']> = components['schemas'][K];
+export type ApiRoutePath = keyof paths;

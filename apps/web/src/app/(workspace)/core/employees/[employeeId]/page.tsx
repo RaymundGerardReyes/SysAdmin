@@ -1,0 +1,47 @@
+import Link from 'next/link';
+import { serverApiFetch } from '@/lib/api/server-fetch';
+import { AlertBanner } from '@/components/ui/alert-banner';
+import { DuplicatePersonReviewBanner } from '@/features/core/employees/components/duplicate-person-review-banner';
+import { Employee360Header } from '@/features/core/employees/components/employee-360-header';
+import { Employee360EntitlementsTab } from '@/features/core/employees/components/employee-360-entitlements-tab';
+import type { ApiSchema } from '@/types/openapi.generated';
+
+export default async function Employee360Page({
+  params
+}: {
+  readonly params: Promise<{ employeeId: string }>;
+}) {
+  const { employeeId } = await params;
+  const { data, error } = await serverApiFetch<ApiSchema<'Employee360ProfileDto'>>(
+    `/api/v1/core/employees/${encodeURIComponent(employeeId)}/360`
+  );
+
+  return (
+    <div>
+      <p style={{ marginBlockStart: 0 }}>
+        <Link href="/core/employees">Back to Employees</Link>
+      </p>
+      {error || !data ? (
+        <>
+          <h1 id="main-heading" tabIndex={-1}>
+            Employee 360 Profile
+          </h1>
+          <AlertBanner tone="warning" title={error?.summary ?? 'Employee profile unavailable'}>
+            {error?.actionableGuidance ?? 'Verify the employee UUID and backend API connectivity.'}
+          </AlertBanner>
+        </>
+      ) : (
+        <>
+          <DuplicatePersonReviewBanner
+            employeeId={data.id}
+            duplicateReviewStatus={data.duplicateReviewStatus}
+            potentialDuplicateOfEmployeeId={data.potentialDuplicateOfEmployeeId}
+            expectedRowVersion={Number(data.rowVersion ?? 1)}
+          />
+          <Employee360Header profile={data} />
+          <Employee360EntitlementsTab entitlements={data.entitlements} />
+        </>
+      )}
+    </div>
+  );
+}

@@ -6,6 +6,20 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-11-27
+### Added
+- `apps/web` Next.js 15 App Router platform shell (`layout.tsx`, `(workspace)/layout.tsx`, `middleware.ts` fail-closed session/Zero-Trust guard, `/api/health`, `/api/[...path]` BFF proxy, and `globals.css` with `light-dark()` + `@media (prefers-color-scheme: dark)` theming, container-queried responsive tables, and native modal `<dialog>` scroll containment).
+- OpenAPI 3.x zero-drift TypeScript client typegen (`scripts/generate-openapi-types.mjs` -> `src/types/openapi.generated.ts`), `browserApiFetch` with `Idempotency-Key` injection, `serverApiFetch` BFF header forwarding, and `translateProblemDetails` domain error guidance.
+- Wave 1 operational UI modules, pages, and Zod schemas across `Identity` (`/login`, `/identity/users`, `/identity/users/sync-health`), `Governance` (`/governance/audit`, Safe Field Restore wizard, Heading Section Visibility drawer), `Core` (`/core/departments`, `/core/employees`, Employee 360 profile), `Access` (`/access/services`, `/access/assignments`, Service Accounts), and `Billing` (`/billing/subscriptions`, verified due-date modal, append-only `PaymentLedgerTable`).
+- 14 Vitest unit & integration test files (18 tests passing) and 5 Playwright E2E specs for Slices 1–4.
+
+## [0.7.0] - 2026-11-27
+### Added
+- `apps/web` Next.js 15 App Router platform shell (`layout.tsx` with `<meta name="color-scheme" content="light dark">` and skip-link navigation, fail-closed `middleware.ts`, server-side BFF `serverApiFetch` & `resolveServerSession`, browser idempotency/ProblemDetails client, and `/api/health` version/SHA endpoint).
+- Deterministic OpenAPI TypeScript codegen (`apps/web/scripts/generate-openapi-types.mjs` -> `src/types/openapi.generated.ts`) with `--check` zero-drift verification.
+- Accessible native `<dialog>` (`showModal()`), container-queried responsive `DataTable`, `<search>` `FilterToolbar`, `AccessibleField`, `OptimisticVersionGuard`, and truth-preserving `AccountVsAccessBadge` / `BillingDueBadge` primitives.
+- Operational Wave 1 UI modules across Slices 1–4 (`Identity`, `Governance` Audit/SafeRestore/SectionVisibility, `Core` Departments & Employee 360, `Access` Services/ServiceAccounts/Assignments, and `Billing` Subscriptions & Append-Only Payment Ledger), plus Vitest unit/integration suites and 5 Playwright E2E specs.
+
 ## [0.6.0] - 2026-11-27
 ### Added
 - `Migration` bounded context (`migration` schema) across Domain, Application, Infrastructure, and Minimal API (`ContractEndpoints`, `RehearsalEndpoints`, `LoginRegistrySyncEndpoints`), including `ContractRegistrySnapshot`, `DataQualityException`, `MigrationRun`, `SourceRecordProvenance`, `LoginRegistryShadowRow`, `ReconciliationEquationPolicy`, and `MigrationControlPlaneIntegrationTests`.

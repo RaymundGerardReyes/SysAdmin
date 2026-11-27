@@ -1,0 +1,92 @@
+import { NextRequest, NextResponse } from 'next/server';
+
+async function proxyToBackend(request: NextRequest, pathSegments: string[]): Promise<NextResponse> {
+  const baseUrl = process.env.EDUQUEST_API_BASE_URL ?? 'http://127.0.0.1:8080';
+  const upstreamUrl = new URL(`/api/${pathSegments.join('/')}${request.nextUrl.search}`, baseUrl);
+
+  const outboundHeaders = new Headers();
+  const copyHeaderNames = ['accept', 'content-type', 'idempotency-key', 'if-match', 'x-correlation-id'];
+  for (const name of copyHeaderNames) {
+    const val = request.headers.get(name);
+    if (val) outboundHeaders.set(name, val);
+  }
+
+  const cfAssertion = request.headers.get('cf-access-jwt-assertion');
+  if (cfAssertion) {
+    outboundHeaders.set('Cf-Access-Jwt-Assertion', cfAssertion);
+  }
+
+  const sessionCookie = request.cookies.get('eq_session_id')?.value;
+  if (sessionCookie) {
+    outboundHeaders.set('X-EduQuest-Session-Id', sessionCookie);
+  }
+
+  const hasBody = request.method !== 'GET' && request.method !== 'HEAD';
+  const bodyBuffer = hasBody ? await request.arrayBuffer() : undefined;
+
+  const upstreamResponse = await fetch(upstreamUrl, {
+    method: request.method,
+    headers: outboundHeaders,
+    body: bodyBuffer && bodyBuffer.byteLength > 0 ? bodyBuffer : undefined,
+    cache: 'no-store'
+  });
+
+  const responseBody = await upstreamResponse.arrayBuffer();
+  const responseHeaders = new Headers();
+  const contentType = upstreamResponse.headers.get('content-type');
+  if (contentType) responseHeaders.set('content-type', contentType);
+  const correlationId = upstreamResponse.headers.get('x-correlation-id');
+  if (correlationId) responseHeaders.set('x-correlation-id', correlationId);
+
+  const nextResp = new NextResponse(
+    upstreamResponse.status === 204 ? null : responseBody,
+    { status: upstreamResponse.status, headers: responseHeaders }
+  );
+
+  // When Google OIDC login completes, issue HttpOnly SameSite=Lax eq_session_id cookie
+  if (
+    upstreamResponse.ok &&
+    (pathSegments.join('/') === 'v1/auth/google/complete-login' ||
+      pathSegments.join('/') === 'v1/auth/google/bind-first-login')
+  ) {
+    try {
+      const parsed = JSON.parse(new TextDecoder().decode(responseBody)) as {
+        sessionId?: string;
+        expiresAtUtc?: string;
+      };
+      if (parsed.sessionId) {
+        nextResp.cookies.set('eq_session_id', parsed.sessionId, {
+          httpOnly: true,
+          sameSite: 'lax',
+          secure: process.env.NODE_ENV === 'production',
+          path: '/',
+          expires: parsed.expiresAtUtc ? new Date(parsed.expiresAtUtc) : undefined
+        });
+      }
+    } catch {
+      // Non-JSON upstream response; skip cookie hydration
+    }
+  }
+
+  return nextResp;
+}
+
+export async function GET(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
+  const { path } = await ctx.params;
+  return proxyToBackend(req, path);
+}
+
+export async function POST(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
+  const { path } = await ctx.params;
+  return proxyToBackend(req, path);
+}
+
+export async function PUT(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
+  const { path } = await ctx.params;
+  return proxyToBackend(req, path);
+}
+
+export async function DELETE(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
+  const { path } = await ctx.params;
+  return proxyToBackend(req, path);
+}
