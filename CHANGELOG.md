@@ -6,6 +6,26 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-11-28
+
+### Added
+- **Governance & Outbox (`apps/api`)**: Added `RecordFieldsRestoredDomainEvent`, `HeadingSectionVisibilityChangedDomainEvent`, and `GovernanceAndSecurityOutboxHandlers`, plus `OutboxProcessorIsolationTests` and `SecurityHardeningTests`.
+- **Workspace Workflows (`apps/web`)**: Added `create-service-account-modal`, `create-subscription-modal`, `employee-360-lifecycle-actions`, `use-google-identity-button` hook, and validation schemas for access accounts and services.
+
+### Changed
+- **Backend Persistence & Outbox (`apps/api`)**: Hardened `OutboxProcessor`, `UnitOfWork`, `SafeRestoreRecordFields`, `DocumentSectionVisibility`, and `NotificationTriggerType`.
+- **Legacy Sheets Pipeline (`apps/sheets-legacy`)**: Hardened Phase 5 safety gates (`EQ5_05`, `EQ5_06`), Phase 6 exception register (`EQ6_08`), Phase 7 concurrency/locking/verification (`EQ7_05`, `EQ7_06`, `EQ7_07`, `EQ7_10`), and Phase 8 rehearsal modules (`EQ8_01`–`EQ8_03`, `EQ8_05`).
+- **Frontend Clients & UI (`apps/web`)**: Expanded API client parity (`employees`, `users`, `migration`, `notifications`), `controlled-sheet-import-wizard`, `service-account-table`, `subscription-due-monitor`, and `error-translator`.
+- **End-to-End Tests (`apps/web/tests/e2e`)**: Expanded all 8 Playwright domain suites across Identity, Core, Access, Billing, Governance, Notifications, Migration, and Reporting/WCAG.
+- **Release Metadata**: Synchronized `apps/web/package.json` to `1.2.0` to match root `VERSION` and root `Directory.Build.props`.
+
+### Security
+- **Auth & Policy Hardening (`apps/api`, `apps/web`)**: Hardened `GoogleOidcHandler`, `ResourcePolicyEvaluator`, `SecretVaultResolver`, `Slice0FailClosedGuards`, `middleware.ts`, `session.server.ts`, and `google-login-card.tsx`.
+
+### Migration & Rollback Notes
+- **Database Migrations**: None required for `v1.2.0`.
+- **Previous Stable Baseline / Rollback Target**: `v1.1.0` (`f7257a4`).
+
 ## [1.1.0] - 2026-11-28
 
 ### Added
