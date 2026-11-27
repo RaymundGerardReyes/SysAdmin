@@ -1,11 +1,14 @@
 /**
  * EQ8_03_StagingLoader.gs
- * Chunked idempotent staging loader separating valid rows from quarantined exceptions.
+ * Chunked idempotent staging loader producing validated rows, quarantined exceptions,
+ * and ProvenanceInputDto-compatible sample records.
  */
-function EQ8_stageSnapshotChunks(snapshot, validatorFn, chunkSize) {
+function EQ8_stageSnapshotChunks(snapshot, validatorFn, chunkSize, targetEntityType) {
   var size = chunkSize || 50;
+  var entityType = targetEntityType || snapshot.tabName;
   var stagedValid = [];
   var quarantined = [];
+  var provenanceSample = [];
 
   for (var i = 0; i < snapshot.nonEmptyRows.length; i += size) {
     var chunk = snapshot.nonEmptyRows.slice(i, i + size);
@@ -20,6 +23,23 @@ function EQ8_stageSnapshotChunks(snapshot, validatorFn, chunkSize) {
         });
       } else {
         stagedValid.push(entry);
+        if (provenanceSample.length < 25) {
+          var businessId =
+            entry.data.EmployeeBusinessId ||
+            entry.data.DepartmentBusinessId ||
+            entry.data.ServiceBusinessId ||
+            entry.data.SubscriptionBusinessId ||
+            entry.data.UserBusinessId ||
+            entry.data.id ||
+            ('ROW-' + entry.sourceRowNumber);
+          provenanceSample.push({
+            sourceSheetName: entry.sourceSheetName,
+            sourceRowNumber: entry.sourceRowNumber,
+            sourceRowHash: entry.sourceRowHash,
+            targetEntityType: entityType,
+            targetBusinessId: String(businessId)
+          });
+        }
       }
     });
   }
@@ -28,6 +48,7 @@ function EQ8_stageSnapshotChunks(snapshot, validatorFn, chunkSize) {
     stagedValidCount: stagedValid.length,
     quarantinedExceptionCount: quarantined.length,
     stagedValid: stagedValid,
-    quarantined: quarantined
+    quarantined: quarantined,
+    provenanceSample: provenanceSample
   });
 }
