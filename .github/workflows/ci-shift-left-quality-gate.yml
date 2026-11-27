@@ -1,0 +1,40 @@
+name: CI Shift-Left Quality Gate (API + Web + GAS)
+
+on:
+  pull_request:
+    branches: [main, SystemAdmin-Internal]
+  push:
+    branches: [main, SystemAdmin-Internal]
+
+permissions:
+  contents: read
+
+jobs:
+  dotnet-architecture-and-unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet restore apps/api/src/EduQuest.Api/EduQuest.Api.csproj
+      - run: dotnet build apps/api/src/EduQuest.Api/EduQuest.Api.csproj -c Release --no-restore -p:CI=true -p:SourceRevisionId=${{ github.sha }}
+      - run: dotnet test apps/api/tests/EduQuest.Architecture.Tests/EduQuest.Architecture.Tests.csproj -c Release
+
+  web-typecheck-vitest-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.11.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: apps/web/pnpm-lock.yaml
+      - run: pnpm --dir apps/web install --frozen-lockfile
+      - run: pnpm --dir apps/web run check:openapi
+      - run: pnpm --dir apps/web run typecheck
+      - run: pnpm --dir apps/web run test
+      - run: pnpm --dir apps/web run build

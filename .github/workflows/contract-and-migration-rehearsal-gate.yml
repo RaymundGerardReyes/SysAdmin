@@ -1,0 +1,28 @@
+name: OpenAPI Zero-Drift & Migration Rehearsal Gate
+
+on:
+  pull_request:
+    branches: [main, SystemAdmin-Internal]
+  push:
+    branches: [main, SystemAdmin-Internal]
+
+permissions:
+  contents: read
+
+jobs:
+  openapi-zero-drift-and-gas-v8:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Export live OpenAPI spec and verify zero drift against committed snapshot & TS types
+        run: |
+          dotnet restore apps/api/src/EduQuest.Api/EduQuest.Api.csproj
+          dotnet run --project apps/api/src/EduQuest.Api/EduQuest.Api.csproj -c Release -- --export-openapi /tmp/eduquest-api.v1.json
+          diff -u apps/api/openapi/eduquest-api.v1.json /tmp/eduquest-api.v1.json
+          node apps/web/scripts/generate-openapi-types.mjs --check

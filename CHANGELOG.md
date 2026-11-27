@@ -6,6 +6,14 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-11-27
+### Added
+- Production-ready `v1.0.0` operational cutover baseline across `.NET 10` API, Next.js 15 BFF Web UI, and Google Apps Script Phases 0–8.
+- `infrastructure/docker/Dockerfile.web` (standalone Next.js non-root container with `/api/health` probe) and `infrastructure/nginx/*` reverse-proxy & security header configuration.
+- Complete GitHub Actions CI/CD parity workflows (`ci-shift-left-quality-gate.yml`, `contract-and-migration-rehearsal-gate.yml`, `security-sast-sca-secrets-gate.yml`, `release-readiness-verification.yml`, `semver-trunk-release-gate.yml`).
+- Security & compliance artifacts (`security/scanners/semgrep-rules.yml`, `zap-dast-baseline.conf`, `OWASP_ASVS_5.0.0_VerificationMatrix.md`, `PH_DPA_NPC_ComplianceChecklist.md`, `STRIDE_ThreatModel_Registry.md`, `TrustBoundary_DataFlow_Specification.md`).
+- Database backup/PITR operations (`database/05-operations/backup-and-pitr-restore.sh`, `explain-analyze-index-audit.sql`, `postgres-connection-and-lock-monitor.sql`, `rpo_rto_recovery_objectives.md`) and `README.md` production cutover runbook.
+
 ## [0.8.0] - 2026-11-27
 ### Added
 - `apps/web` Wave 2 UI modules & App Router pages: `Notifications` (`NotificationCenterPopover` with visibility-aware polling backoff, `NotificationList`, `NotificationRuleEditor`, `/notifications`, `/notifications/rules`), `Reporting` (`GlobalCommandSearch` `Ctrl+K` modal & `<search>` landmark, `RankedSearchResults`, live `/overview` KPI dashboard & `/reporting`), and `Migration` Control Plane (`ContractRegistryStatus`, `QualityExceptionQueue` triage, `ControlledSheetImportWizard`, `ReconciliationScorecard`, `/migration`, `/migration/quality-exceptions`, `/migration/rehearsals/[runId]`).
