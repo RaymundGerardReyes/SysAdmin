@@ -1,15 +1,44 @@
+using System.Text.Json;
 using EduQuest.Application.Abstractions.Persistence;
+using EduQuest.Application.Abstractions.Security;
+using EduQuest.Domain.Common;
 using EduQuest.Infrastructure.Persistence.Context;
 using EduQuest.Infrastructure.Persistence.Governance;
+using EduQuest.Infrastructure.Persistence.Outbox;
 using Microsoft.EntityFrameworkCore;
 
 namespace EduQuest.Infrastructure.Persistence;
 
 public sealed class UnitOfWork(
     EduQuestDbContext dbContext,
-    ChangeSetAuditCollector auditCollector)
+    ChangeSetAuditCollector auditCollector,
+    ICurrentActorContext actorContext,
+    TimeProvider timeProvider)
     : IUnitOfWork
 {
+    private static readonly JsonSerializerOptions SerializerOptions = new(JsonSerializerDefaults.Web);
+
+    public void StageDomainEvent(IDomainEvent domainEvent)
+    {
+        ArgumentNullException.ThrowIfNull(domainEvent);
+
+        var utcNow = timeProvider.GetUtcNow();
+        var correlationId = string.IsNullOrWhiteSpace(actorContext.CorrelationId)
+            ? Guid.CreateVersion7().ToString("N")
+            : actorContext.CorrelationId;
+        var eventType = domainEvent.GetType();
+
+        dbContext.Set<OutboxMessage>().Add(new OutboxMessage
+        {
+            Id = domainEvent.EventId,
+            EventType = eventType.FullName ?? eventType.Name,
+            PayloadJson = JsonSerializer.Serialize(domainEvent, eventType, SerializerOptions),
+            CorrelationId = correlationId,
+            OccurredAtUtc = domainEvent.OccurredAtUtc,
+            CreatedAtUtc = utcNow,
+            NextAttemptAtUtc = utcNow
+        });
+    }
     public Task<TResult> ExecuteInTransactionAsync<TResult>(
         Func<CancellationToken, Task<(TResult Result, bool ShouldCommit)>> operation,
         CancellationToken ct)

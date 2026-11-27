@@ -68,6 +68,16 @@ public sealed class DocumentSectionVisibility : AggregateRoot<Guid>
         HiddenReason = reason.Trim();
         HiddenByActorId = actorId;
         HiddenAtUtc = utcNow;
+
+        RaiseDomainEvent(new HeadingSectionVisibilityChangedDomainEvent(
+            Id,
+            DocumentKey,
+            SectionPath.Value,
+            HeadingTitle,
+            IsHidden: true,
+            HiddenReason,
+            actorId,
+            utcNow));
     }
 
     public void Restore(
@@ -81,5 +91,15 @@ public sealed class DocumentSectionVisibility : AggregateRoot<Guid>
         HiddenReason = null;
         LastRestoredByActorId = actorId;
         LastRestoredAtUtc = utcNow;
+
+        RaiseDomainEvent(new HeadingSectionVisibilityChangedDomainEvent(
+            Id,
+            DocumentKey,
+            SectionPath.Value,
+            HeadingTitle,
+            IsHidden: false,
+            Reason: null,
+            actorId,
+            utcNow));
     }
 }

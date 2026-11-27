@@ -1,5 +1,6 @@
 using EduQuest.Application.Abstractions.Messaging;
 using EduQuest.Application.Abstractions.Persistence;
+using EduQuest.Application.Abstractions.Security;
 using EduQuest.Domain.Common;
 using EduQuest.Domain.Governance.SafeRestore;
 using FluentValidation;
@@ -42,6 +43,8 @@ public sealed class SafeRestoreRecordFieldsValidator : AbstractValidator<SafeRes
 public sealed class SafeRestoreRecordFieldsHandler(
     IRecordVersionRepository versionRepository,
     IEnumerable<ISafeRestoreTargetApplier> appliers,
+    IUnitOfWork unitOfWork,
+    ICurrentActorContext actorContext,
     TimeProvider timeProvider)
     : IControlledCommandHandler<SafeRestoreRecordFieldsCommand, SafeRestoreResultDto>
 {
@@ -124,11 +127,23 @@ public sealed class SafeRestoreRecordFieldsHandler(
                 "Unable to apply field restoration to the live record.");
         }
 
+        var restoredAtUtc = timeProvider.GetUtcNow();
+        var restoredFields = analysis.RestorableFieldValues.Keys.ToArray();
+
+        unitOfWork.StageDomainEvent(new RecordFieldsRestoredDomainEvent(
+            targetVersion.EntityType,
+            targetVersion.EntityId,
+            targetVersion.Id,
+            restoredFields,
+            command.AuditReason.Trim(),
+            actorContext.ActorId,
+            restoredAtUtc));
+
         return new SafeRestoreResultDto(
             targetVersion.EntityType,
             targetVersion.EntityId,
             targetVersion.Id,
-            analysis.RestorableFieldValues.Keys.ToArray(),
-            timeProvider.GetUtcNow());
+            restoredFields,
+            restoredAtUtc);
     }
 }

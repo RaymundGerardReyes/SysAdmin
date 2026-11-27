@@ -51,6 +51,8 @@ public static class DependencyInjection
             configuration.GetSection(CloudflareAccessOptions.SectionName));
         services.Configure<GoogleOidcOptions>(
             configuration.GetSection(GoogleOidcOptions.SectionName));
+        services.Configure<SecretVaultOptions>(
+            configuration.GetSection(SecretVaultOptions.SectionName));
         services.Configure<GoogleSheetsOptions>(
             configuration.GetSection(GoogleSheetsOptions.SectionName));
         services.AddHttpClient("CloudflareAccessJwks", client =>
@@ -142,6 +144,11 @@ public static class DependencyInjection
         services.AddScoped<IOutboxEventHandler, SubscriptionDueVerifiedNotificationOutboxHandler>();
         services.AddScoped<IOutboxEventHandler, PaymentRecordedNotificationOutboxHandler>();
         services.AddScoped<IOutboxEventHandler, PaymentVoidedNotificationOutboxHandler>();
+        services.AddScoped<IOutboxEventHandler, RecordFieldsRestoredNotificationOutboxHandler>();
+        services.AddScoped<IOutboxEventHandler, HeadingSectionVisibilityNotificationOutboxHandler>();
+        services.AddScoped<IOutboxEventHandler, UserSessionsRevokedNotificationOutboxHandler>();
+        services.AddScoped<IOutboxEventHandler, MigrationRehearsalCompletedNotificationOutboxHandler>();
+        services.AddHostedService<ProductionSecurityStartupValidator>();
         services.AddHostedService<OutboxDispatchWorker>();
         services.AddHostedService<FutureDueNotificationSchedulerWorker>();
         services.AddHostedService<LoginRegistryFastSyncWorker>();

@@ -10,5 +10,9 @@ public enum NotificationTriggerType
     SubscriptionDueVerified = 6,
     PaymentRecorded = 7,
     PaymentVoided = 8,
-    ServiceAccountUnverified = 9
+    ServiceAccountUnverified = 9,
+    RecordFieldsRestored = 10,
+    HeadingSectionVisibilityChanged = 11,
+    UserSessionsRevoked = 12,
+    MigrationRehearsalCompleted = 13
 }

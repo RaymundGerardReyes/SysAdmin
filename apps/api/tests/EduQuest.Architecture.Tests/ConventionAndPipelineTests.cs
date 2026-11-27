@@ -115,4 +115,28 @@ public sealed class ConventionAndPipelineTests
         Assert.DoesNotContain(applierEntityTypes, t => t.Name.Contains(nameof(NotificationDelivery), StringComparison.OrdinalIgnoreCase));
         Assert.Equal(7, applierEntityTypes.Length);
     }
+
+    [Fact]
+    public void OutboxEventHandlers_ShouldRegisterAllTwelveCrossContextConsumers_AndActiveWorker()
+    {
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["ConnectionStrings:EduQuestDb"] = "Host=localhost;Port=5432;Database=arch_test;Username=postgres;Password=arch"
+            })
+            .Build();
+
+        var services = new ServiceCollection();
+        services.AddEduQuestInfrastructure(config);
+
+        var handlerTypes = services
+            .Where(d => d.ServiceType == typeof(EduQuest.Infrastructure.Persistence.Outbox.IOutboxEventHandler)
+                && d.ImplementationType is not null)
+            .Select(d => d.ImplementationType!)
+            .ToArray();
+
+        Assert.Equal(12, handlerTypes.Length);
+        Assert.Contains(services, d => d.ServiceType == typeof(EduQuest.Infrastructure.Persistence.Outbox.OutboxProcessor));
+        Assert.Contains(services, d => d.ImplementationType == typeof(EduQuest.Infrastructure.Persistence.Outbox.OutboxDispatchWorker));
+    }
 }

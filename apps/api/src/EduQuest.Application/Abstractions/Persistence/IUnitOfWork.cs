@@ -1,3 +1,5 @@
+using EduQuest.Domain.Common;
+
 namespace EduQuest.Application.Abstractions.Persistence;
 
 public interface IUnitOfWork
@@ -9,6 +11,12 @@ public interface IUnitOfWork
     Task<TResult> ExecuteInTransactionAsync<TResult>(
         Func<CancellationToken, Task<(TResult Result, bool ShouldCommit)>> operation,
         CancellationToken ct);
+
+    /// <summary>
+    /// Stages a domain event into outbox.outbox_messages inside the current DbContext transaction
+    /// for commands that coordinate across entities without a single aggregate raising the event.
+    /// </summary>
+    void StageDomainEvent(IDomainEvent domainEvent);
 
     /// <summary>
     /// Persists pending entity changes, invoking all 4 EF Core interceptors.

@@ -40,12 +40,12 @@ internal sealed class Slice0AuditTrailWriter(ILogger<Slice0AuditTrailWriter> log
 {
     public Task StageSuccessAuditAsync(CommandAuditContext context, CancellationToken ct)
     {
-        logger.LogInformation(
-            "Slice0 audit staged for {CommandName} by {ActorId} (CorrelationId={CorrelationId})",
+        logger.LogError(
+            "Fail-closed Slice0AuditTrailWriter invoked for {CommandName} (CorrelationId={CorrelationId})",
             context.CommandName,
-            context.ActorId,
             context.CorrelationId);
-        return Task.CompletedTask;
+        throw new InvalidOperationException(
+            "PostgresAuditTrailWriter must be registered; Slice0AuditTrailWriter cannot persist production audits.");
     }
 
     public Task RecordFailureAuditAsync(
@@ -55,13 +55,12 @@ internal sealed class Slice0AuditTrailWriter(ILogger<Slice0AuditTrailWriter> log
         string errorMessage,
         CancellationToken ct)
     {
-        logger.LogWarning(
-            "Slice0 failure audit {Status} for {CommandName} ({ErrorCode}) by {ActorId} (CorrelationId={CorrelationId})",
-            resultStatus,
+        logger.LogError(
+            "Fail-closed Slice0AuditTrailWriter invoked for failure {CommandName} ({ErrorCode}, CorrelationId={CorrelationId})",
             context.CommandName,
             errorCode,
-            context.ActorId,
             context.CorrelationId);
-        return Task.CompletedTask;
+        throw new InvalidOperationException(
+            "PostgresAuditTrailWriter must be registered; Slice0AuditTrailWriter cannot persist production audits.");
     }
 }

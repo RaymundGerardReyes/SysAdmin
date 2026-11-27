@@ -20,17 +20,14 @@ public sealed class ResourcePolicyEvaluator(EduQuestDbContext dbContext)
         string? targetEntityId,
         CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(targetEntityType))
-        {
-            return ResourcePolicyOutcome.NotApplicable;
-        }
+        var hasTargetType = !string.IsNullOrWhiteSpace(targetEntityType);
 
         var policies = await dbContext.ResourcePolicies
             .AsNoTracking()
             .Where(p =>
                 p.ApplicationUserId == applicationUserId &&
                 (p.OperationCode == operationName || p.OperationCode == "*") &&
-                (p.ResourceType == targetEntityType || p.ResourceType == "*"))
+                (p.ResourceType == "*" || (hasTargetType && p.ResourceType == targetEntityType)))
             .ToListAsync(ct);
 
         var matching = policies
@@ -40,6 +37,7 @@ public sealed class ResourcePolicyEvaluator(EduQuestDbContext dbContext)
                  string.Equals(p.ResourceIdPattern, targetEntityId, StringComparison.OrdinalIgnoreCase)))
             .ToArray();
 
+        // Explicit Deny always takes precedence over Explicit Allow and RBAC grants.
         if (matching.Any(p => p.Effect == PolicyEffect.Deny))
         {
             return ResourcePolicyOutcome.ExplicitDeny;

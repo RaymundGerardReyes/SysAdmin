@@ -1,5 +1,6 @@
 using System.Text.Json;
 using EduQuest.Application.Abstractions.Persistence;
+using EduQuest.Application.Abstractions.Security;
 using EduQuest.Domain.Core.Employees;
 using EduQuest.Domain.Identity.Users;
 using EduQuest.Infrastructure.Persistence.Context;
@@ -38,14 +39,51 @@ public sealed class OutboxProcessor(
         {
             try
             {
-                using var scope = scopeFactory.CreateScope();
-                var handlers = scope.ServiceProvider
-                    .GetServices<IOutboxEventHandler>()
-                    .Where(h => string.Equals(h.EventTypeFullName, item.EventType, StringComparison.Ordinal))
-                    .ToArray();
-
-                foreach (var handler in handlers)
+                // Discover matching handler implementation types first, then run each handler in its own isolated DI scope
+                // so DbContext ChangeTracker state never bleeds across cross-context consumers.
+                Type[] matchingHandlerTypes;
+                using (var discoveryScope = scopeFactory.CreateScope())
                 {
+                    matchingHandlerTypes = discoveryScope.ServiceProvider
+                        .GetServices<IOutboxEventHandler>()
+                        .Where(h => string.Equals(h.EventTypeFullName, item.EventType, StringComparison.Ordinal))
+                        .Select(h => h.GetType())
+                        .ToArray();
+                }
+
+                if (matchingHandlerTypes.Length == 0)
+                {
+                    logger.LogDebug(
+                        "Outbox message {OutboxId} ({EventType}) has no registered IOutboxEventHandler subscribers (CorrelationId={CorrelationId})",
+                        item.Id,
+                        item.EventType,
+                        item.CorrelationId);
+                }
+
+                foreach (var handlerType in matchingHandlerTypes)
+                {
+                    using var handlerScope = scopeFactory.CreateScope();
+                    var actorAccessor = handlerScope.ServiceProvider.GetService<ICurrentActorContextAccessor>();
+                    if (actorAccessor is not null)
+                    {
+                        if (!string.IsNullOrWhiteSpace(item.CorrelationId))
+                        {
+                            actorAccessor.SetCorrelationId(item.CorrelationId);
+                        }
+
+                        actorAccessor.SetAuthenticatedActor(new AuthenticatedActorSnapshot(
+                            ActorId: "system:outbox",
+                            ActorType: "System",
+                            SessionId: null,
+                            ClientIpAddress: null,
+                            Roles: ["System"],
+                            Permissions: ["*"]));
+                    }
+
+                    var handler = handlerScope.ServiceProvider
+                        .GetServices<IOutboxEventHandler>()
+                        .First(h => h.GetType() == handlerType);
+
                     await handler.HandleAsync(item.PayloadJson, item.CorrelationId, ct);
                 }
 
