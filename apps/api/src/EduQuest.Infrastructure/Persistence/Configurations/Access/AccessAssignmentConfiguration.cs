@@ -13,7 +13,7 @@ public sealed class AccessAssignmentConfiguration : IEntityTypeConfiguration<Acc
         builder.ToTable("access_assignments", "access");
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Id).HasColumnName("id");
+        builder.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
         builder.Property(x => x.ServiceId).HasColumnName("service_id").IsRequired();
         builder.Property(x => x.ServiceAccountId).HasColumnName("service_account_id").IsRequired();
         builder.Property(x => x.EmployeeId).HasColumnName("employee_id").IsRequired();

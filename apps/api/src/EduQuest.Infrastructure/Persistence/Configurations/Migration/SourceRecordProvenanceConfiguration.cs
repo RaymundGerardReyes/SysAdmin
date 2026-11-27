@@ -11,7 +11,7 @@ public sealed class SourceRecordProvenanceConfiguration : IEntityTypeConfigurati
         builder.ToTable("source_record_provenances", "migration");
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Id).HasColumnName("id");
+        builder.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
         builder.Property(x => x.MigrationRunId).HasColumnName("migration_run_id").IsRequired();
         builder.Property(x => x.SourceSheetName).HasColumnName("source_sheet_name").HasMaxLength(120).IsRequired();
         builder.Property(x => x.SourceRowNumber).HasColumnName("source_row_number").IsRequired();

@@ -12,7 +12,7 @@ public sealed class IdempotencyRecordConfiguration : IEntityTypeConfiguration<Id
 
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Id).HasColumnName("id");
+        builder.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
         builder.Property(x => x.IdempotencyKey).HasColumnName("idempotency_key").HasMaxLength(128).IsRequired();
         builder.Property(x => x.CommandName).HasColumnName("command_name").HasMaxLength(128).IsRequired();
         builder.Property(x => x.RequestHash).HasColumnName("request_hash").HasMaxLength(64).IsRequired();

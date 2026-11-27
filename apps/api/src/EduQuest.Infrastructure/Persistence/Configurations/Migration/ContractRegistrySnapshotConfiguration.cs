@@ -11,7 +11,7 @@ public sealed class ContractRegistrySnapshotConfiguration : IEntityTypeConfigura
         builder.ToTable("contract_registry_snapshots", "migration");
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Id).HasColumnName("id");
+        builder.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
         builder.Property(x => x.ContractKey).HasColumnName("contract_key").HasMaxLength(80).IsRequired();
         builder.Property(x => x.SheetTabName).HasColumnName("sheet_tab_name").HasMaxLength(120).IsRequired();
         builder.Property(x => x.ContractVersion).HasColumnName("contract_version").HasMaxLength(32).IsRequired();

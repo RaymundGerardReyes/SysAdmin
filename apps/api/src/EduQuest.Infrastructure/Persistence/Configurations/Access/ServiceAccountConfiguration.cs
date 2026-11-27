@@ -13,7 +13,7 @@ public sealed class ServiceAccountConfiguration : IEntityTypeConfiguration<Servi
         builder.ToTable("service_accounts", "access");
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Id).HasColumnName("id");
+        builder.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
         builder.Property(x => x.ServiceId).HasColumnName("service_id").IsRequired();
         builder.Property(x => x.AccountIdentifier)
             .HasColumnName("account_identifier")

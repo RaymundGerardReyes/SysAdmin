@@ -12,7 +12,7 @@ public sealed class PermissionConfiguration : IEntityTypeConfiguration<Permissio
         builder.ToTable("permissions", "identity");
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Id).HasColumnName("id");
+        builder.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
         builder.Property(x => x.Code).HasColumnName("code").HasMaxLength(128).IsRequired();
         builder.Property(x => x.Module).HasColumnName("module").HasMaxLength(64).IsRequired();
         builder.Property(x => x.Description).HasColumnName("description").HasMaxLength(500).IsRequired();
@@ -43,7 +43,7 @@ public sealed class ResourcePolicyConfiguration : IEntityTypeConfiguration<Resou
         builder.ToTable("resource_policies", "identity");
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Id).HasColumnName("id");
+        builder.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
         builder.Property(x => x.ApplicationUserId).HasColumnName("application_user_id").IsRequired();
         builder.Property(x => x.OperationCode).HasColumnName("operation_code").HasMaxLength(128).IsRequired();
         builder.Property(x => x.ResourceType).HasColumnName("resource_type").HasMaxLength(64).IsRequired();

@@ -159,7 +159,7 @@ public sealed class GovernanceBackboneIntegrationTests(PostgresTestFixture fixtu
         var auditPage = await client.GetFromJsonAsync<CursorPage<AuditEventSummaryDto>>(
             "/api/v1/governance/audit/events?limit=20");
         Assert.NotNull(auditPage);
-        var hideAudit = auditPage.Items.First(e => e.CommandName == "Governance.HideHeadingSections");
+        var hideAudit = auditPage.Items.First(e => e.CommandName == "Governance.HideHeadingSections" && (e.AuditReason ?? string.Empty).Contains("Hide section during audit", StringComparison.Ordinal));
         Assert.DoesNotContain("eyJhbGciOiJSUzI1NiJ9", hideAudit.AuditReason ?? "", StringComparison.Ordinal);
         Assert.Contains("[REDACTED]", hideAudit.AuditReason ?? "", StringComparison.Ordinal);
         Assert.Contains(auditPage.Items, e =>

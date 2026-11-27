@@ -11,7 +11,7 @@ public sealed class MigrationRunConfiguration : IEntityTypeConfiguration<Migrati
         builder.ToTable("migration_runs", "migration");
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Id).HasColumnName("id");
+        builder.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
         builder.Property(x => x.WorkbookId).HasColumnName("workbook_id").HasMaxLength(128).IsRequired();
         builder.Property(x => x.ManifestHash).HasColumnName("manifest_hash").HasMaxLength(128).IsRequired();
         builder.Property(x => x.IsDryRun).HasColumnName("is_dry_run").IsRequired();

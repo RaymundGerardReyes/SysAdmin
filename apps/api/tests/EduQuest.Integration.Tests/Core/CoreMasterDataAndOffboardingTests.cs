@@ -244,10 +244,15 @@ public sealed class CoreMasterDataAndOffboardingTests(PostgresTestFixture fixtur
             var liveDept = await db.Departments.AsNoTracking().SingleAsync(d => d.Id == dept.Id);
             currentDeptRowVersion = liveDept.RowVersion;
 
+            var nextVersion = (await db.RecordVersions.AsNoTracking()
+                .Where(v => v.EntityType == nameof(EduQuest.Domain.Core.Departments.Department) && v.EntityId == dept.Id.ToString())
+                .Select(v => (int?)v.VersionNumber)
+                .MaxAsync() ?? 0) + 1;
+
             var v1 = EduQuest.Domain.Governance.SafeRestore.RecordVersion.Create(
                 entityType: nameof(EduQuest.Domain.Core.Departments.Department),
                 entityId: dept.Id.ToString(),
-                versionNumber: 1,
+                versionNumber: nextVersion,
                 entityRowVersion: 1,
                 snapshotJson: $$"""{"Name":"Original Engineering {{suffix}}","Description":"Restored description"}""",
                 sourceAuditEventId: Guid.CreateVersion7(),

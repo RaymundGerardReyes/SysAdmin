@@ -11,7 +11,7 @@ public sealed class NotificationRuleConfiguration : IEntityTypeConfiguration<Not
         builder.ToTable("notification_rules", "notifications");
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Id).HasColumnName("id");
+        builder.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
         builder.Property(x => x.Code).HasColumnName("code").HasMaxLength(64).IsRequired();
         builder.Property(x => x.Name).HasColumnName("name").HasMaxLength(150).IsRequired();
         builder.Property(x => x.TriggerType).HasColumnName("trigger_type").HasConversion<int>().IsRequired();

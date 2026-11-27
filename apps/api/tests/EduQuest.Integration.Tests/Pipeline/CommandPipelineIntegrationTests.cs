@@ -234,7 +234,7 @@ public sealed class CommandPipelineIntegrationTests(PostgresTestFixture fixture)
         services.AddScoped<IServerAuthorizationService>(_ => new StubAuthorizationService(allowAuthorization, trace));
         services.AddScoped<ISchemaContractDetector, PassingContractDetector>();
 
-        services.AddEduQuestApplication();
+        services.AddEduQuestApplicationPipeline();
 
         // Register test-only vertical slice handlers & validators
         services.AddScoped<IControlledCommandHandler<ProbePaymentCommand, ProbePaymentResponse>, ProbePaymentCommandHandler>();

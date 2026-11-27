@@ -11,7 +11,7 @@ public sealed class DataQualityExceptionConfiguration : IEntityTypeConfiguration
         builder.ToTable("data_quality_exceptions", "migration");
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Id).HasColumnName("id");
+        builder.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
         builder.Property(x => x.MigrationRunId).HasColumnName("migration_run_id");
         builder.Property(x => x.RuleCode).HasColumnName("rule_code").HasMaxLength(64).IsRequired();
         builder.Property(x => x.Severity).HasColumnName("severity").HasMaxLength(32).IsRequired();

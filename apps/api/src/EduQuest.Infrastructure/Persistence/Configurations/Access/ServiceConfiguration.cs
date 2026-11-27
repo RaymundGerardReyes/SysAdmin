@@ -11,7 +11,7 @@ public sealed class ServiceConfiguration : IEntityTypeConfiguration<Service>
         builder.ToTable("services", "access");
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Id).HasColumnName("id");
+        builder.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
         builder.Property(x => x.BusinessId)
             .HasColumnName("service_business_id")
             .HasMaxLength(32)

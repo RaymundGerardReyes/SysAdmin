@@ -11,7 +11,7 @@ public sealed class RecordVersionConfiguration : IEntityTypeConfiguration<Record
         builder.ToTable("record_versions", "governance");
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Id).HasColumnName("id");
+        builder.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
         builder.Property(x => x.EntityType).HasColumnName("entity_type").HasMaxLength(64).IsRequired();
         builder.Property(x => x.EntityId).HasColumnName("entity_id").HasMaxLength(128).IsRequired();
         builder.Property(x => x.VersionNumber).HasColumnName("version_number").IsRequired();

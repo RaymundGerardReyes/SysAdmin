@@ -21,13 +21,15 @@ public sealed class PostgresTestFixture : IAsyncLifetime
         if (!string.IsNullOrWhiteSpace(externalAdminConn))
         {
             _adminConnectionString = externalAdminConn;
-            _ephemeralDatabaseName = $"eduquest_it_{Guid.CreateVersion7():N}";
+            var candidateDb = $"eduquest_it_{Guid.CreateVersion7():N}";
 
             await using (var adminDs = NpgsqlDataSource.Create(_adminConnectionString))
-            await using (var createDbCmd = adminDs.CreateCommand($"CREATE DATABASE \"{_ephemeralDatabaseName}\";"))
+            await using (var createDbCmd = adminDs.CreateCommand($"CREATE DATABASE \"{candidateDb}\";"))
             {
                 await createDbCmd.ExecuteNonQueryAsync();
             }
+
+            _ephemeralDatabaseName = candidateDb;
 
             var csb = new NpgsqlConnectionStringBuilder(_adminConnectionString)
             {
@@ -92,6 +94,7 @@ public sealed class PostgresTestFixture : IAsyncLifetime
             GRANT SELECT, INSERT ON ALL TABLES IN SCHEMA governance TO eduquest_app;
             GRANT UPDATE ON governance.document_section_visibility TO eduquest_app;
             REVOKE UPDATE, DELETE, TRUNCATE ON governance.audit_events, governance.audit_changes, governance.record_versions FROM eduquest_app;
+            GRANT UPDATE (id) ON governance.audit_events TO eduquest_app;
             REVOKE UPDATE, DELETE, TRUNCATE ON billing.payments FROM eduquest_app;
             """))
         {
@@ -108,7 +111,7 @@ public sealed class PostgresTestFixture : IAsyncLifetime
 
     public async Task DisposeAsync()
     {
-        await DataSource.DisposeAsync();
+        if (DataSource is not null) { await DataSource.DisposeAsync(); }
 
         if (_container is not null)
         {
@@ -117,11 +120,14 @@ public sealed class PostgresTestFixture : IAsyncLifetime
         else if (!string.IsNullOrWhiteSpace(_adminConnectionString) && !string.IsNullOrWhiteSpace(_ephemeralDatabaseName))
         {
             await using var adminDs = NpgsqlDataSource.Create(_adminConnectionString);
-            await using var dropCmd = adminDs.CreateCommand($"""
-                SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '{_ephemeralDatabaseName}' AND pid <> pg_backend_pid();
-                DROP DATABASE IF EXISTS "{_ephemeralDatabaseName}";
-                """);
-            await dropCmd.ExecuteNonQueryAsync();
+            await using (var termCmd = adminDs.CreateCommand($"SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '{_ephemeralDatabaseName}' AND pid <> pg_backend_pid();"))
+            {
+                await termCmd.ExecuteNonQueryAsync();
+            }
+            await using (var dropCmd = adminDs.CreateCommand($"DROP DATABASE IF EXISTS \"{_ephemeralDatabaseName}\";"))
+            {
+                await dropCmd.ExecuteNonQueryAsync();
+            }
         }
     }
 }

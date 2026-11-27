@@ -11,7 +11,7 @@ public sealed class DocumentSectionVisibilityConfiguration : IEntityTypeConfigur
         builder.ToTable("document_section_visibility", "governance");
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Id).HasColumnName("id");
+        builder.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
         builder.Property(x => x.DocumentKey).HasColumnName("document_key").HasMaxLength(128).IsRequired();
         builder.Property(x => x.SectionPath)
             .HasColumnName("section_path")

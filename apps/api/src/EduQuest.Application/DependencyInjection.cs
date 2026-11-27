@@ -13,14 +13,21 @@ public static class DependencyInjection
     {
         var assembly = typeof(DependencyInjection).Assembly;
 
-        services.AddScoped<ApplicationDispatcher>();
-        services.AddScoped<ICommandDispatcher>(sp => sp.GetRequiredService<ApplicationDispatcher>());
-        services.AddScoped<IQueryDispatcher>(sp => sp.GetRequiredService<ApplicationDispatcher>());
+        services.AddEduQuestApplicationPipeline();
 
         RegisterHandlers(services, assembly, typeof(IControlledCommandHandler<,>));
         RegisterHandlers(services, assembly, typeof(IQueryHandler<,>));
 
         services.AddValidatorsFromAssembly(assembly, includeInternalTypes: true);
+
+        return services;
+    }
+
+    public static IServiceCollection AddEduQuestApplicationPipeline(this IServiceCollection services)
+    {
+        services.AddScoped<ApplicationDispatcher>();
+        services.AddScoped<ICommandDispatcher>(sp => sp.GetRequiredService<ApplicationDispatcher>());
+        services.AddScoped<IQueryDispatcher>(sp => sp.GetRequiredService<ApplicationDispatcher>());
 
         // Query pipeline (Stages 4 -> 5 ONLY; never enters write/transaction behaviors)
         services.AddScoped(typeof(IQueryBehavior<,>), typeof(ServerAuthorizationQueryBehavior<,>));

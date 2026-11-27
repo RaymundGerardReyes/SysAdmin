@@ -6,6 +6,19 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-28
+
+### Added
+- Wire live Google Sheets API v4 integration (`GoogleSheetsOptions`, `GoogleSheetsServiceFactory`, `ReadOnlySheetGateway`, and `BatchedReportingSheetExporter`) with least-privilege OAuth2 scopes (`SpreadsheetsReadonly` vs. `Spreadsheets`), transient retry backoff, and dry-run fallback when unconfigured.
+- Wire `LoginRegistryFastSyncWorker` and `LoginRegistryFullReconcileWorker` to `GoogleSheetsOptions.LoginRegistrySpreadsheetId` with safe no-op skip when unconfigured.
+- Add `AddEduQuestApplicationPipeline()` DI extension and reproducible native PostgreSQL integration test runner (`infra/scripts/run-integration-tests.sh`).
+
+### Fixed
+- Override value-based `Equals` and `GetHashCode` on `SectionHierarchyPath` so `RestoreHeadingSectionHandler` resolves canonical paths instead of failing on `Segments` reference inequality.
+- Apply `.ValueGeneratedNever()` across all 24 remaining EF Core entity configurations to prevent `DbUpdateConcurrencyException` on client-generated `Guid` inserts.
+- Split `pg_terminate_backend` and `DROP DATABASE` in `PostgresTestFixture.DisposeAsync()` to eliminate PostgreSQL `25001` pipeline cleanup errors and guard early disposal.
+- Fix integration test harness DI scoping, business-ID slice bounds, audit ordering lookup, and version-number seeding across `EduQuest.Integration.Tests` (15/15 passing).
+
 ## [1.0.1] - 2026-11-27
 
 ### Fixed

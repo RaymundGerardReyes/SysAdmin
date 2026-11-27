@@ -11,7 +11,7 @@ public sealed class AuditChangeConfiguration : IEntityTypeConfiguration<AuditCha
         builder.ToTable("audit_changes", "governance");
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Id).HasColumnName("id");
+        builder.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
         builder.Property(x => x.AuditEventId).HasColumnName("audit_event_id").IsRequired();
         builder.Property(x => x.EntityType).HasColumnName("entity_type").HasMaxLength(64).IsRequired();
         builder.Property(x => x.EntityId).HasColumnName("entity_id").HasMaxLength(128).IsRequired();

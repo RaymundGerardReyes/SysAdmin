@@ -12,7 +12,7 @@ public sealed class SubscriptionConfiguration : IEntityTypeConfiguration<Subscri
         builder.ToTable("subscriptions", "billing");
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Id).HasColumnName("id");
+        builder.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
         builder.Property(x => x.BusinessId)
             .HasColumnName("subscription_business_id")
             .HasMaxLength(32)

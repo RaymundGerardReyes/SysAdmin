@@ -54,5 +54,9 @@ public sealed partial record SectionHierarchyPath
         }
     }
 
+    public bool Equals(SectionHierarchyPath? other) => other is not null && string.Equals(Value, other.Value, StringComparison.Ordinal);
+
+    public override int GetHashCode() => StringComparer.Ordinal.GetHashCode(Value);
+
     public override string ToString() => Value;
 }

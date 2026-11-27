@@ -11,7 +11,7 @@ public sealed class NotificationDeliveryConfiguration : IEntityTypeConfiguration
         builder.ToTable("notification_deliveries", "notifications");
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Id).HasColumnName("id");
+        builder.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
         builder.Property(x => x.NotificationId).HasColumnName("notification_id").IsRequired();
         builder.Property(x => x.Channel).HasColumnName("channel").HasMaxLength(32).IsRequired();
         builder.Property(x => x.AttemptNumber).HasColumnName("attempt_number").IsRequired();

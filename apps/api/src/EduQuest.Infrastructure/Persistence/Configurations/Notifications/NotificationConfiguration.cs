@@ -11,7 +11,7 @@ public sealed class NotificationConfiguration : IEntityTypeConfiguration<Notific
         builder.ToTable("notifications", "notifications");
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Id).HasColumnName("id");
+        builder.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
         builder.Property(x => x.DeduplicationKey)
             .HasColumnName("deduplication_key")
             .HasMaxLength(192)

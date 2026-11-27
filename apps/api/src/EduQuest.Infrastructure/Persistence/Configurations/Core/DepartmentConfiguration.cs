@@ -11,7 +11,7 @@ public sealed class DepartmentConfiguration : IEntityTypeConfiguration<Departmen
         builder.ToTable("departments", "core");
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Id).HasColumnName("id");
+        builder.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
         builder.Property(x => x.BusinessId)
             .HasColumnName("department_business_id")
             .HasMaxLength(32)

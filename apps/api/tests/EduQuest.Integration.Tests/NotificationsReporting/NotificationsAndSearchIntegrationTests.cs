@@ -92,7 +92,7 @@ public sealed class NotificationsAndSearchIntegrationTests(PostgresTestFixture f
         DepartmentCreatedDto dept;
         using (var req = new HttpRequestMessage(HttpMethod.Post, "/api/v1/core/departments")
         {
-            Content = JsonContent.Create(new { businessId = $"DEPT-N{suffix}"[..16], name = $"Dept {suffix}", description = "Ops", parentDepartmentId = (Guid?)null })
+            Content = JsonContent.Create(new { businessId = $"DEPT-N{suffix}", name = $"Dept {suffix}", description = "Ops", parentDepartmentId = (Guid?)null })
         })
         {
             req.Headers.Add("Idempotency-Key", $"n-dept-{Guid.CreateVersion7():N}");
@@ -104,7 +104,7 @@ public sealed class NotificationsAndSearchIntegrationTests(PostgresTestFixture f
         {
             Content = JsonContent.Create(new
             {
-                businessId = $"EMP-N{suffix}"[..16],
+                businessId = $"EMP-N{suffix}",
                 firstName = uniqueKeyword,
                 middleName = (string?)null,
                 lastName = "Engineer",
@@ -123,7 +123,7 @@ public sealed class NotificationsAndSearchIntegrationTests(PostgresTestFixture f
         ServiceCreatedDto svc;
         using (var req = new HttpRequestMessage(HttpMethod.Post, "/api/v1/access/services")
         {
-            Content = JsonContent.Create(new { businessId = $"SVC-N{suffix}"[..16], name = $"{uniqueKeyword} Cloud", category = "Infra", providerVendor = "CloudCo", portalUrl = (string?)null, notes = (string?)null })
+            Content = JsonContent.Create(new { businessId = $"SVC-N{suffix}", name = $"{uniqueKeyword} Cloud", category = "Infra", providerVendor = "CloudCo", portalUrl = (string?)null, notes = (string?)null })
         })
         {
             req.Headers.Add("Idempotency-Key", $"n-svc-{Guid.CreateVersion7():N}");
@@ -133,7 +133,7 @@ public sealed class NotificationsAndSearchIntegrationTests(PostgresTestFixture f
         SubscriptionCreatedDto sub;
         using (var req = new HttpRequestMessage(HttpMethod.Post, "/api/v1/billing/subscriptions")
         {
-            Content = JsonContent.Create(new { businessId = $"SUB-N{suffix}"[..16], serviceId = svc.Id, planName = $"{uniqueKeyword} Enterprise Plan", cycle = BillingCycle.Monthly, expectedAmount = 9900m, currencyCode = "PHP" })
+            Content = JsonContent.Create(new { businessId = $"SUB-N{suffix}", serviceId = svc.Id, planName = $"{uniqueKeyword} Enterprise Plan", cycle = BillingCycle.Monthly, expectedAmount = 9900m, currencyCode = "PHP" })
         })
         {
             req.Headers.Add("Idempotency-Key", $"n-sub-{Guid.CreateVersion7():N}");

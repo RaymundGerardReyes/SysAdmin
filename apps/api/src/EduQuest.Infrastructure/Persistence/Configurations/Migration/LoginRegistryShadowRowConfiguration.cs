@@ -11,7 +11,7 @@ public sealed class LoginRegistryShadowRowConfiguration : IEntityTypeConfigurati
         builder.ToTable("login_registry_shadow_rows", "migration");
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Id).HasColumnName("id");
+        builder.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
         builder.Property(x => x.NormalizedEmail).HasColumnName("normalized_email").HasMaxLength(320).IsRequired();
         builder.Property(x => x.UserBusinessId).HasColumnName("user_business_id").HasMaxLength(32).IsRequired();
         builder.Property(x => x.SheetDesiredEnabled).HasColumnName("sheet_desired_enabled").IsRequired();

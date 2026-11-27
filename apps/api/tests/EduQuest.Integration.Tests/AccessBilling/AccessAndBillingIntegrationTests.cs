@@ -94,7 +94,7 @@ public sealed class AccessAndBillingIntegrationTests(PostgresTestFixture fixture
         {
             Content = JsonContent.Create(new
             {
-                businessId = $"DEPT-B{suffix}"[..16],
+                businessId = $"DEPT-B{suffix}",
                 name = $"Operations {suffix}",
                 description = "Operations",
                 parentDepartmentId = (Guid?)null
@@ -112,7 +112,7 @@ public sealed class AccessAndBillingIntegrationTests(PostgresTestFixture fixture
         {
             Content = JsonContent.Create(new
             {
-                businessId = $"EMP-B{suffix}"[..16],
+                businessId = $"EMP-B{suffix}",
                 firstName = "Carlos",
                 middleName = (string?)null,
                 lastName = $"Reyes{suffix}",
@@ -281,7 +281,7 @@ public sealed class AccessAndBillingIntegrationTests(PostgresTestFixture fixture
         {
             Content = JsonContent.Create(new
             {
-                businessId = $"PAY-U{suffix}"[..16],
+                businessId = $"PAY-U{suffix}",
                 subscriptionId = sub.Id,
                 amount = 1500.00m,
                 currencyCode = "PHP",
@@ -349,7 +349,7 @@ public sealed class AccessAndBillingIntegrationTests(PostgresTestFixture fixture
         {
             Content = JsonContent.Create(new
             {
-                voidBusinessId = $"PAY-V{suffix}"[..16],
+                voidBusinessId = $"PAY-V{suffix}",
                 auditReason = "Duplicate invoice entry discovered during reconciliation."
             })
         })
@@ -366,7 +366,7 @@ public sealed class AccessAndBillingIntegrationTests(PostgresTestFixture fixture
         {
             Content = JsonContent.Create(new
             {
-                voidBusinessId = $"PAY-W{suffix}"[..16],
+                voidBusinessId = $"PAY-W{suffix}",
                 auditReason = "Duplicate void attempt should be blocked."
             })
         })

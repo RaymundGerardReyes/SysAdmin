@@ -51,6 +51,8 @@ public static class DependencyInjection
             configuration.GetSection(CloudflareAccessOptions.SectionName));
         services.Configure<GoogleOidcOptions>(
             configuration.GetSection(GoogleOidcOptions.SectionName));
+        services.Configure<GoogleSheetsOptions>(
+            configuration.GetSection(GoogleSheetsOptions.SectionName));
         services.AddHttpClient("CloudflareAccessJwks", client =>
         {
             client.Timeout = TimeSpan.FromSeconds(10);
@@ -107,6 +109,7 @@ public static class DependencyInjection
         services.AddScoped<IMigrationRepository, MigrationRepository>();
         services.AddScoped<IReportingSearchService, PostgresRankedSearchService>();
         services.AddScoped<IReportingSheetExporter, BatchedReportingSheetExporter>();
+        services.AddSingleton<GoogleSheetsServiceFactory>();
         services.AddSingleton<IReadOnlySheetGateway, ReadOnlySheetGateway>();
         services.AddScoped<ILoginRegistrySyncService, LoginRegistrySheetSynchronizer>();
 

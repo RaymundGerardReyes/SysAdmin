@@ -11,7 +11,7 @@ public sealed class AuditEventConfiguration : IEntityTypeConfiguration<AuditEven
         builder.ToTable("audit_events", "governance");
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Id).HasColumnName("id");
+        builder.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
         builder.Property(x => x.CommandName).HasColumnName("command_name").HasMaxLength(128).IsRequired();
         builder.Property(x => x.ActionType).HasColumnName("action_type").HasConversion<int>().IsRequired();
         builder.Property(x => x.ActorType).HasColumnName("actor_type").HasConversion<int>().IsRequired();
