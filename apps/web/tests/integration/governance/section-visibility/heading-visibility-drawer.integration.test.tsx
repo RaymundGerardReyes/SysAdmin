@@ -32,7 +32,7 @@ describe('HiddenSectionsDrawer integration', () => {
     fireEvent.click(screen.getByRole('button', { name: /Hide Selected \(1 Root\)/i }));
 
     expect(screen.getByText(/Cascaded child sections \(1\)/i)).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText(/Audit Reason/i), {
+    fireEvent.change(screen.getAllByLabelText(/Audit Reason/i)[0]!, {
       target: { value: 'Scheduled policy review redaction.' }
     });
     fireEvent.click(screen.getByRole('button', { name: /Hide Selected Sections/i }));

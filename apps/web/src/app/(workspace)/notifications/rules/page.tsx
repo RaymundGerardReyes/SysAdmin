@@ -1,10 +1,22 @@
-export default function NotificationRulesPlaceholderPage() {
+import Link from 'next/link';
+import { serverApiFetch } from '@/lib/api/server-fetch';
+import { NotificationRuleEditor } from '@/features/notifications/rules/components/notification-rule-editor';
+import type { ApiSchema } from '@/types/openapi.generated';
+
+export default async function NotificationRulesPage() {
+  const { data } = await serverApiFetch<ReadonlyArray<ApiSchema<'NotificationRuleDto'>>>(
+    '/api/v1/notifications/rules'
+  );
+
   return (
     <div>
-      <h1 id="main-heading" tabIndex={-1} style={{ marginBlockStart: 0 }}>
-        Notification Rules
+      <p style={{ marginBlockStart: 0 }}>
+        <Link href="/notifications">Back to Notification Center</Link>
+      </p>
+      <h1 id="main-heading" tabIndex={-1}>
+        Notification Rules Registry
       </h1>
-      <p style={{ color: 'var(--text-muted)' }}>Scheduled for Wave 2 rule configuration.</p>
+      <NotificationRuleEditor initialRules={data ?? []} />
     </div>
   );
 }

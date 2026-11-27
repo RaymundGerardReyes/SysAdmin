@@ -1,10 +1,22 @@
-export default function MigrationQualityExceptionsPlaceholderPage() {
+import Link from 'next/link';
+import { serverApiFetch } from '@/lib/api/server-fetch';
+import { QualityExceptionQueue } from '@/features/migration/quality/components/quality-exception-queue';
+import type { ApiSchema } from '@/types/openapi.generated';
+
+export default async function MigrationQualityExceptionsPage() {
+  const { data } = await serverApiFetch<ApiSchema<'CursorPageOfDataQualityExceptionDto'>>(
+    '/api/v1/migration/quality-exceptions'
+  );
+
   return (
     <div>
-      <h1 id="main-heading" tabIndex={-1} style={{ marginBlockStart: 0 }}>
-        Data Quality Exceptions Queue
+      <p style={{ marginBlockStart: 0 }}>
+        <Link href="/migration">Back to Migration Control Plane</Link>
+      </p>
+      <h1 id="main-heading" tabIndex={-1}>
+        Data Quality Exception Queue
       </h1>
-      <p style={{ color: 'var(--text-muted)' }}>Scheduled for Wave 2 exception triage.</p>
+      <QualityExceptionQueue initialExceptions={data?.items ?? []} />
     </div>
   );
 }

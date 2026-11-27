@@ -1,0 +1,93 @@
+'use client';
+
+import Link from 'next/link';
+import { useCallback, useEffect, useId, useState } from 'react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { listUserNotifications, type NotificationItemDto } from '../../api/notifications.client';
+import { NotificationList } from './notification-list';
+
+export interface NotificationCenterPopoverProps {
+  readonly initialUnreadCount?: number;
+  readonly pollIntervalMs?: number;
+}
+
+/**
+ * Visibility-aware alert popover using native HTML `popover` (Rule 3) and
+ * pausing background polling whenever `document.visibilityState === 'hidden'`.
+ */
+export function NotificationCenterPopover({
+  initialUnreadCount = 0,
+  pollIntervalMs = 30_000
+}: NotificationCenterPopoverProps) {
+  const popoverId = useId().replace(/:/g, '');
+  const [unreadCount, setUnreadCount] = useState(initialUnreadCount);
+  const [items, setItems] = useState<ReadonlyArray<NotificationItemDto>>([]);
+  const [isVisible, setIsVisible] = useState(
+    typeof document === 'undefined' ? true : document.visibilityState !== 'hidden'
+  );
+
+  const refreshInbox = useCallback(async () => {
+    try {
+      const res = await listUserNotifications(true);
+      setItems(res.page.items);
+      setUnreadCount(Number(res.unreadCount ?? res.page.items.length));
+    } catch {
+      // Non-blocking background poll
+    }
+  }, []);
+
+  useEffect(() => {
+    const onVisibilityChange = () => {
+      const nextVisible = document.visibilityState !== 'hidden';
+      setIsVisible(nextVisible);
+      if (nextVisible) {
+        void refreshInbox();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', onVisibilityChange);
+  }, [refreshInbox]);
+
+  useEffect(() => {
+    if (!isVisible) return;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== 'hidden') {
+        void refreshInbox();
+      }
+    }, pollIntervalMs);
+    return () => window.clearInterval(timer);
+  }, [isVisible, pollIntervalMs, refreshInbox]);
+
+  return (
+    <div style={{ display: 'inline-block', position: 'relative' }}>
+      <Button
+        type="button"
+        onClick={() => void refreshInbox()}
+        {...({ popoverTarget: popoverId } as Record<string, string>)}
+      >
+        Alerts <Badge tone={unreadCount > 0 ? 'warning' : 'neutral'}>{unreadCount}</Badge>
+      </Button>
+
+      <section
+        id={popoverId}
+        aria-label="Recent Operational Notifications"
+        {...({ popover: 'auto' } as Record<string, string>)}
+        style={{
+          inlineSize: 'min(26rem, 92vw)',
+          maxBlockSize: '28rem',
+          overflow: 'auto'
+        }}
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '0.75rem' }}>
+          <strong>Unread Alerts ({unreadCount})</strong>
+          <Link href="/notifications">View All</Link>
+        </div>
+        <NotificationList
+          initialItems={items}
+          onUnreadDelta={(delta) => setUnreadCount((c) => Math.max(0, c + delta))}
+        />
+      </section>
+    </div>
+  );
+}

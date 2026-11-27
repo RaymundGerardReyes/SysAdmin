@@ -6,6 +6,12 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-11-27
+### Added
+- `apps/web` Wave 2 UI modules & App Router pages: `Notifications` (`NotificationCenterPopover` with visibility-aware polling backoff, `NotificationList`, `NotificationRuleEditor`, `/notifications`, `/notifications/rules`), `Reporting` (`GlobalCommandSearch` `Ctrl+K` modal & `<search>` landmark, `RankedSearchResults`, live `/overview` KPI dashboard & `/reporting`), and `Migration` Control Plane (`ContractRegistryStatus`, `QualityExceptionQueue` triage, `ControlledSheetImportWizard`, `ReconciliationScorecard`, `/migration`, `/migration/quality-exceptions`, `/migration/rehearsals/[runId]`).
+- Full 19-file Vitest unit/integration suite and all 8 Playwright E2E specs across Slices 1–8.
+- `apps/sheets-legacy` Phases 7–8 (`EQ7_01`–`EQ7_11` controlled writes with `LockService.getDocumentLock()`, optimistic `rowVersion` guards, dry-run planner, post-write verification, and append-only audit log; `EQ8_01`–`EQ8_05` deterministic manifest, immutable source snapshot, chunked staging loader, count-equation reconciler, and rehearsal scorecard).
+
 ## [0.7.0] - 2026-11-27
 ### Added
 - `apps/web` Next.js 15 App Router platform shell (`layout.tsx`, `(workspace)/layout.tsx`, `middleware.ts` fail-closed session/Zero-Trust guard, `/api/health`, `/api/[...path]` BFF proxy, and `globals.css` with `light-dark()` + `@media (prefers-color-scheme: dark)` theming, container-queried responsive tables, and native modal `<dialog>` scroll containment).

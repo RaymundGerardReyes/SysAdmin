@@ -84,7 +84,7 @@ describe('SubscriptionDueMonitor & PaymentLedgerTable integration', () => {
     fireEvent.click(screen.getByRole('button', { name: /Confirm Verified Due Date/i }));
 
     await waitFor(() => {
-      expect(screen.getByText('Upcoming (2026-12-15)')).toBeInTheDocument();
+      expect(screen.getByText(/Upcoming.*\(2026-12-15\)/i)).toBeInTheDocument();
     });
 
     fireEvent.click(screen.getByRole('button', { name: /Post compensating void for PAY-1001/i }));

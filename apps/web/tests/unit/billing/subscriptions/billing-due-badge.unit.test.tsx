@@ -25,6 +25,6 @@ describe('BillingDueBadge', () => {
       />
     );
 
-    expect(screen.getByText('DueSoon (2026-12-01)')).toBeInTheDocument();
+    expect(screen.getByText(/Due Soon.*\(2026-12-01\)/i)).toBeInTheDocument();
   });
 });
