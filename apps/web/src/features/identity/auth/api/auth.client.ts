@@ -18,7 +18,7 @@ export function sanitizeReturnToPath(rawReturnTo: string | null | undefined): st
     if (parsed.origin !== 'https://eduquest.internal') {
       return '/overview';
     }
-    if (parsed.pathname === '/login') {
+   if (parsed.pathname === '/login' || parsed.pathname.startsWith('/api/')) {
       return '/overview';
     }
     return `${parsed.pathname}${parsed.search}`;

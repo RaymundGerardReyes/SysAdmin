@@ -6,6 +6,14 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-11-27
+
+### Fixed
+- Allow `https://accounts.google.com` in Next.js Content-Security-Policy directives (`script-src`, `style-src`, `connect-src`, `frame-src`) and add GIS initialization polling fallback in `GoogleLoginCard`.
+- Fix `isUnboundIdentityError` to inspect `err.translated.errorCode` for automatic first-login account-linking transition.
+- Configure `.ValueGeneratedNever()` on `ApplicationSession.Id` and `ExternalIdentity.Id` in EF Core to prevent `409` optimistic concurrency conflicts on first-login binding.
+- Grant `SELECT` and `UPDATE (id)` on `governance.audit_events` (plus `SELECT` on `audit_changes` and `record_versions`) to `eduquest_app` for PostgreSQL `FOR KEY SHARE` foreign-key checks.
+
 ## [1.0.0] - 2026-11-27
 ### Added
 - Production-ready `v1.0.0` operational cutover baseline across `.NET 10` API, Next.js 15 BFF Web UI, and Google Apps Script Phases 0–8.

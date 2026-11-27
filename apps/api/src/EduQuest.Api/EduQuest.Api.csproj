@@ -1,4 +1,5 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web"><PropertyGroup>  <UserSecretsId>77ed8780-afe8-481c-b7ac-e0dddd500926</UserSecretsId>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\EduQuest.Application\EduQuest.Application.csproj" />
     <ProjectReference Include="..\EduQuest.Infrastructure\EduQuest.Infrastructure.csproj" />

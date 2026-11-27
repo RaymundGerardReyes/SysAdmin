@@ -11,7 +11,7 @@ public sealed class ApplicationSessionConfiguration : IEntityTypeConfiguration<A
         builder.ToTable("application_sessions", "identity");
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Id).HasColumnName("id");
+        builder.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
         builder.Property(x => x.ApplicationUserId).HasColumnName("application_user_id").IsRequired();
         builder.Property(x => x.ClientIpAddress).HasColumnName("client_ip_address").HasMaxLength(64);
         builder.Property(x => x.UserAgent).HasColumnName("user_agent").HasMaxLength(512);

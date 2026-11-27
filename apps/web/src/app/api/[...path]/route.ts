@@ -43,11 +43,13 @@ async function proxyToBackend(request: NextRequest, pathSegments: string[]): Pro
     { status: upstreamResponse.status, headers: responseHeaders }
   );
 
-  // When Google OIDC login completes, issue HttpOnly SameSite=Lax eq_session_id cookie
+const routeKey = pathSegments.join('/');
+
+  // 1. Hydrate HttpOnly session cookie when Google OIDC login or first-time bind completes
   if (
     upstreamResponse.ok &&
-    (pathSegments.join('/') === 'v1/auth/google/complete-login' ||
-      pathSegments.join('/') === 'v1/auth/google/bind-first-login')
+    (routeKey === 'v1/auth/google/complete-login' ||
+      routeKey === 'v1/auth/google/bind-first-login')
   ) {
     try {
       const parsed = JSON.parse(new TextDecoder().decode(responseBody)) as {
@@ -55,17 +57,36 @@ async function proxyToBackend(request: NextRequest, pathSegments: string[]): Pro
         expiresAtUtc?: string;
       };
       if (parsed.sessionId) {
+        const parsedExpiry = parsed.expiresAtUtc ? new Date(parsed.expiresAtUtc) : undefined;
+        const validExpiry =
+          parsedExpiry && !Number.isNaN(parsedExpiry.getTime()) ? parsedExpiry : undefined;
+
         nextResp.cookies.set('eq_session_id', parsed.sessionId, {
           httpOnly: true,
           sameSite: 'lax',
           secure: process.env.NODE_ENV === 'production',
           path: '/',
-          expires: parsed.expiresAtUtc ? new Date(parsed.expiresAtUtc) : undefined
+          expires: validExpiry
         });
       }
     } catch {
       // Non-JSON upstream response; skip cookie hydration
     }
+  }
+
+  // 2. Clear stale session cookie on explicit logout or 401 session check to prevent redirect loops
+  if (
+    (upstreamResponse.ok &&
+      (routeKey === 'v1/auth/logout' || routeKey === 'v1/identity/sessions/logout')) ||
+    (upstreamResponse.status === 401 && routeKey === 'v1/identity/sessions/current')
+  ) {
+    nextResp.cookies.set('eq_session_id', '', {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      path: '/',
+      maxAge: 0
+    });
   }
 
   return nextResp;

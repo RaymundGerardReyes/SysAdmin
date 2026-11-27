@@ -11,7 +11,7 @@ public sealed class ExternalIdentityConfiguration : IEntityTypeConfiguration<Ext
         builder.ToTable("external_identities", "identity");
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Id).HasColumnName("id");
+        builder.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
         builder.Property(x => x.ApplicationUserId).HasColumnName("application_user_id").IsRequired();
         builder.Property(x => x.Provider).HasColumnName("provider").HasMaxLength(32).IsRequired();
         builder.Property(x => x.SubjectId)

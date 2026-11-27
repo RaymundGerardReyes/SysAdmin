@@ -2,8 +2,8 @@
 version: 1
 environments:
   development:
-    path: .env.local
+    path: ../../.env
   staging:
-    path: .env.staging
+    path: ../../.env.staging
   production:
-    path: .env.production
+    path: ../../.env.production
