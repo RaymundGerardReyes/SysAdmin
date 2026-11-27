@@ -19,6 +19,25 @@ export function executeContractSafetyGate(payload: ApiSchema<'SafetyGateRequest'
   });
 }
 
+export function runWorkbookInventory(payload: ApiSchema<'InventoryRequest'>) {
+  return browserApiFetch<ApiSchema<'WorkbookInventoryReportDto'>>('/api/v1/migration/contracts/inventory', {
+    method: 'POST',
+    body: payload,
+    idempotencyPrefix: 'mig-inv'
+  });
+}
+
+export function runDataQualityProfiler(payload: ApiSchema<'QualityProfilerRequest'>) {
+  return browserApiFetch<ApiSchema<'DataQualityProfileResultDto'>>(
+    '/api/v1/migration/quality-exceptions/profile',
+    {
+      method: 'POST',
+      body: payload,
+      idempotencyPrefix: 'mig-profile'
+    }
+  );
+}
+
 export function listQualityExceptions(blockingOnly = false, cursor?: string) {
   const query = new URLSearchParams();
   if (blockingOnly) query.set('blockingOnly', 'true');

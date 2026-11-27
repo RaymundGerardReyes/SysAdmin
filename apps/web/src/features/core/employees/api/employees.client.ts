@@ -40,6 +40,20 @@ export function updateEmployeeStatus(
   );
 }
 
+export function updateEmployeeDepartment(
+  employeeId: string,
+  payload: ApiSchema<'UpdateEmployeeDepartmentRequest'>
+) {
+  return browserApiFetch<ApiSchema<'EmployeeDepartmentUpdatedDto'>>(
+    `/api/v1/core/employees/${encodeURIComponent(employeeId)}/department`,
+    {
+      method: 'PUT',
+      body: payload,
+      idempotencyPrefix: 'emp-dept'
+    }
+  );
+}
+
 export function resolveDuplicatePerson(
   employeeId: string,
   payload: ApiSchema<'ResolveDuplicatePersonRequest'>

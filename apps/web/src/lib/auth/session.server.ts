@@ -4,7 +4,8 @@ import type { AuthenticatedSessionContext } from '@/types/rbac.types';
 
 export async function resolveServerSession(): Promise<AuthenticatedSessionContext | null> {
   const cookieStore = await cookies();
-  const devBypass = process.env.EDUQUEST_DEV_BYPASS_SESSION === 'true';
+  const devBypass =
+    process.env.NODE_ENV !== 'production' && process.env.EDUQUEST_DEV_BYPASS_SESSION === 'true';
 
   if (devBypass) {
     return {

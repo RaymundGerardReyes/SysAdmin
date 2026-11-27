@@ -6,18 +6,26 @@ import { AccountVsAccessBadge } from '@/components/status/account-vs-access-badg
 import { VerificationStatusBadge } from '@/components/status/verification-status-badge';
 import { Button } from '@/components/ui/button';
 import type { ServiceAccountDto } from '../api/service-accounts.client';
+import { CreateServiceAccountModal } from './create-service-account-modal';
 import { ProviderVerificationModal } from './provider-verification-modal';
 
 export interface ServiceAccountTableProps {
   readonly initialAccounts: ReadonlyArray<ServiceAccountDto>;
+  readonly defaultServiceId?: string;
 }
 
-export function ServiceAccountTable({ initialAccounts }: ServiceAccountTableProps) {
+export function ServiceAccountTable({ initialAccounts, defaultServiceId }: ServiceAccountTableProps) {
   const [accounts, setAccounts] = useState<ReadonlyArray<ServiceAccountDto>>(initialAccounts);
   const [verifyTarget, setVerifyTarget] = useState<ServiceAccountDto | null>(null);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
 
   return (
     <div>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBlockEnd: '1rem' }}>
+        <Button type="button" variant="primary" onClick={() => setIsCreateOpen(true)}>
+          Register Service Account
+        </Button>
+      </div>
       <DataTable
         caption="External Provider Service Accounts (Vault References Only — Zero Raw Secrets)"
         rows={accounts}
@@ -78,6 +86,32 @@ export function ServiceAccountTable({ initialAccounts }: ServiceAccountTableProp
                 : a
             )
           )
+        }
+      />
+
+      <CreateServiceAccountModal
+        open={isCreateOpen}
+        defaultServiceId={defaultServiceId}
+        onClose={() => setIsCreateOpen(false)}
+        onCreated={(created) =>
+          setAccounts((prev) => [
+            {
+              id: created.id,
+              serviceId: created.serviceId,
+              serviceBusinessId: 'SVC-LINKED',
+              serviceName: 'Managed Service',
+              accountIdentifier: created.accountIdentifier,
+              displayLabel: created.displayLabel,
+              isSharedAccount: created.isSharedAccount,
+              credentialVaultRef: null,
+              externalStatus: created.externalStatus,
+              verificationStatus: created.verificationStatus,
+              verifiedAtUtc: null,
+              activeAssignmentCount: 0,
+              rowVersion: created.rowVersion
+            },
+            ...prev
+          ])
         }
       />
     </div>

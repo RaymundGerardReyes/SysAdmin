@@ -3,6 +3,7 @@ import { serverApiFetch } from '@/lib/api/server-fetch';
 import { AlertBanner } from '@/components/ui/alert-banner';
 import { DuplicatePersonReviewBanner } from '@/features/core/employees/components/duplicate-person-review-banner';
 import { Employee360Header } from '@/features/core/employees/components/employee-360-header';
+import { Employee360LifecycleActions } from '@/features/core/employees/components/employee-360-lifecycle-actions';
 import { Employee360EntitlementsTab } from '@/features/core/employees/components/employee-360-entitlements-tab';
 import type { ApiSchema } from '@/types/openapi.generated';
 
@@ -39,6 +40,12 @@ export default async function Employee360Page({
             expectedRowVersion={Number(data.rowVersion ?? 1)}
           />
           <Employee360Header profile={data} />
+          <Employee360LifecycleActions
+            employeeId={data.id}
+            currentStatus={data.status}
+            currentDepartmentId={data.departmentId}
+            initialRowVersion={Number(data.rowVersion ?? 1)}
+          />
           <Employee360EntitlementsTab entitlements={data.entitlements} />
         </>
       )}

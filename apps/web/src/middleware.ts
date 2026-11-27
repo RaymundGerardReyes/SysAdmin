@@ -24,7 +24,8 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const devBypass = process.env.EDUQUEST_DEV_BYPASS_SESSION === 'true';
+  const devBypass =
+    process.env.NODE_ENV !== 'production' && process.env.EDUQUEST_DEV_BYPASS_SESSION === 'true';
   const sessionId = request.cookies.get('eq_session_id')?.value;
   const cfAssertion = request.headers.get('cf-access-jwt-assertion');
 

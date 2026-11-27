@@ -39,6 +39,20 @@ export function emergencyDisableUser(targetUserId: string, auditReason: string) 
   );
 }
 
+export function rebindGoogleIdentity(
+  targetUserId: string,
+  payload: ApiSchema<'RebindGoogleRequest'>
+) {
+  return browserApiFetch<ApiSchema<'RebindGoogleIdentityResultDto'>>(
+    `/api/v1/identity/users/${encodeURIComponent(targetUserId)}/rebind-google`,
+    {
+      method: 'POST',
+      body: payload,
+      idempotencyPrefix: 'usr-rebind'
+    }
+  );
+}
+
 export function getLoginRegistrySyncHealth() {
   return browserApiFetch<LoginRegistrySyncHealthDto>('/api/v1/migration/login-registry-sync/health');
 }

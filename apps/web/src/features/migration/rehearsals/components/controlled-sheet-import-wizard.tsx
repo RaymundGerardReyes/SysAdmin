@@ -9,7 +9,9 @@ import { Input } from '@/components/ui/input';
 import { ApiClientError } from '@/lib/api/browser-client';
 import type { TranslatedUiError } from '@/lib/api/error-translator';
 import {
+  executeContractSafetyGate,
   executeMigrationRehearsal,
+  type ContractSafetyGateResultDto,
   type MigrationReconciliationScorecardDto
 } from '../../api/migration.client';
 
@@ -24,7 +26,22 @@ export function ControlledSheetImportWizard({ onCompleted }: ControlledSheetImpo
   const [stagedValidCount, setStagedValidCount] = useState('10');
   const [isDryRun, setIsDryRun] = useState(true);
   const [apiError, setApiError] = useState<TranslatedUiError | null>(null);
+  const [gateResult, setGateResult] = useState<ContractSafetyGateResultDto | null>(null);
   const [lastScorecard, setLastScorecard] = useState<MigrationReconciliationScorecardDto | null>(null);
+
+  const handleRunSafetyGate = async () => {
+    setApiError(null);
+    try {
+      const res = await executeContractSafetyGate({
+        contractKey: contractKey.trim(),
+        sheetTabName: contractKey.trim() === 'ThirdPartyLegacyV1' ? 'LegacyThirdPartyV1' : 'ThirdPartyServices',
+        observedHeaders: ['ServiceBusinessId', 'ServiceName', 'Category', 'AccountIdentifier', 'IsSharedAccount', 'EmployeeBusinessId', 'AccessRole']
+      });
+      setGateResult(res);
+    } catch (err) {
+      if (err instanceof ApiClientError) setApiError(err.translated);
+    }
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -62,6 +79,14 @@ export function ControlledSheetImportWizard({ onCompleted }: ControlledSheetImpo
         Controlled Sheet Migration Rehearsal
       </h2>
       <UnderstandableErrorSummary error={apiError} />
+      {gateResult ? (
+        <AlertBanner
+          tone={gateResult.safetyVerdict === 'ALLOW' ? 'success' : 'danger'}
+          title={`Contract Safety Gate: ${gateResult.safetyVerdict} (${gateResult.contractKey})`}
+        >
+          {gateResult.message}
+        </AlertBanner>
+      ) : null}
       {lastScorecard ? (
         <AlertBanner
           tone={lastScorecard.status === 'Passed' ? 'success' : 'warning'}
@@ -97,9 +122,14 @@ export function ControlledSheetImportWizard({ onCompleted }: ControlledSheetImpo
           <label htmlFor="mig-dry-run">Dry-run verification only (no production writes)</label>
         </div>
 
-        <Button type="submit" variant="primary">
-          Execute Migration Rehearsal
-        </Button>
+        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <Button type="button" onClick={() => void handleRunSafetyGate()}>
+            1. Run Contract Safety Gate
+          </Button>
+          <Button type="submit" variant="primary">
+            2. Execute Migration Rehearsal
+          </Button>
+        </div>
       </form>
     </section>
   );

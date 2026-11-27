@@ -8,6 +8,7 @@ import { VerificationStatusBadge } from '@/components/status/verification-status
 import { Button } from '@/components/ui/button';
 import { formatCurrency } from '@/lib/utils/currency';
 import type { SubscriptionDueSummaryDto } from '../api/subscriptions.client';
+import { CreateSubscriptionModal } from './create-subscription-modal';
 import { VerifyDueDateModal } from './verify-due-date-modal';
 
 export interface SubscriptionDueMonitorProps {
@@ -18,9 +19,15 @@ export function SubscriptionDueMonitor({ initialSubscriptions }: SubscriptionDue
   const [subscriptions, setSubscriptions] =
     useState<ReadonlyArray<SubscriptionDueSummaryDto>>(initialSubscriptions);
   const [verifyTarget, setVerifyTarget] = useState<SubscriptionDueSummaryDto | null>(null);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
 
   return (
     <div>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBlockEnd: '1rem' }}>
+        <Button type="button" variant="primary" onClick={() => setIsCreateOpen(true)}>
+          Register Subscription
+        </Button>
+      </div>
       <DataTable
         caption="Subscription Billing & Due-Date Truth Monitor"
         rows={subscriptions}
@@ -101,6 +108,31 @@ export function SubscriptionDueMonitor({ initialSubscriptions }: SubscriptionDue
                 : s
             )
           )
+        }
+      />
+
+      <CreateSubscriptionModal
+        open={isCreateOpen}
+        onClose={() => setIsCreateOpen(false)}
+        onCreated={(created) =>
+          setSubscriptions((prev) => [
+            {
+              id: created.id,
+              businessId: created.businessId,
+              serviceId: created.serviceId,
+              serviceName: 'Managed Service',
+              planName: created.planName,
+              cycle: created.cycle,
+              expectedAmount: created.expectedAmount,
+              currencyCode: created.currencyCode,
+              subscriptionStatus: 'Active',
+              verificationStatus: created.verificationStatus,
+              verifiedNextDueDate: null,
+              calculatedDueStatus: 'Unverified',
+              rowVersion: created.rowVersion
+            },
+            ...prev
+          ])
         }
       />
     </div>

@@ -9,6 +9,10 @@ const DOMAIN_ERROR_GUIDANCE: Record<string, string> = {
     'This record was updated by another administrator while you were viewing it. Reload the latest version and re-apply your change.',
   PARENT_SECTION_STILL_HIDDEN:
     'Restore the parent heading section first before restoring a nested child section.',
+  GOOGLE_IDENTITY_NOT_BOUND:
+    'Your Google Workspace account has not been linked to EduQuest yet. Confirm first-time account binding to continue.',
+  GOOGLE_OIDC_INVALID:
+    'Google Sign-In verification failed or expired. Retry signing in with your organization Google Workspace account.',
   GOOGLE_SUBJECT_IMMUTABLE_CONFLICT:
     'This account is already bound to a different Google Workspace identity. Contact a Security Administrator for an audited rebind.',
   THIRD_PARTY_LEGACY_V1_BLOCKED:

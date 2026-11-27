@@ -1,0 +1,134 @@
+'use client';
+
+import { useState, type FormEvent } from 'react';
+import { Dialog } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
+import { AlertBanner } from '@/components/ui/alert-banner';
+import { AccessibleField } from '@/components/forms/accessible-field';
+import { OptimisticVersionGuard } from '@/components/forms/optimistic-version-guard';
+import { UnderstandableErrorSummary } from '@/components/forms/understandable-error-summary';
+import { ApiClientError } from '@/lib/api/browser-client';
+import type { TranslatedUiError } from '@/lib/api/error-translator';
+import { updateEmployeeDepartment, updateEmployeeStatus } from '../api/employees.client';
+
+export interface Employee360LifecycleActionsProps {
+  readonly employeeId: string;
+  readonly currentStatus: string;
+  readonly currentDepartmentId: string;
+  readonly initialRowVersion: number;
+}
+
+export function Employee360LifecycleActions({
+  employeeId,
+  currentStatus,
+  currentDepartmentId,
+  initialRowVersion
+}: Employee360LifecycleActionsProps) {
+  const [rowVersion, setRowVersion] = useState(initialRowVersion);
+  const [statusModalOpen, setStatusModalOpen] = useState(false);
+  const [deptModalOpen, setDeptModalOpen] = useState(false);
+  const [newStatusCode, setNewStatusCode] = useState('3');
+  const [endDate, setEndDate] = useState('2026-11-30');
+  const [auditReason, setAuditReason] = useState('');
+  const [newDepartmentId, setNewDepartmentId] = useState(currentDepartmentId);
+  const [apiError, setApiError] = useState<TranslatedUiError | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+
+  const handleStatusSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setApiError(null);
+    try {
+      const res = await updateEmployeeStatus(employeeId, {
+        newStatus: Number(newStatusCode),
+        endDate: endDate.trim() || null,
+        auditReason: auditReason.trim(),
+        expectedRowVersion: rowVersion
+      });
+      setRowVersion(Number(res.rowVersion ?? rowVersion + 1));
+      setSuccessMsg(`Employment standing updated to ${res.newStatus}; offboarding outbox workflow queued.`);
+      setStatusModalOpen(false);
+      setAuditReason('');
+    } catch (err) {
+      if (err instanceof ApiClientError) setApiError(err.translated);
+    }
+  };
+
+  const handleDeptSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setApiError(null);
+    try {
+      const res = await updateEmployeeDepartment(employeeId, {
+        newDepartmentId: newDepartmentId.trim(),
+        expectedRowVersion: rowVersion
+      });
+      setRowVersion(Number(res.rowVersion ?? rowVersion + 1));
+      setSuccessMsg(`Department transfer persisted (rowVersion v${String(res.rowVersion)}).`);
+      setDeptModalOpen(false);
+    } catch (err) {
+      if (err instanceof ApiClientError) setApiError(err.translated);
+    }
+  };
+
+  return (
+    <section style={{ marginBlockEnd: '1.25rem' }}>
+      <UnderstandableErrorSummary error={apiError} />
+      {successMsg ? <AlertBanner tone="success" title={successMsg} /> : null}
+      <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+        <Button type="button" onClick={() => setDeptModalOpen(true)}>
+          Transfer Department
+        </Button>
+        {currentStatus !== 'Offboarded' ? (
+          <Button type="button" variant="danger" onClick={() => setStatusModalOpen(true)}>
+            Trigger Status / Offboarding
+          </Button>
+        ) : null}
+      </div>
+
+      <Dialog open={statusModalOpen} onClose={() => setStatusModalOpen(false)} title="Update Employment Standing / Offboard">
+        <form onSubmit={handleStatusSubmit}>
+          <OptimisticVersionGuard expectedRowVersion={rowVersion} hasConflict={Boolean(apiError?.isConcurrencyConflict)} />
+          <AccessibleField id="emp-new-status" label="New Employment Standing" required>
+            {(p) => (
+              <Select
+                {...p}
+                name="newStatus"
+                value={newStatusCode}
+                onChange={(e) => setNewStatusCode(e.target.value)}
+                options={[
+                  { value: '0', label: 'Active' },
+                  { value: '2', label: 'OnLeave' },
+                  { value: '3', label: 'Offboarded / Terminated' }
+                ]}
+              />
+            )}
+          </AccessibleField>
+          <AccessibleField id="emp-end-dt" label="Effective End Date (YYYY-MM-DD)">
+            {(p) => <Input {...p} name="endDate" value={endDate} onChange={(e) => setEndDate(e.target.value)} />}
+          </AccessibleField>
+          <AccessibleField id="emp-offboard-reason" label="Mandatory Audit Reason" required>
+            {(p) => <Input {...p} name="auditReason" value={auditReason} onChange={(e) => setAuditReason(e.target.value)} required />}
+          </AccessibleField>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
+            <Button type="button" onClick={() => setStatusModalOpen(false)}>Cancel</Button>
+            <Button type="submit" variant="danger">Confirm Standing Change</Button>
+          </div>
+        </form>
+      </Dialog>
+
+      <Dialog open={deptModalOpen} onClose={() => setDeptModalOpen(false)} title="Transfer Employee Department">
+        <form onSubmit={handleDeptSubmit}>
+          <OptimisticVersionGuard expectedRowVersion={rowVersion} hasConflict={Boolean(apiError?.isConcurrencyConflict)} />
+          <AccessibleField id="emp-transfer-dept" label="Target Active Department UUID" required>
+            {(p) => <Input {...p} name="newDepartmentId" disableAutocorrect value={newDepartmentId} onChange={(e) => setNewDepartmentId(e.target.value)} required />}
+          </AccessibleField>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
+            <Button type="button" onClick={() => setDeptModalOpen(false)}>Cancel</Button>
+            <Button type="submit" variant="primary">Confirm Transfer</Button>
+          </div>
+        </form>
+      </Dialog>
+    </section>
+  );
+}

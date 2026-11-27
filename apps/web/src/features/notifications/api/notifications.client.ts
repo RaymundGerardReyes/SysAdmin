@@ -44,3 +44,11 @@ export function evaluateFutureDueNotifications() {
     idempotencyPrefix: 'notif-sweep'
   });
 }
+
+export function dispatchEventNotification(payload: ApiSchema<'DispatchNotificationRequest'>) {
+  return browserApiFetch<ApiSchema<'NotificationDispatchedDto'>>('/api/v1/notifications/dispatch', {
+    method: 'POST',
+    body: payload,
+    idempotencyPrefix: 'notif-dispatch'
+  });
+}
