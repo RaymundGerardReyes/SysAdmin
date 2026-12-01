@@ -12,6 +12,7 @@ using EduQuest.Api.Middleware;
 using EduQuest.Application;
 using EduQuest.Infrastructure;
 using EduQuest.Infrastructure.Observability;
+using EduQuest.Infrastructure.Persistence.Seeding;
 using EduQuest.Infrastructure.Security;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -76,6 +77,7 @@ if (app.Environment.IsDevelopment() || isOpenApiExport)
 app.MapHealthEndpoints();
 app.MapGoogleAuthEndpoints();
 app.MapSessionEndpoints();
+app.MapUserAndAccessControlEndpoints();
 app.MapAuditEndpoints();
 app.MapSafeRestoreEndpoints();
 app.MapSectionVisibilityEndpoints();
@@ -112,6 +114,15 @@ if (exportIdx >= 0 && exportIdx + 1 < args.Length)
         await app.StopAsync();
     }
 
+    return;
+}
+
+if (args.Contains("--seed-permissions", StringComparer.Ordinal))
+{
+    using var scope = app.Services.CreateScope();
+    var seeder = scope.ServiceProvider.GetRequiredService<PermissionCatalogSeeder>();
+    var inserted = await seeder.SeedAsync();
+    Console.WriteLine($"PermissionCatalogSeeder completed. Inserted {inserted} new permission(s).");
     return;
 }
 

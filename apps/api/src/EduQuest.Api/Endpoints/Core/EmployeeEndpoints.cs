@@ -175,6 +175,42 @@ public static class EmployeeEndpoints
         .Produces<DuplicatePersonResolvedDto>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status409Conflict);
 
+        group.MapPut("/{employeeId:guid}", async (
+            Guid employeeId,
+            [FromBody] UpdateEmployeeProfileRequest body,
+            [FromHeader(Name = "Idempotency-Key")] string? idempotencyKey,
+            ICommandDispatcher dispatcher,
+            ICurrentActorContext actorContext,
+            CancellationToken ct) =>
+        {
+            var result = await dispatcher.SendAsync(
+                new UpdateEmployeeProfileCommand(
+                    employeeId,
+                    body.FirstName,
+                    body.MiddleName,
+                    body.LastName,
+                    body.Suffix,
+                    body.WorkEmail,
+                    body.JobTitle,
+                    body.ExpectedRowVersion,
+                    idempotencyKey ?? string.Empty),
+                ct);
+
+            return result.ToHttpResult(actorContext.CorrelationId);
+        })
+        .WithName("UpdateEmployeeProfile")
+        .Produces<EmployeeProfileUpdatedDto>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status409Conflict);
+
         return group;
     }
+
+    public sealed record UpdateEmployeeProfileRequest(
+        string FirstName,
+        string? MiddleName,
+        string LastName,
+        string? Suffix,
+        string WorkEmail,
+        string JobTitle,
+        long ExpectedRowVersion);
 }

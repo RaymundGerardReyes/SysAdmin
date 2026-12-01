@@ -2,7 +2,9 @@ using EduQuest.Application;
 using EduQuest.Application.Abstractions.Messaging;
 using EduQuest.Application.Abstractions.Persistence;
 using EduQuest.Application.Behaviors;
+using EduQuest.Application.Security;
 using EduQuest.Domain.Billing.Payments;
+using FluentValidation;
 using EduQuest.Domain.Common;
 using EduQuest.Domain.Notifications.Deliveries;
 using EduQuest.Infrastructure;
@@ -138,5 +140,66 @@ public sealed class ConventionAndPipelineTests
         Assert.Equal(12, handlerTypes.Length);
         Assert.Contains(services, d => d.ServiceType == typeof(EduQuest.Infrastructure.Persistence.Outbox.OutboxProcessor));
         Assert.Contains(services, d => d.ImplementationType == typeof(EduQuest.Infrastructure.Persistence.Outbox.OutboxDispatchWorker));
+    }
+
+    [Fact]
+    public void AllControlledCommands_ShouldHaveCorrespondingFluentValidator()
+    {
+        var applicationAssembly = typeof(EduQuest.Application.DependencyInjection).Assembly;
+
+        var commandTypes = applicationAssembly.GetTypes()
+            .Where(t => t is { IsClass: true, IsAbstract: false }
+                && t.GetInterfaces().Any(i => i.IsGenericType
+                    && i.GetGenericTypeDefinition() == typeof(IControlledCommand<>)))
+            .ToArray();
+
+        var validatedCommandTypes = applicationAssembly.GetTypes()
+            .Where(t => t is { IsClass: true, IsAbstract: false })
+            .SelectMany(t => t.GetInterfaces()
+                .Where(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IValidator<>))
+                .Select(i => i.GetGenericArguments()[0]))
+            .ToHashSet();
+
+        var missing = commandTypes
+            .Where(cmd => !validatedCommandTypes.Contains(cmd))
+            .Select(cmd => cmd.FullName)
+            .OrderBy(n => n, StringComparer.Ordinal)
+            .ToArray();
+
+        Assert.True(
+            missing.Length == 0,
+            $"Every IControlledCommand must have a corresponding AbstractValidator<T>. Missing: {string.Join(", ", missing)}");
+    }
+
+    [Fact]
+    public void AllOperations_ShouldBeRegisteredInPermissionCatalog()
+    {
+        var applicationAssembly = typeof(EduQuest.Application.DependencyInjection).Assembly;
+
+        var operationTypes = applicationAssembly.GetTypes()
+            .Where(t => t is { IsClass: true, IsAbstract: false }
+                && t.GetInterfaces().Any(i => i.IsGenericType
+                    && (i.GetGenericTypeDefinition() == typeof(IControlledCommand<>)
+                        || i.GetGenericTypeDefinition() == typeof(IQuery<>))))
+            .ToArray();
+
+        var missing = new List<string>();
+        foreach (var opType in operationTypes)
+        {
+            var uninitialized = System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(opType);
+            var isCommand = opType.GetInterfaces().Any(i => i.IsGenericType
+                && i.GetGenericTypeDefinition() == typeof(IControlledCommand<>));
+            var prop = opType.GetProperty(isCommand ? "CommandName" : "QueryName");
+            var code = prop?.GetValue(uninitialized) as string;
+
+            if (string.IsNullOrWhiteSpace(code) || !PermissionCatalog.KnownCodes.Contains(code))
+            {
+                missing.Add($"{opType.Name} => '{code ?? "<null>"}'");
+            }
+        }
+
+        Assert.True(
+            missing.Count == 0,
+            $"All CommandName/QueryName codes must be registered in PermissionCatalog: {string.Join(", ", missing)}");
     }
 }

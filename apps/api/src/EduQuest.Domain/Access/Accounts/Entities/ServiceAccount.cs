@@ -114,6 +114,17 @@ public sealed class ServiceAccount : AggregateRoot<Guid>
         StatusChangeReason = string.IsNullOrWhiteSpace(auditOrOverrideReason) ? null : auditOrOverrideReason.Trim();
     }
 
+    public void UpdateDetails(string displayLabel, CredentialVaultReference? credentialVaultRef)
+    {
+        if (string.IsNullOrWhiteSpace(displayLabel))
+        {
+            throw new DomainException("ACCOUNT_LABEL_REQUIRED", "ServiceAccount display label is required.");
+        }
+
+        DisplayLabel = displayLabel.Trim();
+        CredentialVaultRef = credentialVaultRef;
+    }
+
     public void RestoreDetails(
         string displayLabel,
         bool isSharedAccount,

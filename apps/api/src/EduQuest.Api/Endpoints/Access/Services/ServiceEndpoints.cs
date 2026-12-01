@@ -2,6 +2,7 @@ using EduQuest.Api.Extensions;
 using EduQuest.Application.Abstractions.Messaging;
 using EduQuest.Application.Abstractions.Persistence;
 using EduQuest.Application.Abstractions.Security;
+using EduQuest.Application.Features.Access;
 using EduQuest.Application.Features.Access.Services.Commands.CreateService;
 using EduQuest.Application.Features.Access.Services.Queries.ListServices;
 using EduQuest.Domain.Access.Services;
@@ -18,6 +19,15 @@ public static class ServiceEndpoints
         string? ProviderVendor,
         string? PortalUrl,
         string? Notes);
+
+    public sealed record UpdateServiceRequest(
+        string Name,
+        string Category,
+        string? ProviderVendor,
+        string? PortalUrl,
+        ServiceStatus Status,
+        string? Notes,
+        long ExpectedRowVersion);
 
     public static RouteGroupBuilder MapServiceEndpoints(this IEndpointRouteBuilder endpoints)
     {
@@ -64,6 +74,45 @@ public static class ServiceEndpoints
         })
         .WithName("CreateService")
         .Produces<ServiceCreatedDto>(StatusCodes.Status201Created)
+        .ProducesProblem(StatusCodes.Status409Conflict);
+
+        group.MapGet("/{serviceId:guid}", async (
+            Guid serviceId,
+            IQueryDispatcher queryDispatcher,
+            ICurrentActorContext actorContext,
+            CancellationToken ct) =>
+        {
+            var result = await queryDispatcher.QueryAsync(new GetServiceByIdQuery(serviceId), ct);
+            return result.ToHttpResult(actorContext.CorrelationId);
+        })
+        .WithName("GetServiceById")
+        .Produces<ServiceDto>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status404NotFound);
+
+        group.MapPut("/{serviceId:guid}", async (
+            Guid serviceId,
+            [FromBody] UpdateServiceRequest body,
+            [FromHeader(Name = "Idempotency-Key")] string? idempotencyKey,
+            ICommandDispatcher dispatcher,
+            ICurrentActorContext actorContext,
+            CancellationToken ct) =>
+        {
+            var result = await dispatcher.SendAsync(
+                new UpdateServiceCommand(
+                    serviceId,
+                    body.Name,
+                    body.Category,
+                    body.ProviderVendor,
+                    body.PortalUrl,
+                    body.Status,
+                    body.Notes,
+                    body.ExpectedRowVersion,
+                    idempotencyKey ?? string.Empty),
+                ct);
+            return result.ToHttpResult(actorContext.CorrelationId);
+        })
+        .WithName("UpdateService")
+        .Produces<ServiceUpdatedDto>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status409Conflict);
 
         return group;

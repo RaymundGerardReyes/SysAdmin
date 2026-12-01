@@ -2,6 +2,7 @@ using EduQuest.Api.Extensions;
 using EduQuest.Application.Abstractions.Messaging;
 using EduQuest.Application.Abstractions.Persistence;
 using EduQuest.Application.Abstractions.Security;
+using EduQuest.Application.Features.Billing.Subscriptions;
 using EduQuest.Application.Features.Billing.Subscriptions.Commands.CreateSubscription;
 using EduQuest.Application.Features.Billing.Subscriptions.Commands.UpdateVerifiedNextDue;
 using EduQuest.Application.Features.Billing.Subscriptions.Queries.GetSubscriptionDueSummary;
@@ -24,6 +25,13 @@ public static class SubscriptionEndpoints
         DateOnly VerifiedNextDueDate,
         BillingVerificationStatus VerificationStatus,
         string? VerificationNotes,
+        long ExpectedRowVersion);
+
+    public sealed record UpdateSubscriptionRequest(
+        string PlanName,
+        BillingCycle Cycle,
+        decimal ExpectedAmount,
+        string CurrencyCode,
         long ExpectedRowVersion);
 
     public static RouteGroupBuilder MapSubscriptionEndpoints(this IEndpointRouteBuilder endpoints)
@@ -93,6 +101,43 @@ public static class SubscriptionEndpoints
         })
         .WithName("UpdateVerifiedNextDue")
         .Produces<SubscriptionDueVerifiedDto>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status409Conflict);
+
+        group.MapGet("/{subscriptionId:guid}", async (
+            Guid subscriptionId,
+            IQueryDispatcher queryDispatcher,
+            ICurrentActorContext actorContext,
+            CancellationToken ct) =>
+        {
+            var result = await queryDispatcher.QueryAsync(new GetSubscriptionByIdQuery(subscriptionId), ct);
+            return result.ToHttpResult(actorContext.CorrelationId);
+        })
+        .WithName("GetSubscriptionById")
+        .Produces<SubscriptionDueSummaryDto>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status404NotFound);
+
+        group.MapPut("/{subscriptionId:guid}", async (
+            Guid subscriptionId,
+            [FromBody] UpdateSubscriptionRequest body,
+            [FromHeader(Name = "Idempotency-Key")] string? idempotencyKey,
+            ICommandDispatcher dispatcher,
+            ICurrentActorContext actorContext,
+            CancellationToken ct) =>
+        {
+            var result = await dispatcher.SendAsync(
+                new UpdateSubscriptionCommand(
+                    subscriptionId,
+                    body.PlanName,
+                    body.Cycle,
+                    body.ExpectedAmount,
+                    body.CurrencyCode,
+                    body.ExpectedRowVersion,
+                    idempotencyKey ?? string.Empty),
+                ct);
+            return result.ToHttpResult(actorContext.CorrelationId);
+        })
+        .WithName("UpdateSubscription")
+        .Produces<SubscriptionUpdatedDto>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status409Conflict);
 
         return group;

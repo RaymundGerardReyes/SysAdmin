@@ -30,6 +30,21 @@ public static class SessionEndpoints
         .Produces<CurrentSessionDetails>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status401Unauthorized);
 
+        group.MapPost("/sessions/current/sign-out", async (
+            [FromHeader(Name = "Idempotency-Key")] string? idempotencyKey,
+            ICommandDispatcher dispatcher,
+            ICurrentActorContext actorContext,
+            CancellationToken ct) =>
+        {
+            var result = await dispatcher.SendAsync(
+                new SignOutCurrentSessionCommand(idempotencyKey ?? string.Empty),
+                ct);
+            return result.ToHttpResult(actorContext.CorrelationId);
+        })
+        .WithName("SignOutCurrentSession")
+        .Produces<SignOutSessionDto>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status401Unauthorized);
+
         group.MapPost("/users/{targetUserId:guid}/sessions/revoke", async (
             Guid targetUserId,
             [FromBody] ReasonRequest body,

@@ -2,6 +2,7 @@ using EduQuest.Api.Extensions;
 using EduQuest.Application.Abstractions.Messaging;
 using EduQuest.Application.Abstractions.Persistence;
 using EduQuest.Application.Abstractions.Security;
+using EduQuest.Application.Features.Access;
 using EduQuest.Application.Features.Access.Accounts.Commands.CreateServiceAccount;
 using EduQuest.Application.Features.Access.Accounts.Commands.RecordProviderVerification;
 using EduQuest.Application.Features.Access.Accounts.Commands.UpdateExternalAccountStatus;
@@ -118,6 +119,46 @@ public static class ServiceAccountEndpoints
         .Produces<ExternalAccountStatusUpdatedDto>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
 
+        group.MapGet("/{serviceAccountId:guid}", async (
+            Guid serviceAccountId,
+            IQueryDispatcher queryDispatcher,
+            ICurrentActorContext actorContext,
+            CancellationToken ct) =>
+        {
+            var result = await queryDispatcher.QueryAsync(new GetServiceAccountByIdQuery(serviceAccountId), ct);
+            return result.ToHttpResult(actorContext.CorrelationId);
+        })
+        .WithName("GetServiceAccountById")
+        .Produces<ServiceAccountDetailDto>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status404NotFound);
+
+        group.MapPut("/{serviceAccountId:guid}", async (
+            Guid serviceAccountId,
+            [FromBody] UpdateServiceAccountRequest body,
+            [FromHeader(Name = "Idempotency-Key")] string? idempotencyKey,
+            ICommandDispatcher dispatcher,
+            ICurrentActorContext actorContext,
+            CancellationToken ct) =>
+        {
+            var result = await dispatcher.SendAsync(
+                new UpdateServiceAccountCommand(
+                    serviceAccountId,
+                    body.DisplayLabel,
+                    body.CredentialVaultUri,
+                    body.ExpectedRowVersion,
+                    idempotencyKey ?? string.Empty),
+                ct);
+            return result.ToHttpResult(actorContext.CorrelationId);
+        })
+        .WithName("UpdateServiceAccount")
+        .Produces<ServiceAccountUpdatedDto>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status409Conflict);
+
         return group;
     }
+
+    public sealed record UpdateServiceAccountRequest(
+        string DisplayLabel,
+        string? CredentialVaultUri,
+        long ExpectedRowVersion);
 }

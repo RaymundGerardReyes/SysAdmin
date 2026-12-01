@@ -21,6 +21,7 @@ using EduQuest.Infrastructure.Persistence.Repositories.Identity;
 using EduQuest.Infrastructure.Persistence.Repositories.Migration;
 using EduQuest.Infrastructure.Persistence.Repositories.Notifications;
 using EduQuest.Infrastructure.Persistence.Repositories.Outbox;
+using EduQuest.Infrastructure.Persistence.Seeding;
 using EduQuest.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -97,6 +98,8 @@ public static class DependencyInjection
         services.AddScoped<IIdempotencyStore, PostgresIdempotencyStore>();
         services.AddScoped<IOutboxRepository, OutboxRepository>();
         services.AddScoped<IApplicationUserRepository, ApplicationUserRepository>();
+        services.AddScoped<IAccessControlRepository, AccessControlRepository>();
+        services.AddScoped<PermissionCatalogSeeder>();
         services.AddScoped<IAuditRepository, AuditRepository>();
         services.AddScoped<IRecordVersionRepository, RecordVersionRepository>();
         services.AddScoped<ISectionVisibilityRepository, SectionVisibilityRepository>();

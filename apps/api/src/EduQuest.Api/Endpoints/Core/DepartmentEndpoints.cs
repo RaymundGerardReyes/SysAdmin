@@ -119,6 +119,28 @@ public static class DepartmentEndpoints
         .WithName("AssignDepartmentHead")
         .Produces<DepartmentHeadAssignedDto>(StatusCodes.Status200OK);
 
+        group.MapDelete("/{departmentId:guid}/head", async (
+            Guid departmentId,
+            [FromQuery] long expectedRowVersion,
+            [FromHeader(Name = "Idempotency-Key")] string? idempotencyKey,
+            ICommandDispatcher dispatcher,
+            ICurrentActorContext actorContext,
+            CancellationToken ct) =>
+        {
+            var result = await dispatcher.SendAsync(
+                new ClearDepartmentHeadCommand(
+                    departmentId,
+                    expectedRowVersion,
+                    idempotencyKey ?? string.Empty),
+                ct);
+
+            return result.ToHttpResult(actorContext.CorrelationId);
+        })
+        .WithName("ClearDepartmentHead")
+        .Produces<DepartmentHeadClearedDto>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status404NotFound)
+        .ProducesProblem(StatusCodes.Status409Conflict);
+
         return group;
     }
 }

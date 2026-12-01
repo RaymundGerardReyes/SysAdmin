@@ -2,6 +2,55 @@
 
 export interface components {
   readonly schemas: {
+    readonly "ApplicationUserCreatedDto": {
+      readonly "id": string;
+      readonly "businessId": string;
+      readonly "email": string;
+      readonly "displayName": string;
+      readonly "status": string;
+      readonly "rowVersion": unknown;
+    };
+    readonly "ApplicationUserDetailDto": {
+      readonly "id": string;
+      readonly "businessId": string;
+      readonly "email": string;
+      readonly "displayName": string;
+      readonly "status": string;
+      readonly "registryDesiredStatus": string;
+      readonly "employmentStanding": string;
+      readonly "linkedEmployeeId": string | null;
+      readonly "credentialVaultRef": string | null;
+      readonly "hasGoogleIdentity": boolean;
+      readonly "roles": ReadonlyArray<string>;
+      readonly "rowVersion": unknown;
+      readonly "createdAtUtc": string;
+      readonly "updatedAtUtc": string | null;
+    };
+    readonly "ApplicationUserReactivatedDto": {
+      readonly "id": string;
+      readonly "status": string;
+      readonly "rowVersion": unknown;
+    };
+    readonly "ApplicationUserStatus": number;
+    readonly "ApplicationUserSummaryDto": {
+      readonly "id": string;
+      readonly "businessId": string;
+      readonly "email": string;
+      readonly "displayName": string;
+      readonly "status": string;
+      readonly "registryDesiredStatus": string;
+      readonly "employmentStanding": string;
+      readonly "linkedEmployeeId": string | null;
+      readonly "hasGoogleIdentity": boolean;
+      readonly "rowVersion": unknown;
+    };
+    readonly "ApplicationUserUpdatedDto": {
+      readonly "id": string;
+      readonly "displayName": string;
+      readonly "linkedEmployeeId": string | null;
+      readonly "employmentStanding": string;
+      readonly "rowVersion": unknown;
+    };
     readonly "AssignHeadRequest": {
       readonly "headEmployeeId": string;
       readonly "expectedRowVersion": unknown;
@@ -69,6 +118,19 @@ export interface components {
       readonly "endDate"?: string | null;
       readonly "initialStatus"?: components['schemas']["EmploymentStatus"];
     };
+    readonly "CreateResourcePolicyRequest": {
+      readonly "applicationUserId": string;
+      readonly "operationCode": string;
+      readonly "resourceType": string;
+      readonly "resourceIdPattern": string;
+      readonly "effect": components['schemas']["PolicyEffect"];
+      readonly "auditReason": string;
+    };
+    readonly "CreateRoleRequest": {
+      readonly "code": string;
+      readonly "name": string;
+      readonly "description": string;
+    };
     readonly "CreateServiceAccountRequest": {
       readonly "serviceId": string;
       readonly "accountIdentifier": string;
@@ -92,6 +154,13 @@ export interface components {
       readonly "expectedAmount": unknown;
       readonly "currencyCode": string;
     };
+    readonly "CreateUserRequest": {
+      readonly "businessId": string;
+      readonly "email": string;
+      readonly "displayName": string;
+      readonly "linkedEmployeeId": string | null;
+      readonly "credentialVaultUri": string | null;
+    };
     readonly "CurrentSessionDetails": {
       readonly "sessionId": string;
       readonly "userId": string;
@@ -103,6 +172,11 @@ export interface components {
       readonly "expiresAtUtc": string;
       readonly "roles": ReadonlyArray<string>;
       readonly "permissions": ReadonlyArray<string>;
+    };
+    readonly "CursorPageOfApplicationUserSummaryDto": {
+      readonly "items": ReadonlyArray<components['schemas']["ApplicationUserSummaryDto"]>;
+      readonly "nextCursor": string | null;
+      readonly "hasMore": boolean;
     };
     readonly "CursorPageOfAuditEventSummaryDto": {
       readonly "items": ReadonlyArray<components['schemas']["AuditEventSummaryDto"]>;
@@ -131,6 +205,11 @@ export interface components {
     };
     readonly "CursorPageOfPaymentLedgerItemDto": {
       readonly "items": ReadonlyArray<components['schemas']["PaymentLedgerItemDto"]>;
+      readonly "nextCursor": string | null;
+      readonly "hasMore": boolean;
+    };
+    readonly "CursorPageOfResourcePolicyDto": {
+      readonly "items": ReadonlyArray<components['schemas']["ResourcePolicyDto"]>;
       readonly "nextCursor": string | null;
       readonly "hasMore": boolean;
     };
@@ -181,6 +260,10 @@ export interface components {
     readonly "DepartmentHeadAssignedDto": {
       readonly "departmentId": string;
       readonly "headEmployeeId": string;
+      readonly "rowVersion": unknown;
+    };
+    readonly "DepartmentHeadClearedDto": {
+      readonly "departmentId": string;
       readonly "rowVersion": unknown;
     };
     readonly "DepartmentStatus": number;
@@ -294,6 +377,13 @@ export interface components {
       readonly "jobTitle": string;
       readonly "status": string;
       readonly "duplicateReviewStatus": string;
+      readonly "rowVersion": unknown;
+    };
+    readonly "EmployeeProfileUpdatedDto": {
+      readonly "id": string;
+      readonly "fullName": string;
+      readonly "workEmail": string;
+      readonly "jobTitle": string;
       readonly "rowVersion": unknown;
     };
     readonly "EmployeeServiceAccessItemDto": {
@@ -535,6 +625,13 @@ export interface components {
       readonly "currencyCode": string;
       readonly "entryStatus": string;
     };
+    readonly "PermissionSummaryDto": {
+      readonly "id": string;
+      readonly "code": string;
+      readonly "module": string;
+      readonly "description": string;
+    };
+    readonly "PolicyEffect": number;
     readonly "ProblemDetails": {
       readonly "type"?: string | null;
       readonly "title"?: string | null;
@@ -588,6 +685,10 @@ export interface components {
       readonly "returnedCount": unknown;
       readonly "hits": ReadonlyArray<components['schemas']["RankedSearchHitDto"]>;
     };
+    readonly "ReactivateUserRequest": {
+      readonly "expectedRowVersion": unknown;
+      readonly "auditReason": string;
+    };
     readonly "ReasonRequest": {
       readonly "auditReason": string;
     };
@@ -638,6 +739,16 @@ export interface components {
       readonly "auditReason": string;
       readonly "expectedRowVersion": unknown;
     };
+    readonly "ResourcePolicyDto": {
+      readonly "id": string;
+      readonly "applicationUserId": string;
+      readonly "operationCode": string;
+      readonly "resourceType": string;
+      readonly "resourceIdPattern": string;
+      readonly "effect": string;
+      readonly "rowVersion": unknown;
+      readonly "createdAtUtc": string;
+    };
     readonly "RestoreHeadingSectionResultDto": {
       readonly "documentKey": string;
       readonly "sectionPath": string;
@@ -647,6 +758,25 @@ export interface components {
       readonly "documentKey": string;
       readonly "sectionPath": string;
       readonly "auditReason": string;
+    };
+    readonly "RoleCreatedDto": {
+      readonly "id": string;
+      readonly "code": string;
+      readonly "name": string;
+      readonly "rowVersion": unknown;
+    };
+    readonly "RolePermissionsUpdatedDto": {
+      readonly "roleId": string;
+      readonly "permissionCodes": ReadonlyArray<string>;
+      readonly "rowVersion": unknown;
+    };
+    readonly "RoleSummaryDto": {
+      readonly "id": string;
+      readonly "code": string;
+      readonly "name": string;
+      readonly "description": string;
+      readonly "rowVersion": unknown;
+      readonly "permissionCodes": ReadonlyArray<string>;
     };
     readonly "SafeRestoreRequest": {
       readonly "targetVersionId": string;
@@ -677,6 +807,17 @@ export interface components {
       readonly "verificationStatus": string;
       readonly "rowVersion": unknown;
     };
+    readonly "ServiceAccountDetailDto": {
+      readonly "id": string;
+      readonly "serviceId": string;
+      readonly "accountIdentifier": string;
+      readonly "displayLabel": string;
+      readonly "isSharedAccount": boolean;
+      readonly "credentialVaultRef": string | null;
+      readonly "externalStatus": string;
+      readonly "verificationStatus": string;
+      readonly "rowVersion": unknown;
+    };
     readonly "ServiceAccountDto": {
       readonly "id": string;
       readonly "serviceId": string;
@@ -690,6 +831,12 @@ export interface components {
       readonly "verificationStatus": string;
       readonly "verifiedAtUtc": string | null;
       readonly "activeAssignmentCount": unknown;
+      readonly "rowVersion": unknown;
+    };
+    readonly "ServiceAccountUpdatedDto": {
+      readonly "id": string;
+      readonly "displayLabel": string;
+      readonly "credentialVaultRef": string | null;
       readonly "rowVersion": unknown;
     };
     readonly "ServiceCreatedDto": {
@@ -725,10 +872,26 @@ export interface components {
       readonly "rowVersion": unknown;
     };
     readonly "ServiceStatus": number;
+    readonly "ServiceUpdatedDto": {
+      readonly "id": string;
+      readonly "name": string;
+      readonly "status": string;
+      readonly "rowVersion": unknown;
+    };
     readonly "SessionRevocationResultDto": {
       readonly "targetUserId": string;
       readonly "revokedSessionCount": unknown;
       readonly "revokedAtUtc": string;
+    };
+    readonly "SetRolePermissionsRequest": {
+      readonly "permissionIds": ReadonlyArray<string>;
+      readonly "expectedRowVersion": unknown;
+      readonly "auditReason": string;
+    };
+    readonly "SignOutSessionDto": {
+      readonly "sessionId": string;
+      readonly "revoked": boolean;
+      readonly "processedAtUtc": string;
     };
     readonly "SubscriptionCreatedDto": {
       readonly "id": string;
@@ -763,6 +926,15 @@ export interface components {
       readonly "calculatedDueStatus": string;
       readonly "rowVersion": unknown;
     };
+    readonly "SubscriptionUpdatedDto": {
+      readonly "id": string;
+      readonly "planName": string;
+      readonly "cycle": string;
+      readonly "expectedAmount": unknown;
+      readonly "currencyCode": string;
+      readonly "verificationStatus": string;
+      readonly "rowVersion": unknown;
+    };
     readonly "TriageExceptionRequest": {
       readonly "disposition": components['schemas']["QualityDisposition"];
       readonly "resolutionNotes": string;
@@ -784,6 +956,15 @@ export interface components {
       readonly "newDepartmentId": string;
       readonly "expectedRowVersion": unknown;
     };
+    readonly "UpdateEmployeeProfileRequest": {
+      readonly "firstName": string;
+      readonly "middleName": string | null;
+      readonly "lastName": string;
+      readonly "suffix": string | null;
+      readonly "workEmail": string;
+      readonly "jobTitle": string;
+      readonly "expectedRowVersion": unknown;
+    };
     readonly "UpdateEmployeeStatusRequest": {
       readonly "newStatus": components['schemas']["EmploymentStatus"];
       readonly "endDate": string | null;
@@ -793,6 +974,33 @@ export interface components {
     readonly "UpdateExternalAccountStatusRequest": {
       readonly "newStatus": components['schemas']["ExternalAccountStatus"];
       readonly "auditReason": string | null;
+      readonly "expectedRowVersion": unknown;
+    };
+    readonly "UpdateServiceAccountRequest": {
+      readonly "displayLabel": string;
+      readonly "credentialVaultUri": string | null;
+      readonly "expectedRowVersion": unknown;
+    };
+    readonly "UpdateServiceRequest": {
+      readonly "name": string;
+      readonly "category": string;
+      readonly "providerVendor": string | null;
+      readonly "portalUrl": string | null;
+      readonly "status": components['schemas']["ServiceStatus"];
+      readonly "notes": string | null;
+      readonly "expectedRowVersion": unknown;
+    };
+    readonly "UpdateSubscriptionRequest": {
+      readonly "planName": string;
+      readonly "cycle": components['schemas']["BillingCycle"];
+      readonly "expectedAmount": unknown;
+      readonly "currencyCode": string;
+      readonly "expectedRowVersion": unknown;
+    };
+    readonly "UpdateUserRequest": {
+      readonly "displayName": string;
+      readonly "linkedEmployeeId": string | null;
+      readonly "credentialVaultUri": string | null;
       readonly "expectedRowVersion": unknown;
     };
     readonly "UpdateVerifiedNextDueRequest": {
@@ -811,6 +1019,22 @@ export interface components {
       readonly "isEnabled": boolean;
       readonly "description": string | null;
       readonly "expectedRowVersion": unknown | null;
+    };
+    readonly "UserRoleChangedDto": {
+      readonly "userId": string;
+      readonly "roleId": string;
+      readonly "changed": boolean;
+    };
+    readonly "UserSessionSummaryDto": {
+      readonly "sessionId": string;
+      readonly "applicationUserId": string;
+      readonly "clientIpAddress": string | null;
+      readonly "userAgent": string | null;
+      readonly "issuedAtUtc": string;
+      readonly "expiresAtUtc": string;
+      readonly "revokedAtUtc": string | null;
+      readonly "revocationReason": string | null;
+      readonly "isActive": boolean;
     };
     readonly "VoidPaymentRequest": {
       readonly "voidBusinessId": string;
@@ -880,6 +1104,18 @@ export interface paths {
       readonly response: components['schemas']["ServiceAccountCreatedDto"];
     };
   };
+  readonly "/api/v1/access/service-accounts/{serviceAccountId}": {
+    readonly get: {
+      readonly operationId: "GetServiceAccountById";
+      readonly requestBody: never;
+      readonly response: components['schemas']["ServiceAccountDetailDto"];
+    };
+    readonly put: {
+      readonly operationId: "UpdateServiceAccount";
+      readonly requestBody: components['schemas']["UpdateServiceAccountRequest"];
+      readonly response: components['schemas']["ServiceAccountUpdatedDto"];
+    };
+  };
   readonly "/api/v1/access/service-accounts/{serviceAccountId}/status": {
     readonly post: {
       readonly operationId: "UpdateExternalAccountStatus";
@@ -904,6 +1140,18 @@ export interface paths {
       readonly operationId: "CreateService";
       readonly requestBody: components['schemas']["CreateServiceRequest"];
       readonly response: components['schemas']["ServiceCreatedDto"];
+    };
+  };
+  readonly "/api/v1/access/services/{serviceId}": {
+    readonly get: {
+      readonly operationId: "GetServiceById";
+      readonly requestBody: never;
+      readonly response: components['schemas']["ServiceDto"];
+    };
+    readonly put: {
+      readonly operationId: "UpdateService";
+      readonly requestBody: components['schemas']["UpdateServiceRequest"];
+      readonly response: components['schemas']["ServiceUpdatedDto"];
     };
   };
   readonly "/api/v1/auth/google/bind-first-login": {
@@ -953,6 +1201,18 @@ export interface paths {
       readonly response: ReadonlyArray<components['schemas']["SubscriptionDueSummaryDto"]>;
     };
   };
+  readonly "/api/v1/billing/subscriptions/{subscriptionId}": {
+    readonly get: {
+      readonly operationId: "GetSubscriptionById";
+      readonly requestBody: never;
+      readonly response: components['schemas']["SubscriptionDueSummaryDto"];
+    };
+    readonly put: {
+      readonly operationId: "UpdateSubscription";
+      readonly requestBody: components['schemas']["UpdateSubscriptionRequest"];
+      readonly response: components['schemas']["SubscriptionUpdatedDto"];
+    };
+  };
   readonly "/api/v1/billing/subscriptions/{subscriptionId}/verify-due": {
     readonly post: {
       readonly operationId: "UpdateVerifiedNextDue";
@@ -985,6 +1245,11 @@ export interface paths {
     };
   };
   readonly "/api/v1/core/departments/{departmentId}/head": {
+    readonly delete: {
+      readonly operationId: "ClearDepartmentHead";
+      readonly requestBody: never;
+      readonly response: components['schemas']["DepartmentHeadClearedDto"];
+    };
     readonly post: {
       readonly operationId: "AssignDepartmentHead";
       readonly requestBody: components['schemas']["AssignHeadRequest"];
@@ -1001,6 +1266,13 @@ export interface paths {
       readonly operationId: "CreateEmployee";
       readonly requestBody: components['schemas']["CreateEmployeeRequest"];
       readonly response: components['schemas']["EmployeeCreatedDto"];
+    };
+  };
+  readonly "/api/v1/core/employees/{employeeId}": {
+    readonly put: {
+      readonly operationId: "UpdateEmployeeProfile";
+      readonly requestBody: components['schemas']["UpdateEmployeeProfileRequest"];
+      readonly response: components['schemas']["EmployeeProfileUpdatedDto"];
     };
   };
   readonly "/api/v1/core/employees/{employeeId}/360": {
@@ -1073,11 +1345,75 @@ export interface paths {
       readonly response: components['schemas']["RestoreHeadingSectionResultDto"];
     };
   };
+  readonly "/api/v1/identity/permissions": {
+    readonly get: {
+      readonly operationId: "ListPermissions";
+      readonly requestBody: never;
+      readonly response: ReadonlyArray<components['schemas']["PermissionSummaryDto"]>;
+    };
+  };
+  readonly "/api/v1/identity/resource-policies": {
+    readonly get: {
+      readonly operationId: "ListResourcePolicies";
+      readonly requestBody: never;
+      readonly response: components['schemas']["CursorPageOfResourcePolicyDto"];
+    };
+    readonly post: {
+      readonly operationId: "CreateResourcePolicy";
+      readonly requestBody: components['schemas']["CreateResourcePolicyRequest"];
+      readonly response: components['schemas']["ResourcePolicyDto"];
+    };
+  };
+  readonly "/api/v1/identity/resource-policies/{policyId}": {
+    readonly delete: {
+      readonly operationId: "DeleteResourcePolicy";
+      readonly requestBody: never;
+      readonly response: unknown;
+    };
+  };
+  readonly "/api/v1/identity/roles": {
+    readonly get: {
+      readonly operationId: "ListRoles";
+      readonly requestBody: never;
+      readonly response: ReadonlyArray<components['schemas']["RoleSummaryDto"]>;
+    };
+    readonly post: {
+      readonly operationId: "CreateRole";
+      readonly requestBody: components['schemas']["CreateRoleRequest"];
+      readonly response: components['schemas']["RoleCreatedDto"];
+    };
+  };
+  readonly "/api/v1/identity/roles/{roleId}/permissions": {
+    readonly put: {
+      readonly operationId: "SetRolePermissions";
+      readonly requestBody: components['schemas']["SetRolePermissionsRequest"];
+      readonly response: components['schemas']["RolePermissionsUpdatedDto"];
+    };
+  };
   readonly "/api/v1/identity/sessions/current": {
     readonly get: {
       readonly operationId: "GetCurrentSession";
       readonly requestBody: never;
       readonly response: components['schemas']["CurrentSessionDetails"];
+    };
+  };
+  readonly "/api/v1/identity/sessions/current/sign-out": {
+    readonly post: {
+      readonly operationId: "SignOutCurrentSession";
+      readonly requestBody: never;
+      readonly response: components['schemas']["SignOutSessionDto"];
+    };
+  };
+  readonly "/api/v1/identity/users": {
+    readonly get: {
+      readonly operationId: "ListApplicationUsers";
+      readonly requestBody: never;
+      readonly response: components['schemas']["CursorPageOfApplicationUserSummaryDto"];
+    };
+    readonly post: {
+      readonly operationId: "CreateApplicationUser";
+      readonly requestBody: components['schemas']["CreateUserRequest"];
+      readonly response: components['schemas']["ApplicationUserCreatedDto"];
     };
   };
   readonly "/api/v1/identity/users/{targetUserId}/emergency-disable": {
@@ -1099,6 +1435,44 @@ export interface paths {
       readonly operationId: "RevokeUserSessions";
       readonly requestBody: components['schemas']["ReasonRequest"];
       readonly response: components['schemas']["SessionRevocationResultDto"];
+    };
+  };
+  readonly "/api/v1/identity/users/{userId}": {
+    readonly get: {
+      readonly operationId: "GetApplicationUserById";
+      readonly requestBody: never;
+      readonly response: components['schemas']["ApplicationUserDetailDto"];
+    };
+    readonly put: {
+      readonly operationId: "UpdateApplicationUser";
+      readonly requestBody: components['schemas']["UpdateUserRequest"];
+      readonly response: components['schemas']["ApplicationUserUpdatedDto"];
+    };
+  };
+  readonly "/api/v1/identity/users/{userId}/reactivate": {
+    readonly post: {
+      readonly operationId: "ReactivateApplicationUser";
+      readonly requestBody: components['schemas']["ReactivateUserRequest"];
+      readonly response: components['schemas']["ApplicationUserReactivatedDto"];
+    };
+  };
+  readonly "/api/v1/identity/users/{userId}/roles/{roleId}": {
+    readonly delete: {
+      readonly operationId: "RevokeUserRole";
+      readonly requestBody: never;
+      readonly response: components['schemas']["UserRoleChangedDto"];
+    };
+    readonly post: {
+      readonly operationId: "AssignUserRole";
+      readonly requestBody: never;
+      readonly response: components['schemas']["UserRoleChangedDto"];
+    };
+  };
+  readonly "/api/v1/identity/users/{userId}/sessions": {
+    readonly get: {
+      readonly operationId: "ListUserSessions";
+      readonly requestBody: never;
+      readonly response: ReadonlyArray<components['schemas']["UserSessionSummaryDto"]>;
     };
   };
   readonly "/api/v1/migration/contracts": {

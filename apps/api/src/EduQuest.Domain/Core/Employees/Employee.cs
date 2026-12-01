@@ -181,4 +181,16 @@ public sealed class Employee : AggregateRoot<Guid>
             JobTitle = jobTitle.Trim();
         }
     }
+
+    public void UpdateProfile(PersonName name, EmailAddress workEmail, string jobTitle)
+    {
+        if (string.IsNullOrWhiteSpace(jobTitle))
+        {
+            throw new DomainException("EMPLOYEE_JOB_TITLE_REQUIRED", "Employee job title is required.");
+        }
+
+        Name = name;
+        WorkEmail = workEmail;
+        JobTitle = jobTitle.Trim();
+    }
 }

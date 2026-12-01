@@ -185,6 +185,76 @@ public sealed class ApplicationUser : AggregateRoot<Guid>
         return RevokeAllSessions($"EMERGENCY_DISABLE: {reason.Trim()}", actorId, utcNow);
     }
 
+    public void UpdateProfile(
+        string displayName,
+        Guid? linkedEmployeeId,
+        LinkedEmploymentStanding resolvedStanding,
+        CredentialVaultReference? credentialVaultRef)
+    {
+        if (string.IsNullOrWhiteSpace(displayName))
+        {
+            throw new DomainException("USER_DISPLAY_NAME_REQUIRED", "Display name is required.");
+        }
+
+        if (!linkedEmployeeId.HasValue && resolvedStanding != LinkedEmploymentStanding.NotLinked)
+        {
+            throw new DomainException(
+                "USER_STANDING_MISMATCH",
+                "An application user without a linked employee must have NotLinked employment standing.");
+        }
+
+        if (linkedEmployeeId.HasValue && resolvedStanding == LinkedEmploymentStanding.NotLinked)
+        {
+            throw new DomainException(
+                "USER_STANDING_MISMATCH",
+                "A linked application user cannot have NotLinked employment standing.");
+        }
+
+        DisplayName = displayName.Trim();
+        LinkedEmployeeId = linkedEmployeeId;
+        EmploymentStanding = resolvedStanding;
+        CredentialVaultRef = credentialVaultRef;
+    }
+
+    public void Reactivate(string reason, string actorId, DateTimeOffset utcNow)
+    {
+        if (string.IsNullOrWhiteSpace(reason))
+        {
+            throw new DomainException("USER_REACTIVATION_REASON_REQUIRED", "A reactivation reason is required.");
+        }
+
+        if (EmploymentStanding == LinkedEmploymentStanding.Terminated)
+        {
+            throw new DomainException(
+                "USER_TERMINATED_CANNOT_REACTIVATE",
+                "Cannot reactivate an application user whose linked employment standing is Terminated.");
+        }
+
+        if (Status == ApplicationUserStatus.Active)
+        {
+            return;
+        }
+
+        Status = ApplicationUserStatus.Active;
+    }
+
+    public bool RevokeSession(Guid sessionId, string reason, string actorId, DateTimeOffset utcNow)
+    {
+        if (string.IsNullOrWhiteSpace(reason))
+        {
+            throw new DomainException("REVOCATION_REASON_REQUIRED", "A revocation reason is required.");
+        }
+
+        var session = _sessions.FirstOrDefault(s => s.Id == sessionId);
+        if (session is null || !session.IsActiveAt(utcNow))
+        {
+            return false;
+        }
+
+        session.Revoke(reason.Trim(), actorId, utcNow);
+        return true;
+    }
+
     public void UpdateRegistryDesiredStatus(RegistryDesiredStatus desiredStatus) =>
         RegistryDesiredStatus = desiredStatus;
 

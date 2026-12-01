@@ -53,6 +53,18 @@ public sealed record TriageQualityExceptionCommand(
     public string? TargetEntityId => ExceptionId.ToString();
 }
 
+public sealed class TriageQualityExceptionValidator : AbstractValidator<TriageQualityExceptionCommand>
+{
+    public TriageQualityExceptionValidator()
+    {
+        RuleFor(x => x.ExceptionId).NotEmpty();
+        RuleFor(x => x.Disposition).IsInEnum();
+        RuleFor(x => x.ResolutionNotes).NotEmpty().MaximumLength(500);
+        RuleFor(x => x.ExpectedRowVersion).GreaterThan(0);
+        RuleFor(x => x.IdempotencyKey).NotEmpty().MaximumLength(128);
+    }
+}
+
 public sealed record ListQualityExceptionsQuery(
     Guid? MigrationRunId = null,
     bool? BlockingOnly = null,

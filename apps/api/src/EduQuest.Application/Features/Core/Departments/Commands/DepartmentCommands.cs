@@ -134,6 +134,17 @@ public sealed record AssignDepartmentHeadCommand(
 
 public sealed record DepartmentHeadAssignedDto(Guid DepartmentId, Guid HeadEmployeeId, long RowVersion);
 
+public sealed class AssignDepartmentHeadValidator : AbstractValidator<AssignDepartmentHeadCommand>
+{
+    public AssignDepartmentHeadValidator()
+    {
+        RuleFor(x => x.DepartmentId).NotEmpty();
+        RuleFor(x => x.HeadEmployeeId).NotEmpty();
+        RuleFor(x => x.ExpectedRowVersion).GreaterThan(0);
+        RuleFor(x => x.IdempotencyKey).NotEmpty().MaximumLength(128);
+    }
+}
+
 public sealed class AssignDepartmentHeadHandler(
     IDepartmentRepository departmentRepository,
     IEmployeeRepository employeeRepository)
@@ -169,5 +180,54 @@ public sealed class AssignDepartmentHeadHandler(
 
         department.AssignHead(employee.Id);
         return new DepartmentHeadAssignedDto(department.Id, employee.Id, department.RowVersion + 1);
+    }
+}
+
+// 4. ClearDepartmentHead
+public sealed record ClearDepartmentHeadCommand(
+    Guid DepartmentId,
+    long ExpectedRowVersion,
+    string IdempotencyKey)
+    : IControlledCommand<DepartmentHeadClearedDto>
+{
+    public string CommandName => "Core.ClearDepartmentHead";
+    public string? TargetEntityType => nameof(Department);
+    public string? TargetEntityId => DepartmentId.ToString();
+}
+
+public sealed record DepartmentHeadClearedDto(Guid DepartmentId, long RowVersion);
+
+public sealed class ClearDepartmentHeadValidator : AbstractValidator<ClearDepartmentHeadCommand>
+{
+    public ClearDepartmentHeadValidator()
+    {
+        RuleFor(x => x.DepartmentId).NotEmpty();
+        RuleFor(x => x.ExpectedRowVersion).GreaterThan(0);
+        RuleFor(x => x.IdempotencyKey).NotEmpty().MaximumLength(128);
+    }
+}
+
+public sealed class ClearDepartmentHeadHandler(IDepartmentRepository departmentRepository)
+    : IControlledCommandHandler<ClearDepartmentHeadCommand, DepartmentHeadClearedDto>
+{
+    public async Task<Result<DepartmentHeadClearedDto>> HandleAsync(
+        ClearDepartmentHeadCommand command,
+        CancellationToken ct)
+    {
+        var department = await departmentRepository.GetByIdAsync(command.DepartmentId, ct);
+        if (department is null)
+        {
+            return Error.NotFound("DEPARTMENT_NOT_FOUND", "Department was not found.");
+        }
+
+        if (department.RowVersion != command.ExpectedRowVersion)
+        {
+            return Error.Conflict(
+                "OPTIMISTIC_CONCURRENCY_CONFLICT",
+                "Department was modified by another actor. Reload and retry.");
+        }
+
+        department.ClearHead();
+        return new DepartmentHeadClearedDto(department.Id, department.RowVersion + 1);
     }
 }

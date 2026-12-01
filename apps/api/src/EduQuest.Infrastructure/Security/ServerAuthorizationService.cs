@@ -17,6 +17,12 @@ public sealed class ServerAuthorizationService(
         "Identity.CompleteGoogleLogin"
     };
 
+    private static readonly HashSet<string> SelfAuthenticatedOperations = new(StringComparer.Ordinal)
+    {
+        "Identity.GetCurrentSession",
+        "Identity.SignOutCurrentSession"
+    };
+
     public async Task<AuthorizationDecision> AuthorizeAsync(AuthorizationRequest request, CancellationToken ct)
     {
         // Google OIDC login/first-bind endpoints execute before an ApplicationSession exists;
@@ -47,8 +53,8 @@ public sealed class ServerAuthorizationService(
             return AuthorizationDecision.Deny(eligibility.DenialCode!, eligibility.DenialMessage!);
         }
 
-        // Self-session read is permitted for any active authenticated user.
-        if (string.Equals(request.OperationName, "Identity.GetCurrentSession", StringComparison.Ordinal))
+        // Self-session read and self-sign-out are permitted for any active authenticated user.
+        if (SelfAuthenticatedOperations.Contains(request.OperationName))
         {
             return AuthorizationDecision.Allow();
         }

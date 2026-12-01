@@ -121,6 +121,36 @@ public sealed class Subscription : AggregateRoot<Guid>
         CheckRule(new UnverifiedDueDateCannotBeMarkedPaidRule(VerificationStatus, VerifiedNextDueDate));
     }
 
+    public void UpdatePlanDetails(
+        string planName,
+        BillingCycle cycle,
+        decimal expectedAmount,
+        string currencyCode)
+    {
+        if (string.IsNullOrWhiteSpace(planName))
+        {
+            throw new DomainException("SUBSCRIPTION_PLAN_REQUIRED", "Subscription plan name is required.");
+        }
+
+        if (expectedAmount < 0m)
+        {
+            throw new DomainException("SUBSCRIPTION_AMOUNT_INVALID", "Expected amount cannot be negative.");
+        }
+
+        var normalizedCurrency = NormalizeCurrencyCode(currencyCode);
+        var cycleChanged = Cycle != cycle;
+
+        PlanName = planName.Trim();
+        Cycle = cycle;
+        ExpectedAmount = decimal.Round(expectedAmount, 4, MidpointRounding.AwayFromZero);
+        CurrencyCode = normalizedCurrency;
+
+        if (cycleChanged && VerificationStatus == BillingVerificationStatus.Verified)
+        {
+            VerificationStatus = BillingVerificationStatus.Unverified;
+        }
+    }
+
     public void RestorePlanDetails(
         string planName,
         BillingCycle cycle,
