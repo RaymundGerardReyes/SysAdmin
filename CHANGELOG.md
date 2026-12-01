@@ -6,6 +6,18 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-01
+
+### Added
+- **Identity & Access Control (`apps/api`)**: Added canonical `PermissionCatalog`, idempotent `PermissionCatalogSeeder` (`--seed-permissions`), `IAccessControlRepository`, full User/Role/Permission/ResourcePolicy CRUD & session listing endpoints (`/api/v1/identity/*`), and self-scoped `POST /api/v1/identity/sessions/current/sign-out` with privilege-escalation and last-super-admin lockout guards.
+- **Core, Access & Billing Wave A CRUD (`apps/api`)**: Added `ClearDepartmentHead`, `UpdateEmployeeProfile` (with self-excluded duplicate check), `GetServiceById` / `UpdateService`, `GetServiceAccountById` / `UpdateServiceAccount`, and `GetSubscriptionById` / `UpdateSubscription` (preserving manual `VerifiedNextDueDate` and resetting `VerificationStatus` on `BillingCycle` change).
+- **Architecture Parity Guards (`EduQuest.Architecture.Tests`)**: Added `AllControlledCommands_ShouldHaveCorrespondingFluentValidator` and `AllOperations_ShouldBeRegisteredInPermissionCatalog`, plus missing validators (`AssignDepartmentHeadValidator`, `UpdateEmployeeDepartmentValidator`, `TriageQualityExceptionValidator`).
+- **Grant-Access UX (`apps/web`)**: Added searchable `EntityCombobox` UI primitive and `use-grant-access-lookups` hooks for the grant-access modal, plus synced OpenAPI TypeScript contract (`openapi.generated.ts`).
+
+### Migration & Rollback Notes
+- **Database Migrations**: None required for `v1.3.0` (run `dotnet run --project apps/api/src/EduQuest.Api -- --seed-permissions` to seed new `identity.permissions` codes idempotently).
+- **Previous Stable Baseline / Rollback Target**: `v1.2.0` (`e46fbb0`).
+
 ## [1.2.0] - 2026-11-28
 
 ### Added
