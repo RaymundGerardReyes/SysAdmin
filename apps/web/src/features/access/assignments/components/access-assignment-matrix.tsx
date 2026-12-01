@@ -75,17 +75,18 @@ export function AccessAssignmentMatrix({ initialAssignments }: AccessAssignmentM
       <GrantAccessModal
         open={isGrantOpen}
         onClose={() => setIsGrantOpen(false)}
+        existingAssignments={assignments}
         onGranted={(granted) =>
           setAssignments((prev) => [
             {
               assignmentId: granted.assignmentId,
               serviceId: granted.serviceId,
               serviceAccountId: granted.serviceAccountId,
-              accountIdentifier: 'Newly Granted Account',
-              isSharedAccount: false,
+              accountIdentifier: granted.accountIdentifier ?? 'Newly Granted Account',
+              isSharedAccount: granted.isSharedAccount ?? false,
               employeeId: granted.employeeId,
-              employeeBusinessId: 'EMP-NEW',
-              employeeFullName: 'Assigned Employee',
+              employeeBusinessId: granted.employeeBusinessId ?? 'EMP-NEW',
+              employeeFullName: granted.employeeFullName ?? 'Assigned Employee',
               accessRole: granted.accessRole,
               status: granted.status,
               grantedAtUtc: new Date().toISOString(),
