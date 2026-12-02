@@ -97,11 +97,24 @@ public sealed class UpdateSubscriptionHandler(ISubscriptionRepository subscripti
                 "Subscription was modified by another actor. Reload and retry.");
         }
 
+        var prevPlanName = subscription.PlanName;
+        var prevCycle = subscription.Cycle;
+        var prevAmount = subscription.ExpectedAmount;
+        var prevCurrency = subscription.CurrencyCode;
+        var prevVerification = subscription.VerificationStatus;
+
         subscription.UpdatePlanDetails(
             command.PlanName,
             command.Cycle,
             command.ExpectedAmount,
             command.CurrencyCode);
+
+        var hasChanges =
+            !string.Equals(prevPlanName, subscription.PlanName, StringComparison.Ordinal) ||
+            prevCycle != subscription.Cycle ||
+            prevAmount != subscription.ExpectedAmount ||
+            !string.Equals(prevCurrency, subscription.CurrencyCode, StringComparison.Ordinal) ||
+            prevVerification != subscription.VerificationStatus;
 
         return new SubscriptionUpdatedDto(
             subscription.Id,
@@ -110,6 +123,6 @@ public sealed class UpdateSubscriptionHandler(ISubscriptionRepository subscripti
             subscription.ExpectedAmount,
             subscription.CurrencyCode,
             subscription.VerificationStatus.ToString(),
-            subscription.RowVersion + 1);
+            hasChanges ? subscription.RowVersion + 1 : subscription.RowVersion);
     }
 }

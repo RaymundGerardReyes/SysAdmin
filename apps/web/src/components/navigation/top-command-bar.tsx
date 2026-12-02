@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { AuthenticatedSessionContext } from '@/types/rbac.types';
 import { Badge } from '@/components/ui/badge';
+import { SignOutButton } from '@/features/identity/auth/components/sign-out-button';
 import { GlobalCommandSearch } from '@/features/reporting/search/components/global-command-search';
 import { NotificationCenterPopover } from '@/features/notifications/alerts/components/notification-center-popover';
 
@@ -31,6 +32,7 @@ export function TopCommandBar({ session }: TopCommandBarProps) {
           <>
             <span style={{ fontSize: '0.875rem', fontWeight: 600 }}>{session.displayName}</span>
             <Badge tone="accent">{session.roles.join(', ')}</Badge>
+            <SignOutButton />
           </>
         ) : (
           <Link href="/login" className="eq-btn eq-btn-primary" style={{ textDecoration: 'none' }}>

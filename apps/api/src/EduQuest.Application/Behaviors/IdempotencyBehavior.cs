@@ -75,12 +75,15 @@ public sealed class IdempotencyBehavior<TCommand, TResponse>(
                 throw new InvalidOperationException($"Unsupported IdempotencyBeginStatus: {begin.Status}");
         }
 
+        var commandSucceeded = false;
+
         try
         {
             var result = await next();
 
             if (result.IsSuccess)
             {
+                commandSucceeded = true;
                 var serialized = JsonSerializer.Serialize(result.Value, SerializerOptions);
                 await idempotencyStore.MarkCompletedAsync(
                     command.IdempotencyKey,
@@ -101,10 +104,16 @@ public sealed class IdempotencyBehavior<TCommand, TResponse>(
         }
         catch
         {
-            await idempotencyStore.ReleaseAsync(
-                command.IdempotencyKey,
-                command.CommandName,
-                CancellationToken.None);
+            // Never release the lease if the inner transaction already succeeded and committed;
+            // keeping the InProgress lease prevents immediate duplicate execution on client retry.
+            if (!commandSucceeded)
+            {
+                await idempotencyStore.ReleaseAsync(
+                    command.IdempotencyKey,
+                    command.CommandName,
+                    CancellationToken.None);
+            }
+
             throw;
         }
     }

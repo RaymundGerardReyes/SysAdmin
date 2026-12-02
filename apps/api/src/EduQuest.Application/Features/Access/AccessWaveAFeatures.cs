@@ -98,6 +98,13 @@ public sealed class UpdateServiceHandler(IServiceRepository serviceRepository)
             return Error.Conflict("OPTIMISTIC_CONCURRENCY_CONFLICT", "Service was modified by another actor. Reload and retry.");
         }
 
+        var prevName = service.Name;
+        var prevCategory = service.Category;
+        var prevVendor = service.ProviderVendor;
+        var prevPortalUrl = service.PortalUrl;
+        var prevStatus = service.Status;
+        var prevNotes = service.Notes;
+
         service.UpdateDetails(
             command.Name,
             command.Category,
@@ -106,7 +113,19 @@ public sealed class UpdateServiceHandler(IServiceRepository serviceRepository)
             command.Status,
             command.Notes);
 
-        return new ServiceUpdatedDto(service.Id, service.Name, service.Status.ToString(), service.RowVersion + 1);
+        var hasChanges =
+            !string.Equals(prevName, service.Name, StringComparison.Ordinal) ||
+            !string.Equals(prevCategory, service.Category, StringComparison.Ordinal) ||
+            !string.Equals(prevVendor, service.ProviderVendor, StringComparison.Ordinal) ||
+            !string.Equals(prevPortalUrl, service.PortalUrl, StringComparison.Ordinal) ||
+            prevStatus != service.Status ||
+            !string.Equals(prevNotes, service.Notes, StringComparison.Ordinal);
+
+        return new ServiceUpdatedDto(
+            service.Id,
+            service.Name,
+            service.Status.ToString(),
+            hasChanges ? service.RowVersion + 1 : service.RowVersion);
     }
 }
 
@@ -222,12 +241,19 @@ public sealed class UpdateServiceAccountHandler(IServiceAccountRepository servic
             ? null
             : CredentialVaultReference.Create(command.CredentialVaultUri);
 
+        var prevDisplayLabel = account.DisplayLabel;
+        var prevVaultUri = account.CredentialVaultRef?.ReferenceUri;
+
         account.UpdateDetails(command.DisplayLabel, vaultRef);
+
+        var hasChanges =
+            !string.Equals(prevDisplayLabel, account.DisplayLabel, StringComparison.Ordinal) ||
+            !string.Equals(prevVaultUri, account.CredentialVaultRef?.ReferenceUri, StringComparison.Ordinal);
 
         return new ServiceAccountUpdatedDto(
             account.Id,
             account.DisplayLabel,
             account.CredentialVaultRef?.ReferenceUri,
-            account.RowVersion + 1);
+            hasChanges ? account.RowVersion + 1 : account.RowVersion);
     }
 }

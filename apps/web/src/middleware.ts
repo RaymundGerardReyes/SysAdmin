@@ -31,7 +31,7 @@ export function middleware(request: NextRequest) {
 
   // Fail-closed route guard: require active session cookie or Cloudflare Zero-Trust assertion
   if (!devBypass && !sessionId && !cfAssertion) {
-    // Never redirect API fetch calls to HTML /login — return structured 401 JSON
+    // Never redirect API fetch calls to HTML /login - return structured 401 JSON
     if (pathname.startsWith('/api/')) {
       return NextResponse.json(
         { code: 'UNAUTHENTICATED', message: 'Authentication required.' },
@@ -49,10 +49,14 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  const response = NextResponse.next();
-  if (!request.headers.has('x-correlation-id')) {
-    response.headers.set('X-Correlation-Id', crypto.randomUUID());
-  }
+  const requestHeaders = new Headers(request.headers);
+  const correlationId = requestHeaders.get('x-correlation-id') ?? crypto.randomUUID();
+  requestHeaders.set('x-correlation-id', correlationId);
+
+  const response = NextResponse.next({
+    request: { headers: requestHeaders }
+  });
+  response.headers.set('X-Correlation-Id', correlationId);
   return response;
 }
 

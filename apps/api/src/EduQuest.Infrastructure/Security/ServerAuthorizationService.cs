@@ -8,7 +8,8 @@ namespace EduQuest.Infrastructure.Security;
 public sealed class ServerAuthorizationService(
     EduQuestDbContext dbContext,
     ICurrentActorContext actorContext,
-    ResourcePolicyEvaluator resourcePolicyEvaluator)
+    ResourcePolicyEvaluator resourcePolicyEvaluator,
+    TimeProvider timeProvider)
     : IServerAuthorizationService
 {
     private static readonly HashSet<string> PreSessionGoogleAuthCommands = new(StringComparer.Ordinal)
@@ -101,18 +102,22 @@ public sealed class ServerAuthorizationService(
     {
         if (sessionId.HasValue)
         {
+            var utcNow = timeProvider.GetUtcNow();
             var userId = await dbContext.ApplicationSessions
                 .AsNoTracking()
-                .Where(s => s.Id == sessionId.Value)
+                .Where(s => s.Id == sessionId.Value && s.RevokedAtUtc == null && s.ExpiresAtUtc > utcNow)
                 .Select(s => (Guid?)s.ApplicationUserId)
                 .FirstOrDefaultAsync(ct);
 
-            if (userId.HasValue)
+            // Fail closed: an explicit SessionId that is missing, revoked, or expired must never fall back to actorId/email.
+            if (!userId.HasValue)
             {
-                return await dbContext.ApplicationUsers
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(u => u.Id == userId.Value, ct);
+                return null;
             }
+
+            return await dbContext.ApplicationUsers
+                .AsNoTracking()
+                .FirstOrDefaultAsync(u => u.Id == userId.Value, ct);
         }
 
         if (Guid.TryParse(actorId, out var parsedUserId))

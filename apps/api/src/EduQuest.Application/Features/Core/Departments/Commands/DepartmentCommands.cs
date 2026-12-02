@@ -114,8 +114,50 @@ public sealed class UpdateDepartmentHandler(IDepartmentRepository departmentRepo
             return Error.Conflict("OPTIMISTIC_CONCURRENCY_CONFLICT", "Department was modified by another actor. Reload and retry.");
         }
 
+        if (command.ParentDepartmentId.HasValue && command.ParentDepartmentId.Value != department.Id)
+        {
+            var parent = await departmentRepository.GetByIdAsync(command.ParentDepartmentId.Value, ct);
+            if (parent is null)
+            {
+                return Error.NotFound("PARENT_DEPARTMENT_NOT_FOUND", "Specified parent department does not exist.");
+            }
+
+            if (command.ParentDepartmentId != department.ParentDepartmentId)
+            {
+                parent.EnsureActiveForAssignment("UpdateDepartmentParent");
+            }
+
+            var visited = new HashSet<Guid> { department.Id };
+            var ancestor = parent;
+            while (ancestor is not null)
+            {
+                if (!visited.Add(ancestor.Id))
+                {
+                    return Error.BusinessRule(
+                        "DEPARTMENT_HIERARCHY_CYCLE",
+                        "Updating the parent department would create a circular department hierarchy.");
+                }
+
+                ancestor = ancestor.ParentDepartmentId.HasValue
+                    ? await departmentRepository.GetByIdAsync(ancestor.ParentDepartmentId.Value, ct)
+                    : null;
+            }
+        }
+
+        var normalizedName = command.Name.Trim();
+        var normalizedDescription = string.IsNullOrWhiteSpace(command.Description)
+            ? null
+            : command.Description.Trim();
+        var hasChanges =
+            !string.Equals(department.Name, normalizedName, StringComparison.Ordinal) ||
+            !string.Equals(department.Description, normalizedDescription, StringComparison.Ordinal) ||
+            department.Status != command.Status ||
+            department.ParentDepartmentId != command.ParentDepartmentId;
+
         department.UpdateDetails(command.Name, command.Description, command.Status, command.ParentDepartmentId);
-        return new DepartmentUpdatedDto(department.Id, department.Name, department.Status.ToString(), department.RowVersion + 1);
+        var resultingRowVersion = hasChanges ? department.RowVersion + 1 : department.RowVersion;
+
+        return new DepartmentUpdatedDto(department.Id, department.Name, department.Status.ToString(), resultingRowVersion);
     }
 }
 
@@ -178,8 +220,12 @@ public sealed class AssignDepartmentHeadHandler(
                 "Only an active or probationary employee can be assigned as department head.");
         }
 
+        var hasChanges = department.HeadEmployeeId != employee.Id;
         department.AssignHead(employee.Id);
-        return new DepartmentHeadAssignedDto(department.Id, employee.Id, department.RowVersion + 1);
+        return new DepartmentHeadAssignedDto(
+            department.Id,
+            employee.Id,
+            hasChanges ? department.RowVersion + 1 : department.RowVersion);
     }
 }
 
@@ -227,7 +273,10 @@ public sealed class ClearDepartmentHeadHandler(IDepartmentRepository departmentR
                 "Department was modified by another actor. Reload and retry.");
         }
 
+        var hasChanges = department.HeadEmployeeId.HasValue;
         department.ClearHead();
-        return new DepartmentHeadClearedDto(department.Id, department.RowVersion + 1);
+        return new DepartmentHeadClearedDto(
+            department.Id,
+            hasChanges ? department.RowVersion + 1 : department.RowVersion);
     }
 }

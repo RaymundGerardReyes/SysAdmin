@@ -1,20 +1,54 @@
 import { browserApiFetch } from '@/lib/api/browser-client';
 import type { ApiSchema } from '@/types/openapi.generated';
 
+export type ApplicationUserSummaryDto = ApiSchema<'ApplicationUserSummaryDto'>;
+export type CursorPageOfApplicationUserSummaryDto = ApiSchema<'CursorPageOfApplicationUserSummaryDto'>;
+export type ApplicationUserReactivatedDto = ApiSchema<'ApplicationUserReactivatedDto'>;
+export type UserSessionSummaryDto = ApiSchema<'UserSessionSummaryDto'>;
 export type SessionRevocationResultDto = ApiSchema<'SessionRevocationResultDto'>;
 export type EmergencyDisableResultDto = ApiSchema<'EmergencyDisableResultDto'>;
 export type LoginRegistrySyncHealthDto = ApiSchema<'LoginRegistrySyncHealthDto'>;
 export type LoginRegistrySyncResultDto = ApiSchema<'LoginRegistrySyncResultDto'>;
 
-export interface ApplicationUserSummary {
-  readonly id: string;
-  readonly businessId: string;
-  readonly email: string;
-  readonly displayName: string;
-  readonly userStatus: string;
-  readonly registryDesiredStatus: string;
-  readonly hasGoogleBound: boolean;
-  readonly activeSessionCount: number;
+/** Backward-compatible alias for OpenAPI ApplicationUserSummaryDto */
+export type ApplicationUserSummary = ApplicationUserSummaryDto;
+
+export interface ListApplicationUsersParams {
+  readonly status?: string;
+  readonly search?: string;
+  readonly cursor?: string;
+  readonly pageSize?: number;
+}
+
+export function listApplicationUsers(params: ListApplicationUsersParams = {}) {
+  const qs = new URLSearchParams();
+  if (params.status) qs.set('status', params.status);
+  if (params.search) qs.set('search', params.search);
+  if (params.cursor) qs.set('cursor', params.cursor);
+  if (params.pageSize) qs.set('pageSize', String(params.pageSize));
+  const suffix = qs.toString() ? `?${qs.toString()}` : '';
+  return browserApiFetch<CursorPageOfApplicationUserSummaryDto>(`/api/v1/identity/users${suffix}`);
+}
+
+export function listUserSessions(userId: string, activeOnly = true) {
+  return browserApiFetch<ReadonlyArray<UserSessionSummaryDto>>(
+    `/api/v1/identity/users/${encodeURIComponent(userId)}/sessions?activeOnly=${String(activeOnly)}`
+  );
+}
+
+export function reactivateApplicationUser(
+  userId: string,
+  expectedRowVersion: number,
+  auditReason: string
+) {
+  return browserApiFetch<ApplicationUserReactivatedDto>(
+    `/api/v1/identity/users/${encodeURIComponent(userId)}/reactivate`,
+    {
+      method: 'POST',
+      body: { expectedRowVersion, auditReason },
+      idempotencyPrefix: 'usr-reactivate'
+    }
+  );
 }
 
 export function revokeUserSessions(targetUserId: string, auditReason: string) {

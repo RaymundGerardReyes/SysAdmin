@@ -4,24 +4,11 @@ import { ApplicationUserTable } from '@/features/identity/users/components/appli
 import type { ApiSchema } from '@/types/openapi.generated';
 
 export default async function IdentityUsersPage() {
-  const { data: session } = await serverApiFetch<ApiSchema<'CurrentSessionDetails'>>(
-    '/api/v1/identity/sessions/current'
+  const { data } = await serverApiFetch<ApiSchema<'CursorPageOfApplicationUserSummaryDto'>>(
+    '/api/v1/identity/users'
   );
 
-  const initialUsers = session
-    ? [
-        {
-          id: session.userId,
-          businessId: session.userBusinessId,
-          email: session.email,
-          displayName: session.displayName,
-          userStatus: session.userStatus,
-          registryDesiredStatus: 'Enabled',
-          hasGoogleBound: true,
-          activeSessionCount: 1
-        }
-      ]
-    : [];
+  const initialUsers = data?.items ?? [];
 
   return (
     <div>

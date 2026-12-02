@@ -43,7 +43,7 @@ async function proxyToBackend(request: NextRequest, pathSegments: string[]): Pro
     { status: upstreamResponse.status, headers: responseHeaders }
   );
 
-const routeKey = pathSegments.join('/');
+  const routeKey = pathSegments.join('/');
 
   // 1. Hydrate HttpOnly session cookie when Google OIDC login or first-time bind completes
   if (
@@ -74,10 +74,12 @@ const routeKey = pathSegments.join('/');
     }
   }
 
-  // 2. Clear stale session cookie on explicit logout or 401 session check to prevent redirect loops
+  // 2. Clear stale session cookie on explicit sign-out/logout or 401 session check to prevent redirect loops
   if (
     (upstreamResponse.ok &&
-      (routeKey === 'v1/auth/logout' || routeKey === 'v1/identity/sessions/logout')) ||
+      (routeKey === 'v1/identity/sessions/current/sign-out' ||
+        routeKey === 'v1/auth/logout' ||
+        routeKey === 'v1/identity/sessions/logout')) ||
     (upstreamResponse.status === 401 && routeKey === 'v1/identity/sessions/current')
   ) {
     nextResp.cookies.set('eq_session_id', '', {
