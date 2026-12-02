@@ -5,6 +5,7 @@ export type DepartmentDto = ApiSchema<'DepartmentDto'>;
 export type DepartmentCreatedDto = ApiSchema<'DepartmentCreatedDto'>;
 export type DepartmentUpdatedDto = ApiSchema<'DepartmentUpdatedDto'>;
 export type DepartmentHeadAssignedDto = ApiSchema<'DepartmentHeadAssignedDto'>;
+export type DepartmentHeadClearedDto = ApiSchema<'DepartmentHeadClearedDto'>;
 export type CreateDepartmentRequest = ApiSchema<'CreateDepartmentRequest'>;
 export type UpdateDepartmentRequest = ApiSchema<'UpdateDepartmentRequest'>;
 export type CursorPageOfDepartmentDto = ApiSchema<'CursorPageOfDepartmentDto'>;
@@ -48,6 +49,16 @@ export function assignDepartmentHead(
       method: 'POST',
       body: { headEmployeeId, expectedRowVersion },
       idempotencyPrefix: 'dept-head'
+    }
+  );
+}
+
+export function clearDepartmentHead(departmentId: string, expectedRowVersion: number) {
+  return browserApiFetch<DepartmentHeadClearedDto>(
+    `/api/v1/core/departments/${encodeURIComponent(departmentId)}/head?expectedRowVersion=${encodeURIComponent(String(expectedRowVersion))}`,
+    {
+      method: 'DELETE',
+      idempotencyPrefix: 'dept-head-clear'
     }
   );
 }

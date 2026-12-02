@@ -4,18 +4,28 @@ import { useState, type FormEvent } from 'react';
 import { AccessibleField } from '@/components/forms/accessible-field';
 import { UnderstandableErrorSummary } from '@/components/forms/understandable-error-summary';
 import { Button } from '@/components/ui/button';
+import { EntityCombobox, type EntityComboboxOption } from '@/components/ui/entity-combobox';
 import { Input } from '@/components/ui/input';
 import { ApiClientError } from '@/lib/api/browser-client';
-import type { TranslatedUiError } from '@/lib/api/error-translator';
+import { translateProblemDetails, type TranslatedUiError } from '@/lib/api/error-translator';
 import { createEmployee, type EmployeeCreatedDto } from '../api/employees.client';
 import { createEmployeeSchema, derivePreviewFullName } from '../schemas/employee-form.schema';
 
+function getTodayIsoDate(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
 export interface EmployeeEditFormProps {
   readonly defaultDepartmentId?: string;
+  readonly departmentOptions?: ReadonlyArray<EntityComboboxOption>;
   readonly onCreated?: (created: EmployeeCreatedDto) => void;
 }
 
-export function EmployeeEditForm({ defaultDepartmentId = '', onCreated }: EmployeeEditFormProps) {
+export function EmployeeEditForm({
+  defaultDepartmentId = '',
+  departmentOptions,
+  onCreated
+}: EmployeeEditFormProps) {
   const [businessId, setBusinessId] = useState('');
   const [firstName, setFirstName] = useState('');
   const [middleName, setMiddleName] = useState('');
@@ -24,15 +34,17 @@ export function EmployeeEditForm({ defaultDepartmentId = '', onCreated }: Employ
   const [workEmail, setWorkEmail] = useState('');
   const [departmentId, setDepartmentId] = useState(defaultDepartmentId);
   const [jobTitle, setJobTitle] = useState('');
-  const [startDate, setStartDate] = useState('2026-01-15');
+  const [startDate, setStartDate] = useState(getTodayIsoDate);
   const [endDate, setEndDate] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [apiError, setApiError] = useState<TranslatedUiError | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const previewName = derivePreviewFullName({ firstName, middleName, lastName, suffix });
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setApiError(null);
 
     const parsed = createEmployeeSchema.safeParse({
@@ -58,6 +70,7 @@ export function EmployeeEditForm({ defaultDepartmentId = '', onCreated }: Employ
       return;
     }
 
+    setIsSubmitting(true);
     try {
       const created = await createEmployee({
         businessId: parsed.data.businessId,
@@ -74,7 +87,18 @@ export function EmployeeEditForm({ defaultDepartmentId = '', onCreated }: Employ
       setErrors({});
       onCreated?.(created);
     } catch (err) {
-      if (err instanceof ApiClientError) setApiError(err.translated);
+      if (err instanceof ApiClientError) {
+        setApiError(err.translated);
+      } else {
+        setApiError(
+          translateProblemDetails(
+            { detail: err instanceof Error ? err.message : 'Unexpected network error. Please retry.' },
+            500
+          )
+        );
+      }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -95,7 +119,7 @@ export function EmployeeEditForm({ defaultDepartmentId = '', onCreated }: Employ
         Onboard Employee Master Record
       </h2>
       <p style={{ margin: '0 0 1rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-        Server-derived Full Name Preview: <output aria-live="off"><strong>{previewName || '—'}</strong></output>
+        Server-derived Full Name Preview: <output aria-live="off"><strong>{previewName || '-'}</strong></output>
       </p>
 
       <UnderstandableErrorSummary error={apiError} />
@@ -173,20 +197,42 @@ export function EmployeeEditForm({ defaultDepartmentId = '', onCreated }: Employ
           {(p) => <Input {...p} name="suffix" value={suffix} onChange={(e) => setSuffix(e.target.value)} />}
         </AccessibleField>
 
-        <AccessibleField id="emp-dept-id" label="Department UUID" error={errors.departmentId} required>
-          {(p) => (
-            <Input
-              {...p}
-              name="departmentId"
-              disableAutocorrect
-              value={departmentId}
-              onChange={(e) => {
-                setDepartmentId(e.target.value);
-                if (errors.departmentId) setErrors((prev) => ({ ...prev, departmentId: '' }));
-              }}
-              required
-            />
-          )}
+        <AccessibleField
+          id="emp-dept-id"
+          label={departmentOptions ? 'Department' : 'Department UUID'}
+          error={errors.departmentId}
+          required
+        >
+          {(p) =>
+            departmentOptions ? (
+              <EntityCombobox
+                id={p.id}
+                name="departmentId"
+                value={departmentId}
+                options={departmentOptions}
+                placeholder="Search department..."
+                aria-describedby={p['aria-describedby']}
+                aria-invalid={p['aria-invalid'] ? true : undefined}
+                required
+                onChange={(val) => {
+                  setDepartmentId(val);
+                  if (errors.departmentId) setErrors((prev) => ({ ...prev, departmentId: '' }));
+                }}
+              />
+            ) : (
+              <Input
+                {...p}
+                name="departmentId"
+                disableAutocorrect
+                value={departmentId}
+                onChange={(e) => {
+                  setDepartmentId(e.target.value);
+                  if (errors.departmentId) setErrors((prev) => ({ ...prev, departmentId: '' }));
+                }}
+                required
+              />
+            )
+          }
         </AccessibleField>
 
         <AccessibleField id="emp-job-title" label="Job Title" error={errors.jobTitle} required>
@@ -225,8 +271,8 @@ export function EmployeeEditForm({ defaultDepartmentId = '', onCreated }: Employ
         </AccessibleField>
       </div>
 
-      <Button type="submit" variant="primary">
-        Save Employee Record
+      <Button type="submit" variant="primary" disabled={isSubmitting}>
+        {isSubmitting ? 'Saving Employee...' : 'Save Employee Record'}
       </Button>
     </form>
   );

@@ -2,11 +2,14 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { UnderstandableErrorSummary } from '@/components/forms/understandable-error-summary';
 import { DataTable } from '@/components/tables/data-table';
 import { FilterToolbar } from '@/components/tables/filter-toolbar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import type { DepartmentDto } from '../api/departments.client';
+import { ApiClientError } from '@/lib/api/browser-client';
+import { translateProblemDetails, type TranslatedUiError } from '@/lib/api/error-translator';
+import { clearDepartmentHead, type DepartmentDto } from '../api/departments.client';
 import { AssignHeadModal } from './assign-head-modal';
 import { DepartmentForm } from './department-form';
 
@@ -18,6 +21,8 @@ export function DepartmentListTable({ initialDepartments }: DepartmentListTableP
   const [departments, setDepartments] = useState<ReadonlyArray<DepartmentDto>>(initialDepartments);
   const [query, setQuery] = useState('');
   const [assignTarget, setAssignTarget] = useState<DepartmentDto | null>(null);
+  const [clearingDeptId, setClearingDeptId] = useState<string | null>(null);
+  const [apiError, setApiError] = useState<TranslatedUiError | null>(null);
 
   const filtered = departments.filter(
     (d) =>
@@ -25,6 +30,42 @@ export function DepartmentListTable({ initialDepartments }: DepartmentListTableP
       d.name.toLowerCase().includes(query.toLowerCase()) ||
       d.businessId.toLowerCase().includes(query.toLowerCase())
   );
+
+  const handleClearHead = async (dept: DepartmentDto) => {
+    if (clearingDeptId) return;
+    setApiError(null);
+    setClearingDeptId(dept.id);
+
+    try {
+      const currentVersion = Number(dept.rowVersion ?? 1);
+      const res = await clearDepartmentHead(dept.id, currentVersion);
+      setDepartments((prev) =>
+        prev.map((d) =>
+          d.id === dept.id
+            ? {
+                ...d,
+                headEmployeeId: null,
+                headEmployeeName: null,
+                rowVersion: Number(res.rowVersion ?? currentVersion)
+              }
+            : d
+        )
+      );
+    } catch (err) {
+      if (err instanceof ApiClientError) {
+        setApiError(err.translated);
+      } else {
+        setApiError(
+          translateProblemDetails(
+            { detail: err instanceof Error ? err.message : 'Unexpected network error. Please retry.' },
+            500
+          )
+        );
+      }
+    } finally {
+      setClearingDeptId(null);
+    }
+  };
 
   return (
     <div>
@@ -46,6 +87,8 @@ export function DepartmentListTable({ initialDepartments }: DepartmentListTableP
           ])
         }
       />
+
+      <UnderstandableErrorSummary error={apiError} />
 
       <FilterToolbar
         searchLabel="Search Departments"
@@ -78,13 +121,26 @@ export function DepartmentListTable({ initialDepartments }: DepartmentListTableP
             key: 'actions',
             header: 'Governance',
             render: (d) => (
-              <Button
-                type="button"
-                aria-label={`Assign head for ${d.name}`}
-                onClick={() => setAssignTarget(d)}
-              >
-                Assign Head
-              </Button>
+              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <Button
+                  type="button"
+                  aria-label={`Assign head for ${d.name}`}
+                  disabled={clearingDeptId === d.id}
+                  onClick={() => setAssignTarget(d)}
+                >
+                  Assign Head
+                </Button>
+                {d.headEmployeeId ? (
+                  <Button
+                    type="button"
+                    aria-label={`Clear head for ${d.name}`}
+                    disabled={clearingDeptId !== null}
+                    onClick={() => handleClearHead(d)}
+                  >
+                    {clearingDeptId === d.id ? 'Clearing...' : 'Clear Head'}
+                  </Button>
+                ) : null}
+              </div>
             )
           }
         ]}

@@ -5,18 +5,30 @@ import { Button } from '@/components/ui/button';
 import { ApiClientError } from '@/lib/api/browser-client';
 import { signOutCurrentSession } from '../api/auth.client';
 
-export function SignOutButton() {
+export interface SignOutButtonProps {
+  readonly onSignedOut?: () => void;
+}
+
+export function SignOutButton({ onSignedOut }: SignOutButtonProps = {}) {
   const [isSigningOut, setIsSigningOut] = useState(false);
+
+  const navigateToLogin = () => {
+    if (onSignedOut) {
+      onSignedOut();
+      return;
+    }
+    window.location.assign('/login');
+  };
 
   const handleSignOut = async () => {
     if (isSigningOut) return;
     setIsSigningOut(true);
     try {
       await signOutCurrentSession();
-      window.location.assign('/login');
+      navigateToLogin();
     } catch (err) {
       if (err instanceof ApiClientError && err.translated.status === 401) {
-        window.location.assign('/login');
+        navigateToLogin();
         return;
       }
       setIsSigningOut(false);

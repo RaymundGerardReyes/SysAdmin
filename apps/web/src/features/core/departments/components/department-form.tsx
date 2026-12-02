@@ -6,7 +6,7 @@ import { UnderstandableErrorSummary } from '@/components/forms/understandable-er
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ApiClientError } from '@/lib/api/browser-client';
-import type { TranslatedUiError } from '@/lib/api/error-translator';
+import { translateProblemDetails, type TranslatedUiError } from '@/lib/api/error-translator';
 import { createDepartment, type DepartmentCreatedDto } from '../api/departments.client';
 import { createDepartmentSchema } from '../schemas/department-form.schema';
 
@@ -32,6 +32,7 @@ export function DepartmentForm({ onCreated }: DepartmentFormProps) {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setApiError(null);
 
     const parsed = createDepartmentSchema.safeParse({
@@ -65,7 +66,16 @@ export function DepartmentForm({ onCreated }: DepartmentFormProps) {
       setFieldErrors({});
       onCreated?.(created);
     } catch (err) {
-      if (err instanceof ApiClientError) setApiError(err.translated);
+      if (err instanceof ApiClientError) {
+        setApiError(err.translated);
+      } else {
+        setApiError(
+          translateProblemDetails(
+            { detail: err instanceof Error ? err.message : 'Unexpected network error. Please retry.' },
+            500
+          )
+        );
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -149,7 +159,7 @@ export function DepartmentForm({ onCreated }: DepartmentFormProps) {
       </AccessibleField>
 
       <Button type="submit" variant="primary" disabled={isSubmitting}>
-        {isSubmitting ? 'Saving Department…' : 'Create Department'}
+        {isSubmitting ? 'Saving Department...' : 'Create Department'}
       </Button>
     </form>
   );
