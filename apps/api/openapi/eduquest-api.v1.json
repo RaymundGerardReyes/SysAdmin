@@ -713,6 +713,74 @@
         }
       }
     },
+    "/api/v1/identity/users/{userId}/suspend": {
+      "post": {
+        "tags": [
+          "Identity.AccessControl"
+        ],
+        "operationId": "SuspendApplicationUser",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuspendUserRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationUserSuspendedDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition Failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/identity/users/{userId}/sessions": {
       "get": {
         "tags": [
@@ -3360,6 +3428,74 @@
         }
       }
     },
+    "/api/v1/billing/subscriptions/{subscriptionId}/status": {
+      "post": {
+        "tags": [
+          "Billing.Subscriptions"
+        ],
+        "operationId": "ChangeSubscriptionStatus",
+        "parameters": [
+          {
+            "name": "subscriptionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeSubscriptionStatusRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionStatusChangedDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/billing/payments": {
       "get": {
         "tags": [
@@ -4660,6 +4796,40 @@
           }
         }
       },
+      "ApplicationUserSuspendedDto": {
+        "required": [
+          "id",
+          "status",
+          "revokedSessionCount",
+          "rowVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string"
+          },
+          "revokedSessionCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "rowVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
+      },
       "ApplicationUserUpdatedDto": {
         "required": [
           "id",
@@ -4936,6 +5106,30 @@
       },
       "BillingVerificationStatus": {
         "type": "integer"
+      },
+      "ChangeSubscriptionStatusRequest": {
+        "required": [
+          "newStatus",
+          "expectedRowVersion",
+          "auditReason"
+        ],
+        "type": "object",
+        "properties": {
+          "newStatus": {
+            "$ref": "#/components/schemas/SubscriptionStatus"
+          },
+          "expectedRowVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "auditReason": {
+            "type": "string"
+          }
+        }
       },
       "ContractRegistryStatusDto": {
         "required": [
@@ -9412,6 +9606,34 @@
           }
         }
       },
+      "SubscriptionStatus": {
+        "type": "integer"
+      },
+      "SubscriptionStatusChangedDto": {
+        "required": [
+          "id",
+          "status",
+          "rowVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string"
+          },
+          "rowVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
+      },
       "SubscriptionUpdatedDto": {
         "required": [
           "id",
@@ -9455,6 +9677,26 @@
               "string"
             ],
             "format": "int64"
+          }
+        }
+      },
+      "SuspendUserRequest": {
+        "required": [
+          "expectedRowVersion",
+          "auditReason"
+        ],
+        "type": "object",
+        "properties": {
+          "expectedRowVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "auditReason": {
+            "type": "string"
           }
         }
       },

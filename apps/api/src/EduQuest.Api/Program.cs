@@ -113,7 +113,8 @@ if (exportIdx >= 0 && exportIdx + 1 < args.Length)
     try
     {
         var address = app.Urls.First();
-        using var http = new HttpClient { BaseAddress = new Uri(address) };
+        using var handler = new SocketsHttpHandler { UseProxy = false };
+        using var http = new HttpClient(handler) { BaseAddress = new Uri(address) };
         var openApiJson = await http.GetStringAsync("/openapi/v1.json");
         await File.WriteAllTextAsync(outputPath, openApiJson);
     }
@@ -131,6 +132,16 @@ if (args.Contains("--seed-permissions", StringComparer.Ordinal))
     var seeder = scope.ServiceProvider.GetRequiredService<PermissionCatalogSeeder>();
     var inserted = await seeder.SeedAsync();
     Console.WriteLine($"PermissionCatalogSeeder completed. Inserted {inserted} new permission(s).");
+    return;
+}
+
+if (args.Contains("--seed-bootstrap", StringComparer.Ordinal))
+{
+    using var scope = app.Services.CreateScope();
+    var seeder = scope.ServiceProvider.GetRequiredService<BootstrapSeeder>();
+    var result = await seeder.SeedAsync();
+    Console.WriteLine(
+        $"BootstrapSeeder completed: +{result.PermissionsInserted} perm(s), +{result.RolesCreated} role(s), +{result.RolePermissionsAdded} mapping(s). {result.Message}");
     return;
 }
 

@@ -7,7 +7,7 @@ import { ModalDialog } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import type { ApplicationUserSummaryDto } from '../api/users.client';
 
-export type UserSecurityActionMode = 'revoke' | 'disable' | 'reactivate';
+export type UserSecurityActionMode = 'revoke' | 'suspend' | 'disable' | 'reactivate';
 
 export interface UserSecurityActionModalProps {
   readonly user: ApplicationUserSummaryDto | null;
@@ -33,9 +33,11 @@ export function UserSecurityActionModal({
   const title =
     actionMode === 'disable'
       ? 'Emergency Disable User'
-      : actionMode === 'reactivate'
-        ? 'Reactivate Application User'
-        : 'Revoke Active Sessions';
+      : actionMode === 'suspend'
+        ? 'Suspend Application User'
+        : actionMode === 'reactivate'
+          ? 'Reactivate Application User'
+          : 'Revoke Active Sessions';
 
   return (
     <ModalDialog
@@ -64,7 +66,7 @@ export function UserSecurityActionModal({
           </Button>
           <Button
             type="submit"
-            variant={actionMode === 'disable' ? 'danger' : 'primary'}
+            variant={actionMode === 'disable' || actionMode === 'suspend' ? 'danger' : 'primary'}
             disabled={isSubmitting}
           >
             {isSubmitting ? 'Applying...' : 'Confirm Audited Action'}

@@ -44,6 +44,12 @@ export interface components {
       readonly "hasGoogleIdentity": boolean;
       readonly "rowVersion": unknown;
     };
+    readonly "ApplicationUserSuspendedDto": {
+      readonly "id": string;
+      readonly "status": string;
+      readonly "revokedSessionCount": unknown;
+      readonly "rowVersion": unknown;
+    };
     readonly "ApplicationUserUpdatedDto": {
       readonly "id": string;
       readonly "displayName": string;
@@ -99,6 +105,11 @@ export interface components {
     readonly "AuditResultStatus": number;
     readonly "BillingCycle": number;
     readonly "BillingVerificationStatus": number;
+    readonly "ChangeSubscriptionStatusRequest": {
+      readonly "newStatus": components['schemas']["SubscriptionStatus"];
+      readonly "expectedRowVersion": unknown;
+      readonly "auditReason": string;
+    };
     readonly "ContractRegistryStatusDto": {
       readonly "contractKey": string;
       readonly "sheetTabName": string;
@@ -1003,6 +1014,12 @@ export interface components {
       readonly "calculatedDueStatus": string;
       readonly "rowVersion": unknown;
     };
+    readonly "SubscriptionStatus": number;
+    readonly "SubscriptionStatusChangedDto": {
+      readonly "id": string;
+      readonly "status": string;
+      readonly "rowVersion": unknown;
+    };
     readonly "SubscriptionUpdatedDto": {
       readonly "id": string;
       readonly "planName": string;
@@ -1011,6 +1028,10 @@ export interface components {
       readonly "currencyCode": string;
       readonly "verificationStatus": string;
       readonly "rowVersion": unknown;
+    };
+    readonly "SuspendUserRequest": {
+      readonly "expectedRowVersion": unknown;
+      readonly "auditReason": string;
     };
     readonly "TriageExceptionRequest": {
       readonly "disposition": components['schemas']["QualityDisposition"];
@@ -1288,6 +1309,13 @@ export interface paths {
       readonly operationId: "UpdateSubscription";
       readonly requestBody: components['schemas']["UpdateSubscriptionRequest"];
       readonly response: components['schemas']["SubscriptionUpdatedDto"];
+    };
+  };
+  readonly "/api/v1/billing/subscriptions/{subscriptionId}/status": {
+    readonly post: {
+      readonly operationId: "ChangeSubscriptionStatus";
+      readonly requestBody: components['schemas']["ChangeSubscriptionStatusRequest"];
+      readonly response: components['schemas']["SubscriptionStatusChangedDto"];
     };
   };
   readonly "/api/v1/billing/subscriptions/{subscriptionId}/verify-due": {
@@ -1578,6 +1606,13 @@ export interface paths {
       readonly operationId: "ListUserSessions";
       readonly requestBody: never;
       readonly response: ReadonlyArray<components['schemas']["UserSessionSummaryDto"]>;
+    };
+  };
+  readonly "/api/v1/identity/users/{userId}/suspend": {
+    readonly post: {
+      readonly operationId: "SuspendApplicationUser";
+      readonly requestBody: components['schemas']["SuspendUserRequest"];
+      readonly response: components['schemas']["ApplicationUserSuspendedDto"];
     };
   };
   readonly "/api/v1/migration/contracts": {

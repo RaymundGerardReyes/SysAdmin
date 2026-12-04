@@ -100,6 +100,7 @@ public static class DependencyInjection
         services.AddScoped<IApplicationUserRepository, ApplicationUserRepository>();
         services.AddScoped<IAccessControlRepository, AccessControlRepository>();
         services.AddScoped<PermissionCatalogSeeder>();
+        services.AddScoped<BootstrapSeeder>();
         services.AddScoped<IAuditRepository, AuditRepository>();
         services.AddScoped<IRecordVersionRepository, RecordVersionRepository>();
         services.AddScoped<ISectionVisibilityRepository, SectionVisibilityRepository>();

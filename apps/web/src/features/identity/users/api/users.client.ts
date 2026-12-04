@@ -9,6 +9,7 @@ export type CreateUserRequest = ApiSchema<'CreateUserRequest'>;
 export type UpdateUserRequest = ApiSchema<'UpdateUserRequest'>;
 export type CursorPageOfApplicationUserSummaryDto = ApiSchema<'CursorPageOfApplicationUserSummaryDto'>;
 export type ApplicationUserReactivatedDto = ApiSchema<'ApplicationUserReactivatedDto'>;
+export type ApplicationUserSuspendedDto = ApiSchema<'ApplicationUserSuspendedDto'>;
 export type UserSessionSummaryDto = ApiSchema<'UserSessionSummaryDto'>;
 export type SessionRevocationResultDto = ApiSchema<'SessionRevocationResultDto'>;
 export type EmergencyDisableResultDto = ApiSchema<'EmergencyDisableResultDto'>;
@@ -77,6 +78,21 @@ export function reactivateApplicationUser(
       method: 'POST',
       body: { expectedRowVersion, auditReason },
       idempotencyPrefix: 'usr-reactivate'
+    }
+  );
+}
+
+export function suspendApplicationUser(
+  userId: string,
+  expectedRowVersion: number,
+  auditReason: string
+) {
+  return browserApiFetch<ApplicationUserSuspendedDto>(
+    `/api/v1/identity/users/${encodeURIComponent(userId)}/suspend`,
+    {
+      method: 'POST',
+      body: { expectedRowVersion, auditReason },
+      idempotencyPrefix: 'usr-suspend'
     }
   );
 }

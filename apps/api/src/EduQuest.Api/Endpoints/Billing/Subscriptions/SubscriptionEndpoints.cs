@@ -34,6 +34,11 @@ public static class SubscriptionEndpoints
         string CurrencyCode,
         long ExpectedRowVersion);
 
+    public sealed record ChangeSubscriptionStatusRequest(
+        SubscriptionStatus NewStatus,
+        long ExpectedRowVersion,
+        string AuditReason);
+
     public static RouteGroupBuilder MapSubscriptionEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var group = endpoints.MapGroup("/api/v1/billing/subscriptions")
@@ -139,6 +144,29 @@ public static class SubscriptionEndpoints
         .WithName("UpdateSubscription")
         .Produces<SubscriptionUpdatedDto>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status409Conflict);
+
+        group.MapPost("/{subscriptionId:guid}/status", async (
+            Guid subscriptionId,
+            [FromBody] ChangeSubscriptionStatusRequest body,
+            [FromHeader(Name = "Idempotency-Key")] string? idempotencyKey,
+            ICommandDispatcher dispatcher,
+            ICurrentActorContext actorContext,
+            CancellationToken ct) =>
+        {
+            var result = await dispatcher.SendAsync(
+                new ChangeSubscriptionStatusCommand(
+                    subscriptionId,
+                    body.NewStatus,
+                    body.ExpectedRowVersion,
+                    body.AuditReason,
+                    idempotencyKey ?? string.Empty),
+                ct);
+            return result.ToHttpResult(actorContext.CorrelationId);
+        })
+        .WithName("ChangeSubscriptionStatus")
+        .Produces<SubscriptionStatusChangedDto>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status409Conflict)
+        .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
 
         return group;
     }

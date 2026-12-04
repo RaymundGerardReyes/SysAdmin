@@ -151,6 +151,23 @@ public sealed class Subscription : AggregateRoot<Guid>
         }
     }
 
+    public void ChangeStatus(SubscriptionStatus newStatus, string auditReason)
+    {
+        if (string.IsNullOrWhiteSpace(auditReason))
+        {
+            throw new DomainException("SUBSCRIPTION_STATUS_REASON_REQUIRED", "An explicit audit reason is required to change subscription status.");
+        }
+
+        if (Status == SubscriptionStatus.Cancelled && newStatus != SubscriptionStatus.Cancelled)
+        {
+            throw new DomainException(
+                "SUBSCRIPTION_CANCELLED_TERMINAL",
+                $"Subscription '{BusinessId.Value}' is Cancelled and cannot transition to '{newStatus}'.");
+        }
+
+        Status = newStatus;
+    }
+
     public void RestorePlanDetails(
         string planName,
         BillingCycle cycle,

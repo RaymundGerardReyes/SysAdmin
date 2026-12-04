@@ -26,6 +26,8 @@ public static partial class UserAndAccessControlEndpoints
 
     public sealed record ReactivateUserRequest(long ExpectedRowVersion, string AuditReason);
 
+    public sealed record SuspendUserRequest(long ExpectedRowVersion, string AuditReason);
+
     public static RouteGroupBuilder MapUserAndAccessControlEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var group = endpoints.MapGroup("/api/v1/identity")
@@ -128,6 +130,28 @@ public static partial class UserAndAccessControlEndpoints
         .WithName("ReactivateApplicationUser")
         .Produces<ApplicationUserReactivatedDto>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status409Conflict);
+
+        group.MapPost("/users/{userId:guid}/suspend", async (
+            Guid userId,
+            [FromBody] SuspendUserRequest body,
+            [FromHeader(Name = "Idempotency-Key")] string? idempotencyKey,
+            ICommandDispatcher dispatcher,
+            ICurrentActorContext actorContext,
+            CancellationToken ct) =>
+        {
+            var result = await dispatcher.SendAsync(
+                new SuspendApplicationUserCommand(
+                    userId,
+                    body.ExpectedRowVersion,
+                    body.AuditReason,
+                    idempotencyKey ?? string.Empty),
+                ct);
+            return result.ToHttpResult(actorContext.CorrelationId);
+        })
+        .WithName("SuspendApplicationUser")
+        .Produces<ApplicationUserSuspendedDto>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status409Conflict)
+        .ProducesProblem(StatusCodes.Status412PreconditionFailed);
 
         group.MapGet("/users/{userId:guid}/sessions", async (
             Guid userId,

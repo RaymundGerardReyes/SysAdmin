@@ -6,6 +6,18 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-05
+
+### Added
+- **Fresh Database Bootstrap (`--seed-bootstrap`)**: Added `RoleCatalog` (`ADMIN`=`*`, `HRADMIN`, `ITOPS`, `FINANCE`, `AUDITOR`, `GOVERNANCEADMIN`, `SECURITYADMIN`, `STAFF`), `BootstrapSeeder`, and the `--seed-bootstrap` CLI switch in `Program.cs`. Idempotently seeds all `PermissionCatalog` permissions, default roles, role-permission mappings, and the first super-admin from `EDUQUEST_BOOTSTRAP_ADMIN_EMAIL` / `EDUQUEST_BOOTSTRAP_ADMIN_NAME`, safely refusing to create another super-admin if an active wildcard super-admin already exists.
+- **Subscription Lifecycle Status (`Billing.ChangeSubscriptionStatus`)**: Added `Subscription.ChangeStatus`, `ChangeSubscriptionStatusCommand` (`POST /api/v1/billing/subscriptions/{subscriptionId}/status`) supporting `Active`, `Paused`, and terminal `Cancelled` states (enforcing optimistic concurrency, `AuditReason >= 10`, and payment blocking via `EnsureEligibleForPayment`), plus `ChangeSubscriptionStatusModal` on `/billing/subscriptions/[subscriptionId]`.
+- **Application User Suspension (`Identity.SuspendApplicationUser`)**: Added `ApplicationUser.Suspend`, `SuspendApplicationUserCommand` (`POST /api/v1/identity/users/{userId}/suspend`) revoking all active sessions and enforcing the `412 AUTHZ_LAST_SUPER_ADMIN_PROTECTED` guard, plus the `Suspend` action in `ApplicationUserTable`.
+- **OpenAPI & TypeScript Parity**: Hardened `--export-openapi` loopback client (`SocketsHttpHandler { UseProxy = false }`), re-exported `eduquest-api.v1.json`, and regenerated `openapi.generated.ts` with zero drift (`91/91` routes).
+
+### Migration & Rollback Notes
+- **Database Migrations**: None required for `v1.7.0`. Run `migrate -> --seed-permissions -> --seed-bootstrap` on fresh environments, or `--seed-permissions` on existing environments to register `Billing.ChangeSubscriptionStatus` and `Identity.SuspendApplicationUser`.
+- **Rollback Target**: Verified `v1.6.1` (`e12718f`) / `v1.6.0` (`b84670d`).
+
 ## [1.6.1] - 2026-12-05
 
 ### Fixed

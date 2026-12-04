@@ -3,10 +3,13 @@ import type { ApiSchema } from '@/types/openapi.generated';
 
 export type SubscriptionDueSummaryDto = ApiSchema<'SubscriptionDueSummaryDto'>;
 export type SubscriptionUpdatedDto = ApiSchema<'SubscriptionUpdatedDto'>;
+export type SubscriptionStatusChangedDto = ApiSchema<'SubscriptionStatusChangedDto'>;
 export type CreateSubscriptionRequest = ApiSchema<'CreateSubscriptionRequest'>;
 export type UpdateSubscriptionRequest = ApiSchema<'UpdateSubscriptionRequest'>;
+export type ChangeSubscriptionStatusRequest = ApiSchema<'ChangeSubscriptionStatusRequest'>;
 export type UpdateVerifiedNextDueRequest = ApiSchema<'UpdateVerifiedNextDueRequest'>;
 export type BillingCycle = ApiSchema<'BillingCycle'>;
+export type SubscriptionStatus = ApiSchema<'SubscriptionStatus'>;
 
 export function getSubscriptionDueSummary() {
   return browserApiFetch<ReadonlyArray<SubscriptionDueSummaryDto>>(
@@ -49,6 +52,20 @@ export function updateVerifiedNextDue(
       method: 'POST',
       body: payload,
       idempotencyPrefix: 'sub-verify-due'
+    }
+  );
+}
+
+export function changeSubscriptionStatus(
+  subscriptionId: string,
+  payload: ChangeSubscriptionStatusRequest
+) {
+  return browserApiFetch<SubscriptionStatusChangedDto>(
+    `/api/v1/billing/subscriptions/${encodeURIComponent(subscriptionId)}/status`,
+    {
+      method: 'POST',
+      body: payload,
+      idempotencyPrefix: 'sub-status'
     }
   );
 }

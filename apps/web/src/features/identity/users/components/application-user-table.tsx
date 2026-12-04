@@ -12,6 +12,7 @@ import {
   listApplicationUsers,
   reactivateApplicationUser,
   revokeUserSessions,
+  suspendApplicationUser,
   type ApplicationUserSummaryDto
 } from '../api/users.client';
 import { CreateUserModal } from './create-user-modal';
@@ -75,6 +76,14 @@ export function ApplicationUserTable({ initialUsers }: ApplicationUserTableProps
           prev.map((u) => (u.id === selectedUser.id ? { ...u, status: res.newStatus } : u))
         );
         setStatusMessage(`Emergency disabled ${selectedUser.email} and revoked active sessions.`);
+      } else if (actionMode === 'suspend') {
+        const res = await suspendApplicationUser(selectedUser.id, Number(selectedUser.rowVersion ?? 1), trimmedReason);
+        await refreshUsersOrPatch((prev) =>
+          prev.map((u) => (u.id === selectedUser.id ? { ...u, status: res.status, rowVersion: res.rowVersion } : u))
+        );
+        setStatusMessage(
+          `Suspended ${selectedUser.email} and revoked ${String(res.revokedSessionCount ?? 0)} active session(s).`
+        );
       } else if (actionMode === 'reactivate') {
         await reactivateApplicationUser(selectedUser.id, Number(selectedUser.rowVersion ?? 1), trimmedReason);
         await refreshUsersOrPatch((prev) =>
@@ -157,9 +166,14 @@ export function ApplicationUserTable({ initialUsers }: ApplicationUserTableProps
                   Revoke Sessions
                 </Button>
                 {u.status === 'Active' ? (
-                  <Button type="button" variant="danger" aria-label={`Emergency disable ${u.email}`} onClick={() => openActionModal(u, 'disable')}>
-                    Emergency Disable
-                  </Button>
+                  <>
+                    <Button type="button" aria-label={`Suspend ${u.email}`} onClick={() => openActionModal(u, 'suspend')}>
+                      Suspend
+                    </Button>
+                    <Button type="button" variant="danger" aria-label={`Emergency disable ${u.email}`} onClick={() => openActionModal(u, 'disable')}>
+                      Emergency Disable
+                    </Button>
+                  </>
                 ) : (
                   u.employmentStanding !== 'Terminated' && (
                     <Button type="button" variant="primary" aria-label={`Reactivate ${u.email}`} onClick={() => openActionModal(u, 'reactivate')}>

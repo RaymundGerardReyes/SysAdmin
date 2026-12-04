@@ -63,6 +63,24 @@ public sealed partial class ApplicationUser
         return RevokeAllSessions($"EMERGENCY_DISABLE: {reason.Trim()}", actorId, utcNow);
     }
 
+    public int Suspend(string reason, string actorId, DateTimeOffset utcNow)
+    {
+        if (string.IsNullOrWhiteSpace(reason))
+        {
+            throw new DomainException("USER_SUSPENSION_REASON_REQUIRED", "A suspension reason is required.");
+        }
+
+        if (Status == ApplicationUserStatus.EmergencyDisabled)
+        {
+            throw new DomainException(
+                "USER_EMERGENCY_DISABLED",
+                "Cannot suspend an emergency-disabled user; reactivate explicitly if authorized.");
+        }
+
+        Status = ApplicationUserStatus.Suspended;
+        return RevokeAllSessions($"SUSPENDED: {reason.Trim()}", actorId, utcNow);
+    }
+
     public void UpdateProfile(
         string displayName,
         Guid? linkedEmployeeId,

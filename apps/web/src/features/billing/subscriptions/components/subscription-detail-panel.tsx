@@ -3,8 +3,10 @@
 import { useState } from 'react';
 import { BillingDueBadge } from '@/components/status/billing-due-badge';
 import { AlertBanner } from '@/components/ui/alert-banner';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type { SubscriptionDueSummaryDto } from '../api/subscriptions.client';
+import { ChangeSubscriptionStatusModal } from './change-subscription-status-modal';
 import { EditSubscriptionModal } from './edit-subscription-modal';
 
 export interface SubscriptionDetailPanelProps {
@@ -14,6 +16,8 @@ export interface SubscriptionDetailPanelProps {
 export function SubscriptionDetailPanel({ initialSubscription }: SubscriptionDetailPanelProps) {
   const [sub, setSub] = useState<SubscriptionDueSummaryDto>(initialSubscription);
   const [editOpen, setEditOpen] = useState(false);
+  const [statusOpen, setStatusOpen] = useState(false);
+  const [lifecycleStatus, setLifecycleStatus] = useState<string>('Active');
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   return (
@@ -22,12 +26,20 @@ export function SubscriptionDetailPanel({ initialSubscription }: SubscriptionDet
         <h1 id="main-heading" tabIndex={-1} style={{ margin: 0 }}>
           {sub.serviceName} — {sub.planName}
         </h1>
-        <Button type="button" variant="primary" onClick={() => setEditOpen(true)}>
-          Edit Plan
-        </Button>
+        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+          <Button type="button" disabled={lifecycleStatus === 'Cancelled'} onClick={() => setStatusOpen(true)}>
+            Change Status
+          </Button>
+          <Button type="button" variant="primary" onClick={() => setEditOpen(true)}>
+            Edit Plan
+          </Button>
+        </div>
       </div>
 
-      <div style={{ marginBlock: '0.75rem 1rem' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBlock: '0.75rem 1rem' }}>
+        <Badge variant={lifecycleStatus === 'Active' ? 'success' : lifecycleStatus === 'Paused' ? 'warning' : 'danger'}>
+          {lifecycleStatus}
+        </Badge>
         <BillingDueBadge
           calculatedDueStatus={sub.calculatedDueStatus}
           verificationStatus={sub.verificationStatus}
@@ -86,6 +98,18 @@ export function SubscriptionDetailPanel({ initialSubscription }: SubscriptionDet
             setStatusMessage(
               `Updated plan ${updated.planName} (${updated.cycle}, verification: ${updated.verificationStatus}).`
             );
+          }}
+        />
+      ) : null}
+      {statusOpen ? (
+        <ChangeSubscriptionStatusModal
+          open={statusOpen}
+          subscription={sub}
+          onClose={() => setStatusOpen(false)}
+          onChanged={(updated) => {
+            setLifecycleStatus(updated.status);
+            setSub((prev) => ({ ...prev, rowVersion: updated.rowVersion }));
+            setStatusMessage(`Changed subscription status to ${updated.status}.`);
           }}
         />
       ) : null}
