@@ -21,9 +21,14 @@ export default async function IdentityUsersPage() {
             Manage Google Workspace OIDC bindings, active server-side sessions, and emergency lockouts.
           </p>
         </div>
-        <Link href="/identity/users/sync-health" className="eq-btn" style={{ textDecoration: 'none' }}>
+        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+          <Link href="/identity/roles" className="eq-btn" style={{ textDecoration: 'none' }}>
+            Roles & Policies
+          </Link>
+          <Link href="/identity/users/sync-health" className="eq-btn" style={{ textDecoration: 'none' }}>
           Login Registry Sync Health
-        </Link>
+          </Link>
+        </div>
       </div>
       <ApplicationUserTable initialUsers={initialUsers} />
     </div>

@@ -23,6 +23,7 @@ const WORKSPACE_NAV_ITEMS: ReadonlyArray<NavItem> = [
   { href: '/governance/audit', label: 'Audit & Safe Restore', allowedRoles: ['Admin', 'GovernanceAdmin', 'Auditor'] },
   { href: '/governance/section-visibility', label: 'Section Visibility', allowedRoles: ['Admin', 'GovernanceAdmin'] },
   { href: '/identity/users', label: 'Identity & Sessions', allowedRoles: ['Admin', 'SecurityAdmin'] },
+  { href: '/identity/roles', label: 'Roles & Policies', allowedRoles: ['Admin', 'SecurityAdmin'] },
   { href: '/migration', label: 'Migration Control Plane', allowedRoles: ['Admin', 'GovernanceAdmin'] }
 ];
 

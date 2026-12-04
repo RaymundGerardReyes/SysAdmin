@@ -14,10 +14,10 @@ import {
   revokeUserSessions,
   type ApplicationUserSummaryDto
 } from '../api/users.client';
-import {
-  UserSecurityActionModal,
-  type UserSecurityActionMode
-} from './user-security-action-modal';
+import { CreateUserModal } from './create-user-modal';
+import { EditUserModal } from './edit-user-modal';
+import { UserSecurityActionModal, type UserSecurityActionMode } from './user-security-action-modal';
+import { UserSessionsAndRolesDrawer } from './user-sessions-and-roles-drawer';
 
 export interface ApplicationUserTableProps {
   readonly initialUsers: ReadonlyArray<ApplicationUserSummaryDto>;
@@ -27,6 +27,9 @@ export function ApplicationUserTable({ initialUsers }: ApplicationUserTableProps
   const [users, setUsers] = useState<ReadonlyArray<ApplicationUserSummaryDto>>(initialUsers);
   const [selectedUser, setSelectedUser] = useState<ApplicationUserSummaryDto | null>(null);
   const [actionMode, setActionMode] = useState<UserSecurityActionMode>('revoke');
+  const [createOpen, setCreateOpen] = useState(false);
+  const [editTarget, setEditTarget] = useState<ApplicationUserSummaryDto | null>(null);
+  const [sessionsTarget, setSessionsTarget] = useState<ApplicationUserSummaryDto | null>(null);
   const [auditReason, setAuditReason] = useState('');
   const [reasonError, setReasonError] = useState<string | null>(null);
   const [apiError, setApiError] = useState<TranslatedUiError | null>(null);
@@ -65,7 +68,6 @@ export function ApplicationUserTable({ initialUsers }: ApplicationUserTableProps
     setApiError(null);
     setStatusMessage(null);
     setIsSubmitting(true);
-
     try {
       if (actionMode === 'disable') {
         const res = await emergencyDisableUser(selectedUser.id, trimmedReason);
@@ -74,11 +76,7 @@ export function ApplicationUserTable({ initialUsers }: ApplicationUserTableProps
         );
         setStatusMessage(`Emergency disabled ${selectedUser.email} and revoked active sessions.`);
       } else if (actionMode === 'reactivate') {
-        await reactivateApplicationUser(
-          selectedUser.id,
-          Number(selectedUser.rowVersion ?? 1),
-          trimmedReason
-        );
+        await reactivateApplicationUser(selectedUser.id, Number(selectedUser.rowVersion ?? 1), trimmedReason);
         await refreshUsersOrPatch((prev) =>
           prev.map((u) =>
             u.id === selectedUser.id
@@ -94,20 +92,14 @@ export function ApplicationUserTable({ initialUsers }: ApplicationUserTableProps
           `Revoked ${String(res.revokedSessionCount ?? 0)} active session(s) for ${selectedUser.email}.`
         );
       }
-
       setSelectedUser(null);
       setAuditReason('');
     } catch (err) {
-      if (err instanceof ApiClientError) {
-        setApiError(err.translated);
-      } else {
-        setApiError(
-          translateProblemDetails(
-            { detail: err instanceof Error ? err.message : 'Unexpected network error. Please retry.' },
-            500
-          )
-        );
-      }
+      setApiError(
+        err instanceof ApiClientError
+          ? err.translated
+          : translateProblemDetails({ detail: err instanceof Error ? err.message : 'Unexpected network error.' }, 500)
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -115,22 +107,17 @@ export function ApplicationUserTable({ initialUsers }: ApplicationUserTableProps
 
   return (
     <div>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBlockEnd: '0.75rem' }}>
+        <Button type="button" variant="primary" onClick={() => setCreateOpen(true)}>
+          Create User
+        </Button>
+      </div>
       <UnderstandableErrorSummary error={apiError} />
-      {statusMessage && (
-        <div
-          role="status"
-          style={{
-            marginBlockEnd: '1rem',
-            padding: '0.75rem 1rem',
-            borderRadius: '0.5rem',
-            border: '1px solid var(--border-subtle)',
-            background: 'var(--surface-card)',
-            fontSize: '0.875rem'
-          }}
-        >
+      {statusMessage ? (
+        <div role="status" style={{ marginBlockEnd: '1rem', padding: '0.75rem 1rem', borderRadius: '0.5rem', border: '1px solid var(--border-subtle)', background: 'var(--surface-card)', fontSize: '0.875rem' }}>
           {statusMessage}
         </div>
-      )}
+      ) : null}
 
       <DataTable
         caption="Application Users & Effective Login Eligibility"
@@ -143,57 +130,39 @@ export function ApplicationUserTable({ initialUsers }: ApplicationUserTableProps
           {
             key: 'status',
             header: 'Platform Status',
-            render: (u) => (
-              <Badge variant={u.status === 'Active' ? 'success' : 'danger'}>{u.status}</Badge>
-            )
+            render: (u) => <Badge variant={u.status === 'Active' ? 'success' : 'danger'}>{u.status}</Badge>
           },
           {
             key: 'registry',
             header: 'Login Registry',
-            render: (u) => (
-              <Badge variant={u.registryDesiredStatus === 'Enabled' ? 'accent' : 'danger'}>
-                {u.registryDesiredStatus}
-              </Badge>
-            )
+            render: (u) => <Badge variant={u.registryDesiredStatus === 'Enabled' ? 'accent' : 'danger'}>{u.registryDesiredStatus}</Badge>
           },
           {
             key: 'google',
             header: 'Google OIDC',
-            render: (u) => (
-              <Badge variant={u.hasGoogleIdentity ? 'success' : 'accent'}>
-                {u.hasGoogleIdentity ? 'Bound' : 'Unbound'}
-              </Badge>
-            )
+            render: (u) => <Badge variant={u.hasGoogleIdentity ? 'success' : 'accent'}>{u.hasGoogleIdentity ? 'Bound' : 'Unbound'}</Badge>
           },
           {
             key: 'actions',
             header: 'Security Actions',
             render: (u) => (
               <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                <Button
-                  type="button"
-                  aria-label={`Revoke sessions for ${u.email}`}
-                  onClick={() => openActionModal(u, 'revoke')}
-                >
+                <Button type="button" aria-label={`Edit user ${u.email}`} onClick={() => setEditTarget(u)}>
+                  Edit
+                </Button>
+                <Button type="button" aria-label={`Manage sessions and roles for ${u.email}`} onClick={() => setSessionsTarget(u)}>
+                  Sessions &amp; Roles
+                </Button>
+                <Button type="button" aria-label={`Revoke sessions for ${u.email}`} onClick={() => openActionModal(u, 'revoke')}>
                   Revoke Sessions
                 </Button>
                 {u.status === 'Active' ? (
-                  <Button
-                    type="button"
-                    variant="danger"
-                    aria-label={`Emergency disable ${u.email}`}
-                    onClick={() => openActionModal(u, 'disable')}
-                  >
+                  <Button type="button" variant="danger" aria-label={`Emergency disable ${u.email}`} onClick={() => openActionModal(u, 'disable')}>
                     Emergency Disable
                   </Button>
                 ) : (
                   u.employmentStanding !== 'Terminated' && (
-                    <Button
-                      type="button"
-                      variant="primary"
-                      aria-label={`Reactivate ${u.email}`}
-                      onClick={() => openActionModal(u, 'reactivate')}
-                    >
+                    <Button type="button" variant="primary" aria-label={`Reactivate ${u.email}`} onClick={() => openActionModal(u, 'reactivate')}>
                       Reactivate
                     </Button>
                   )
@@ -217,6 +186,35 @@ export function ApplicationUserTable({ initialUsers }: ApplicationUserTableProps
         onClose={() => setSelectedUser(null)}
         onConfirm={handleConfirm}
       />
+      {createOpen ? (
+        <CreateUserModal
+          open={createOpen}
+          onClose={() => setCreateOpen(false)}
+          onCreated={async (created) => {
+            await refreshUsersOrPatch((prev) => prev);
+            setStatusMessage(`Created user ${created.businessId} (${created.email}).`);
+          }}
+        />
+      ) : null}
+      {editTarget ? (
+        <EditUserModal
+          user={editTarget}
+          onClose={() => setEditTarget(null)}
+          onUpdated={async (updated) => {
+            await refreshUsersOrPatch((prev) =>
+              prev.map((u) => (u.id === updated.id ? { ...u, displayName: updated.displayName, rowVersion: updated.rowVersion } : u))
+            );
+            setStatusMessage(`Updated user ${updated.displayName}.`);
+          }}
+        />
+      ) : null}
+      {sessionsTarget ? (
+        <UserSessionsAndRolesDrawer
+          user={sessionsTarget}
+          onClose={() => setSessionsTarget(null)}
+          onRolesChanged={() => refreshUsersOrPatch((prev) => prev)}
+        />
+      ) : null}
     </div>
   );
 }

@@ -2,6 +2,11 @@ import { browserApiFetch } from '@/lib/api/browser-client';
 import type { ApiSchema } from '@/types/openapi.generated';
 
 export type ApplicationUserSummaryDto = ApiSchema<'ApplicationUserSummaryDto'>;
+export type ApplicationUserDetailDto = ApiSchema<'ApplicationUserDetailDto'>;
+export type ApplicationUserCreatedDto = ApiSchema<'ApplicationUserCreatedDto'>;
+export type ApplicationUserUpdatedDto = ApiSchema<'ApplicationUserUpdatedDto'>;
+export type CreateUserRequest = ApiSchema<'CreateUserRequest'>;
+export type UpdateUserRequest = ApiSchema<'UpdateUserRequest'>;
 export type CursorPageOfApplicationUserSummaryDto = ApiSchema<'CursorPageOfApplicationUserSummaryDto'>;
 export type ApplicationUserReactivatedDto = ApiSchema<'ApplicationUserReactivatedDto'>;
 export type UserSessionSummaryDto = ApiSchema<'UserSessionSummaryDto'>;
@@ -28,6 +33,31 @@ export function listApplicationUsers(params: ListApplicationUsersParams = {}) {
   if (params.pageSize) qs.set('pageSize', String(params.pageSize));
   const suffix = qs.toString() ? `?${qs.toString()}` : '';
   return browserApiFetch<CursorPageOfApplicationUserSummaryDto>(`/api/v1/identity/users${suffix}`);
+}
+
+export function getApplicationUserById(userId: string) {
+  return browserApiFetch<ApplicationUserDetailDto>(
+    `/api/v1/identity/users/${encodeURIComponent(userId)}`
+  );
+}
+
+export function createApplicationUser(payload: CreateUserRequest) {
+  return browserApiFetch<ApplicationUserCreatedDto>('/api/v1/identity/users', {
+    method: 'POST',
+    body: payload,
+    idempotencyPrefix: 'usr-create'
+  });
+}
+
+export function updateApplicationUser(userId: string, payload: UpdateUserRequest) {
+  return browserApiFetch<ApplicationUserUpdatedDto>(
+    `/api/v1/identity/users/${encodeURIComponent(userId)}`,
+    {
+      method: 'PUT',
+      body: payload,
+      idempotencyPrefix: 'usr-update'
+    }
+  );
 }
 
 export function listUserSessions(userId: string, activeOnly = true) {
