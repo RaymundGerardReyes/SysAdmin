@@ -21,6 +21,23 @@ public static class SafeRestoreEndpoints
         var group = endpoints.MapGroup("/api/v1/governance/safe-restore")
             .WithTags("Governance.SafeRestore");
 
+        group.MapGet("/versions", async (
+            string entityType,
+            string entityId,
+            int? limit,
+            IQueryDispatcher queryDispatcher,
+            ICurrentActorContext actorContext,
+            CancellationToken ct) =>
+        {
+            var result = await queryDispatcher.QueryAsync(
+                new ListRecordVersionsQuery(entityType, entityId, limit ?? 25),
+                ct);
+
+            return result.ToHttpResult(actorContext.CorrelationId);
+        })
+        .WithName("ListRecordVersions")
+        .Produces<IReadOnlyList<RecordVersionSummaryDto>>(StatusCodes.Status200OK);
+
         group.MapGet("/versions/{versionId:guid}/diff", async (
             Guid versionId,
             [FromQuery] string[]? fields,

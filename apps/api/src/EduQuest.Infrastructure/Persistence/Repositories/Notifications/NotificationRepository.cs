@@ -106,6 +106,28 @@ public sealed class NotificationRepository(EduQuestDbContext dbContext) : INotif
         return new NotificationInboxPageDto(new CursorPage<NotificationItemDto>(items, nextCursor, hasMore), unreadCount);
     }
 
+    public Task<int> MarkAllReadForActorAsync(
+        string actorId,
+        IReadOnlyCollection<string> recipientScopes,
+        DateTimeOffset utcNow,
+        CancellationToken ct)
+    {
+        var cleanActor = string.IsNullOrWhiteSpace(actorId) ? "unknown" : actorId.Trim();
+        var scopeArray = recipientScopes.Where(s => !string.IsNullOrWhiteSpace(s)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+
+        return dbContext.Notifications
+            .Where(n => !n.IsDismissed && !n.IsRead && (scopeArray.Contains(n.RecipientScope) || n.RecipientScope == "*"))
+            .ExecuteUpdateAsync(
+                setters => setters
+                    .SetProperty(n => n.IsRead, true)
+                    .SetProperty(n => n.ReadAtUtc, utcNow)
+                    .SetProperty(n => n.ReadByActorId, cleanActor)
+                    .SetProperty(n => n.UpdatedAtUtc, utcNow)
+                    .SetProperty(n => n.UpdatedByActorId, cleanActor)
+                    .SetProperty(n => n.RowVersion, n => n.RowVersion + 1),
+                ct);
+    }
+
     public Task AddNotificationAsync(Notification notification, CancellationToken ct) =>
         dbContext.Notifications.AddAsync(notification, ct).AsTask();
 

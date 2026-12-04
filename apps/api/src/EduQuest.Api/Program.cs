@@ -88,6 +88,7 @@ app.MapUserAndAccessControlEndpoints();
 app.MapAuditEndpoints();
 app.MapSafeRestoreEndpoints();
 app.MapSectionVisibilityEndpoints();
+app.MapOutboxDeadLetterEndpoints();
 app.MapDepartmentEndpoints();
 app.MapEmployeeEndpoints();
 app.MapServiceEndpoints();

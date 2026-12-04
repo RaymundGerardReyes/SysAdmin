@@ -1,9 +1,13 @@
 using EduQuest.Application.Abstractions.Persistence;
+using EduQuest.Infrastructure.Persistence.Context;
+using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
 namespace EduQuest.Infrastructure.Persistence.Repositories.Outbox;
 
-public sealed class OutboxRepository(NpgsqlDataSource dataSource) : IOutboxRepository
+public sealed class OutboxRepository(
+    NpgsqlDataSource dataSource,
+    EduQuestDbContext dbContext) : IOutboxRepository
 {
     public async Task<IReadOnlyList<OutboxMessageBatchItem>> ClaimPendingBatchAsync(
         int batchSize,
@@ -94,5 +98,46 @@ public sealed class OutboxRepository(NpgsqlDataSource dataSource) : IOutboxRepos
         cmd.Parameters.AddWithValue("id", outboxMessageId);
 
         await cmd.ExecuteNonQueryAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<DeadLetterOutboxItemDto>> ListDeadLetteredAsync(
+        int limit,
+        CancellationToken ct) =>
+        await dbContext.OutboxMessages
+            .AsNoTracking()
+            .Where(m => m.DeadLetteredAtUtc != null && m.ProcessedAtUtc == null)
+            .OrderByDescending(m => m.DeadLetteredAtUtc)
+            .ThenByDescending(m => m.Id)
+            .Take(limit)
+            .Select(m => new DeadLetterOutboxItemDto(
+                m.Id,
+                m.EventType,
+                m.PayloadJson,
+                m.CorrelationId,
+                m.AttemptCount,
+                m.LastError,
+                m.OccurredAtUtc,
+                m.DeadLetteredAtUtc!.Value))
+            .ToListAsync(ct);
+
+    public async Task<bool> RequeueDeadLetterAsync(
+        Guid outboxMessageId,
+        DateTimeOffset utcNow,
+        CancellationToken ct)
+    {
+        var affected = await dbContext.Database.ExecuteSqlInterpolatedAsync(
+            $"""
+            UPDATE outbox.outbox_messages
+            SET dead_lettered_at_utc = NULL,
+                attempt_count = 0,
+                last_error = NULL,
+                next_attempt_at_utc = {utcNow}
+            WHERE id = {outboxMessageId}
+              AND dead_lettered_at_utc IS NOT NULL
+              AND processed_at_utc IS NULL;
+            """,
+            ct);
+
+        return affected > 0;
     }
 }

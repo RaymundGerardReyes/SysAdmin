@@ -2,8 +2,10 @@ using EduQuest.Api.Extensions;
 using EduQuest.Application.Abstractions.Messaging;
 using EduQuest.Application.Abstractions.Persistence;
 using EduQuest.Application.Abstractions.Security;
+using EduQuest.Application.Features.Notifications.Deliveries.Commands.DismissNotification;
 using EduQuest.Application.Features.Notifications.Deliveries.Commands.DispatchEventNotification;
 using EduQuest.Application.Features.Notifications.Deliveries.Commands.EvaluateFutureDueNotifications;
+using EduQuest.Application.Features.Notifications.Deliveries.Commands.MarkAllNotificationsRead;
 using EduQuest.Application.Features.Notifications.Deliveries.Commands.MarkNotificationRead;
 using EduQuest.Application.Features.Notifications.Deliveries.Queries.ListUserNotifications;
 using EduQuest.Application.Features.Notifications.Rules.Commands;
@@ -16,6 +18,8 @@ namespace EduQuest.Api.Endpoints.Notifications;
 public static class NotificationEndpoints
 {
     public sealed record MarkReadRequest(bool Dismiss, long ExpectedRowVersion);
+
+    public sealed record DismissNotificationRequest(long ExpectedRowVersion);
 
     public sealed record UpsertRuleRequest(
         string Code,
@@ -80,6 +84,39 @@ public static class NotificationEndpoints
         .WithName("MarkNotificationRead")
         .Produces<NotificationReadDto>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status409Conflict);
+
+        group.MapPost("/{notificationId:guid}/dismiss", async (
+            Guid notificationId,
+            [FromBody] DismissNotificationRequest body,
+            [FromHeader(Name = "Idempotency-Key")] string? idempotencyKey,
+            ICommandDispatcher dispatcher,
+            ICurrentActorContext actorContext,
+            CancellationToken ct) =>
+        {
+            var result = await dispatcher.SendAsync(
+                new DismissNotificationCommand(
+                    notificationId,
+                    body.ExpectedRowVersion,
+                    idempotencyKey ?? string.Empty),
+                ct);
+            return result.ToHttpResult(actorContext.CorrelationId);
+        })
+        .WithName("DismissNotification")
+        .Produces<NotificationDismissedDto>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status409Conflict);
+
+        group.MapPost("/read-all", async (
+            [FromHeader(Name = "Idempotency-Key")] string? idempotencyKey,
+            ICommandDispatcher dispatcher,
+            ICurrentActorContext actorContext,
+            CancellationToken ct) =>
+        {
+            var result = await dispatcher.SendAsync(
+                new MarkAllNotificationsReadCommand(idempotencyKey ?? string.Empty), ct);
+            return result.ToHttpResult(actorContext.CorrelationId);
+        })
+        .WithName("MarkAllNotificationsRead")
+        .Produces<MarkAllNotificationsReadDto>(StatusCodes.Status200OK);
 
         group.MapGet("/rules", async (
             IQueryDispatcher queryDispatcher,

@@ -151,6 +151,7 @@ public static class DependencyInjection
         services.AddScoped<IOutboxEventHandler, HeadingSectionVisibilityNotificationOutboxHandler>();
         services.AddScoped<IOutboxEventHandler, UserSessionsRevokedNotificationOutboxHandler>();
         services.AddScoped<IOutboxEventHandler, MigrationRehearsalCompletedNotificationOutboxHandler>();
+        services.AddScoped<IOutboxEventHandler, ReportingExportRequestedOutboxHandler>();
         services.AddHostedService<ProductionSecurityStartupValidator>();
         services.AddHostedService<OutboxDispatchWorker>();
         services.AddHostedService<FutureDueNotificationSchedulerWorker>();

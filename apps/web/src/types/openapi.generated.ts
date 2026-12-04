@@ -62,6 +62,24 @@ export interface components {
       readonly "oldValueJson": string | null;
       readonly "newValueJson": string | null;
     };
+    readonly "AuditEventDetailDto": {
+      readonly "id": string;
+      readonly "commandName": string;
+      readonly "actionType": string;
+      readonly "actorType": string;
+      readonly "actorId": string;
+      readonly "resultStatus": string;
+      readonly "correlationId": string;
+      readonly "idempotencyKey": string;
+      readonly "clientIpAddress": string | null;
+      readonly "targetEntityType": string | null;
+      readonly "targetEntityId": string | null;
+      readonly "auditReason": string | null;
+      readonly "errorCode": string | null;
+      readonly "errorMessage": string | null;
+      readonly "occurredAtUtc": string;
+      readonly "changes": ReadonlyArray<components['schemas']["AuditChangeDto"]>;
+    };
     readonly "AuditEventSummaryDto": {
       readonly "id": string;
       readonly "commandName": string;
@@ -240,6 +258,16 @@ export interface components {
       readonly "warningCount": unknown;
       readonly "gateVerdict": string;
     };
+    readonly "DeadLetterOutboxItemDto": {
+      readonly "id": string;
+      readonly "eventType": string;
+      readonly "payloadJson": string;
+      readonly "correlationId": string;
+      readonly "attemptCount": unknown;
+      readonly "lastError": string | null;
+      readonly "occurredAtUtc": string;
+      readonly "deadLetteredAtUtc": string;
+    };
     readonly "DepartmentCreatedDto": {
       readonly "id": string;
       readonly "businessId": string;
@@ -272,6 +300,9 @@ export interface components {
       readonly "name": string;
       readonly "status": string;
       readonly "rowVersion": unknown;
+    };
+    readonly "DismissNotificationRequest": {
+      readonly "expectedRowVersion": unknown;
     };
     readonly "DispatchNotificationRequest": {
       readonly "deduplicationKey": string;
@@ -418,6 +449,11 @@ export interface components {
       readonly "skippedEmptyCount": unknown;
       readonly "provenanceSample": ReadonlyArray<components['schemas']["ProvenanceInputDto"]> | null;
     };
+    readonly "ExportSummarySheetRequest": {
+      readonly "reportKey": string;
+      readonly "targetSpreadsheetId": string | null;
+      readonly "dryRun": boolean;
+    };
     readonly "ExternalAccountStatus": number;
     readonly "ExternalAccountStatusUpdatedDto": {
       readonly "serviceAccountId": string;
@@ -508,6 +544,10 @@ export interface components {
       readonly "revokedSessions": unknown;
       readonly "completedAtUtc": string;
     };
+    readonly "MarkAllNotificationsReadDto": {
+      readonly "updatedCount": unknown;
+      readonly "markedAtUtc": string;
+    };
     readonly "MarkReadRequest": {
       readonly "dismiss": boolean;
       readonly "expectedRowVersion": unknown;
@@ -527,6 +567,12 @@ export interface components {
       readonly "summaryNotes": string;
       readonly "startedAtUtc": string;
       readonly "completedAtUtc": string;
+    };
+    readonly "NotificationDismissedDto": {
+      readonly "notificationId": string;
+      readonly "isRead": boolean;
+      readonly "isDismissed": boolean;
+      readonly "rowVersion": unknown;
     };
     readonly "NotificationDispatchedDto": {
       readonly "notificationId": string | null;
@@ -574,6 +620,11 @@ export interface components {
     };
     readonly "NotificationSeverity": number;
     readonly "NotificationTriggerType": number;
+    readonly "OutboxReplayedDto": {
+      readonly "outboxMessageId": string;
+      readonly "priorReplayCount": unknown;
+      readonly "requeuedAtUtc": string;
+    };
     readonly "OverviewDashboardDto": {
       readonly "activeDepartmentCount": unknown;
       readonly "activeEmployeeCount": unknown;
@@ -729,9 +780,29 @@ export interface components {
       readonly "hasBlockingConflicts": boolean;
       readonly "fieldDiffs": ReadonlyArray<components['schemas']["FieldRestoreDiffItem"]>;
     };
+    readonly "RecordVersionSummaryDto": {
+      readonly "id": string;
+      readonly "entityType": string;
+      readonly "entityId": string;
+      readonly "versionNumber": unknown;
+      readonly "entityRowVersion": unknown;
+      readonly "sourceAuditEventId": string;
+      readonly "capturedByActorId": string;
+      readonly "capturedAtUtc": string;
+    };
     readonly "RemoveEmployeeAccessRequest": {
       readonly "auditReason": string;
       readonly "expectedRowVersion": unknown;
+    };
+    readonly "ReplayOutboxRequest": {
+      readonly "auditReason": string;
+    };
+    readonly "ReportingExportDispatchDto": {
+      readonly "reportKey": string;
+      readonly "isDryRun": boolean;
+      readonly "queuedOutboxEventId": string | null;
+      readonly "estimatedRowCount": unknown;
+      readonly "dispatchedAtUtc": string;
     };
     readonly "ResolveDuplicatePersonRequest": {
       readonly "mergeIntoPrimary": boolean;
@@ -1310,11 +1381,39 @@ export interface paths {
       readonly response: components['schemas']["CursorPageOfAuditEventSummaryDto"];
     };
   };
+  readonly "/api/v1/governance/audit/events/{auditEventId}": {
+    readonly get: {
+      readonly operationId: "GetAuditEventById";
+      readonly requestBody: never;
+      readonly response: components['schemas']["AuditEventDetailDto"];
+    };
+  };
+  readonly "/api/v1/governance/outbox/dead-letters": {
+    readonly get: {
+      readonly operationId: "ListDeadLetterOutbox";
+      readonly requestBody: never;
+      readonly response: ReadonlyArray<components['schemas']["DeadLetterOutboxItemDto"]>;
+    };
+  };
+  readonly "/api/v1/governance/outbox/dead-letters/{outboxMessageId}/replay": {
+    readonly post: {
+      readonly operationId: "ReplayDeadLetterOutbox";
+      readonly requestBody: components['schemas']["ReplayOutboxRequest"];
+      readonly response: components['schemas']["OutboxReplayedDto"];
+    };
+  };
   readonly "/api/v1/governance/safe-restore/restore": {
     readonly post: {
       readonly operationId: "SafeRestoreRecordFields";
       readonly requestBody: components['schemas']["SafeRestoreRequest"];
       readonly response: components['schemas']["SafeRestoreResultDto"];
+    };
+  };
+  readonly "/api/v1/governance/safe-restore/versions": {
+    readonly get: {
+      readonly operationId: "ListRecordVersions";
+      readonly requestBody: never;
+      readonly response: ReadonlyArray<components['schemas']["RecordVersionSummaryDto"]>;
     };
   };
   readonly "/api/v1/governance/safe-restore/versions/{versionId}/diff": {
@@ -1564,6 +1663,13 @@ export interface paths {
       readonly response: components['schemas']["FutureDueSweepResultDto"];
     };
   };
+  readonly "/api/v1/notifications/read-all": {
+    readonly post: {
+      readonly operationId: "MarkAllNotificationsRead";
+      readonly requestBody: never;
+      readonly response: components['schemas']["MarkAllNotificationsReadDto"];
+    };
+  };
   readonly "/api/v1/notifications/rules": {
     readonly get: {
       readonly operationId: "ListNotificationRules";
@@ -1576,11 +1682,25 @@ export interface paths {
       readonly response: components['schemas']["NotificationRuleDto"];
     };
   };
+  readonly "/api/v1/notifications/{notificationId}/dismiss": {
+    readonly post: {
+      readonly operationId: "DismissNotification";
+      readonly requestBody: components['schemas']["DismissNotificationRequest"];
+      readonly response: components['schemas']["NotificationDismissedDto"];
+    };
+  };
   readonly "/api/v1/notifications/{notificationId}/read": {
     readonly post: {
       readonly operationId: "MarkNotificationRead";
       readonly requestBody: components['schemas']["MarkReadRequest"];
       readonly response: components['schemas']["NotificationReadDto"];
+    };
+  };
+  readonly "/api/v1/reporting/exports/sheet": {
+    readonly post: {
+      readonly operationId: "ExportReportingSummarySheet";
+      readonly requestBody: components['schemas']["ExportSummarySheetRequest"];
+      readonly response: components['schemas']["ReportingExportDispatchDto"];
     };
   };
   readonly "/api/v1/reporting/overview": {

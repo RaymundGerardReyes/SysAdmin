@@ -8,6 +8,16 @@ public sealed record OutboxMessageBatchItem(
     int AttemptCount,
     DateTimeOffset OccurredAtUtc);
 
+public sealed record DeadLetterOutboxItemDto(
+    Guid Id,
+    string EventType,
+    string PayloadJson,
+    string CorrelationId,
+    int AttemptCount,
+    string? LastError,
+    DateTimeOffset OccurredAtUtc,
+    DateTimeOffset DeadLetteredAtUtc);
+
 public interface IOutboxRepository
 {
     Task<IReadOnlyList<OutboxMessageBatchItem>> ClaimPendingBatchAsync(
@@ -24,4 +34,8 @@ public interface IOutboxRepository
         DateTimeOffset? nextAttemptAtUtc,
         DateTimeOffset? deadLetteredAtUtc,
         CancellationToken ct);
+
+    Task<IReadOnlyList<DeadLetterOutboxItemDto>> ListDeadLetteredAsync(int limit, CancellationToken ct);
+
+    Task<bool> RequeueDeadLetterAsync(Guid outboxMessageId, DateTimeOffset utcNow, CancellationToken ct);
 }

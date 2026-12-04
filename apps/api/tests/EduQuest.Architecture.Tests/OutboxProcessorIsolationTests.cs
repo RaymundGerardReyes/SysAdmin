@@ -180,5 +180,11 @@ public sealed class OutboxProcessorIsolationTests
             }
             return Task.CompletedTask;
         }
+
+        public Task<IReadOnlyList<DeadLetterOutboxItemDto>> ListDeadLetteredAsync(int limit, CancellationToken ct) =>
+            Task.FromResult<IReadOnlyList<DeadLetterOutboxItemDto>>(Array.Empty<DeadLetterOutboxItemDto>());
+
+        public Task<bool> RequeueDeadLetterAsync(Guid outboxMessageId, DateTimeOffset utcNow, CancellationToken ct) =>
+            Task.FromResult(false);
     }
 }

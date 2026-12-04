@@ -1,5 +1,6 @@
 using System.Text;
 using EduQuest.Application.Abstractions.Persistence;
+using EduQuest.Domain.Governance.Audit;
 using EduQuest.Infrastructure.Persistence.Context;
 using Microsoft.EntityFrameworkCore;
 
@@ -72,6 +73,46 @@ public sealed class AuditRepository(EduQuestDbContext dbContext) : IAuditReposit
         return new CursorPage<AuditEventSummaryDto>(dtos, nextCursor, hasMore);
     }
 
+    public async Task<AuditEventDetailDto?> GetByIdWithChangesAsync(Guid auditEventId, CancellationToken ct)
+    {
+        var ev = await dbContext.AuditEvents
+            .AsNoTracking()
+            .Include(e => e.Changes)
+            .FirstOrDefaultAsync(e => e.Id == auditEventId, ct);
+
+        if (ev is null)
+            return null;
+
+        return new AuditEventDetailDto(
+            ev.Id,
+            ev.CommandName,
+            ev.ActionType.ToString(),
+            ev.ActorType.ToString(),
+            ev.ActorId,
+            ev.ResultStatus.ToString(),
+            ev.CorrelationId,
+            ev.IdempotencyKey,
+            ev.ClientIpAddress,
+            ev.TargetEntityType,
+            ev.TargetEntityId,
+            ev.AuditReason,
+            ev.ErrorCode,
+            ev.ErrorMessage,
+            ev.OccurredAtUtc,
+            ev.Changes.Select(c => new AuditChangeDto(
+                c.EntityType, c.EntityId, c.FieldName, c.OldValueJson, c.NewValueJson)).ToArray());
+    }
+
+    public Task<int> CountSuccessfulCommandEventsAsync(
+        string commandName,
+        string targetEntityId,
+        CancellationToken ct) =>
+        dbContext.AuditEvents.AsNoTracking().CountAsync(
+            e => e.CommandName == commandName
+                && e.TargetEntityId == targetEntityId
+                && e.ResultStatus == AuditResultStatus.Succeeded,
+            ct);
+
     private static string EncodeCursor(DateTimeOffset occurredAtUtc, Guid id)
     {
         var raw = $"{occurredAtUtc.UtcTicks}|{id:N}";
@@ -101,7 +142,6 @@ public sealed class AuditRepository(EduQuestDbContext dbContext) : IAuditReposit
         }
         catch
         {
-            // Ignore malformed cursor gracefully
         }
 
         return false;

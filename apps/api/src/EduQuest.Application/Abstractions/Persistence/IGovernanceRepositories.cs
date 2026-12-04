@@ -38,9 +38,29 @@ public sealed record AuditEventSummaryDto(
     DateTimeOffset OccurredAtUtc,
     IReadOnlyList<AuditChangeDto> Changes);
 
+public sealed record AuditEventDetailDto(
+    Guid Id,
+    string CommandName,
+    string ActionType,
+    string ActorType,
+    string ActorId,
+    string ResultStatus,
+    string CorrelationId,
+    string IdempotencyKey,
+    string? ClientIpAddress,
+    string? TargetEntityType,
+    string? TargetEntityId,
+    string? AuditReason,
+    string? ErrorCode,
+    string? ErrorMessage,
+    DateTimeOffset OccurredAtUtc,
+    IReadOnlyList<AuditChangeDto> Changes);
+
 public interface IAuditRepository
 {
     Task<CursorPage<AuditEventSummaryDto>> SearchAsync(AuditEventSearchFilter filter, CancellationToken ct);
+    Task<AuditEventDetailDto?> GetByIdWithChangesAsync(Guid auditEventId, CancellationToken ct);
+    Task<int> CountSuccessfulCommandEventsAsync(string commandName, string targetEntityId, CancellationToken ct);
 }
 
 public interface IRecordVersionRepository

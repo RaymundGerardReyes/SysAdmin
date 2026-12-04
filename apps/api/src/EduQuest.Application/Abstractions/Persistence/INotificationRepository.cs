@@ -51,6 +51,11 @@ public interface INotificationRepository
         string? cursor,
         int limit,
         CancellationToken ct);
+    Task<int> MarkAllReadForActorAsync(
+        string actorId,
+        IReadOnlyCollection<string> recipientScopes,
+        DateTimeOffset utcNow,
+        CancellationToken ct);
     Task AddNotificationAsync(Notification notification, CancellationToken ct);
     Task AddRuleAsync(NotificationRule rule, CancellationToken ct);
 }

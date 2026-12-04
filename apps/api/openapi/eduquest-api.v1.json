@@ -1298,6 +1298,100 @@
         }
       }
     },
+    "/api/v1/governance/audit/events/{auditEventId}": {
+      "get": {
+        "tags": [
+          "Governance.Audit"
+        ],
+        "operationId": "GetAuditEventById",
+        "parameters": [
+          {
+            "name": "auditEventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditEventDetailDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/governance/safe-restore/versions": {
+      "get": {
+        "tags": [
+          "Governance.SafeRestore"
+        ],
+        "operationId": "ListRecordVersions",
+        "parameters": [
+          {
+            "name": "entityType",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RecordVersionSummaryDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/governance/safe-restore/versions/{versionId}/diff": {
       "get": {
         "tags": [
@@ -1517,6 +1611,111 @@
           },
           "422": {
             "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/governance/outbox/dead-letters": {
+      "get": {
+        "tags": [
+          "Governance.Outbox"
+        ],
+        "operationId": "ListDeadLetterOutbox",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DeadLetterOutboxItemDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/governance/outbox/dead-letters/{outboxMessageId}/replay": {
+      "post": {
+        "tags": [
+          "Governance.Outbox"
+        ],
+        "operationId": "ReplayDeadLetterOutbox",
+        "parameters": [
+          {
+            "name": "outboxMessageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplayOutboxRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutboxReplayedDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition Failed",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3428,6 +3627,93 @@
         }
       }
     },
+    "/api/v1/notifications/{notificationId}/dismiss": {
+      "post": {
+        "tags": [
+          "Notifications"
+        ],
+        "operationId": "DismissNotification",
+        "parameters": [
+          {
+            "name": "notificationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DismissNotificationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationDismissedDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notifications/read-all": {
+      "post": {
+        "tags": [
+          "Notifications"
+        ],
+        "operationId": "MarkAllNotificationsRead",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarkAllNotificationsReadDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/notifications/rules": {
       "get": {
         "tags": [
@@ -3618,6 +3904,55 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OverviewDashboardDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reporting/exports/sheet": {
+      "post": {
+        "tags": [
+          "Reporting"
+        ],
+        "operationId": "ExportReportingSummarySheet",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportSummarySheetRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportingExportDispatchDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -4344,6 +4679,100 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "AuditEventDetailDto": {
+        "required": [
+          "id",
+          "commandName",
+          "actionType",
+          "actorType",
+          "actorId",
+          "resultStatus",
+          "correlationId",
+          "idempotencyKey",
+          "clientIpAddress",
+          "targetEntityType",
+          "targetEntityId",
+          "auditReason",
+          "errorCode",
+          "errorMessage",
+          "occurredAtUtc",
+          "changes"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "commandName": {
+            "type": "string"
+          },
+          "actionType": {
+            "type": "string"
+          },
+          "actorType": {
+            "type": "string"
+          },
+          "actorId": {
+            "type": "string"
+          },
+          "resultStatus": {
+            "type": "string"
+          },
+          "correlationId": {
+            "type": "string"
+          },
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "clientIpAddress": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "targetEntityType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "targetEntityId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "auditReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "errorCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "errorMessage": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "occurredAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditChangeDto"
+            }
           }
         }
       },
@@ -5205,6 +5634,56 @@
           }
         }
       },
+      "DeadLetterOutboxItemDto": {
+        "required": [
+          "id",
+          "eventType",
+          "payloadJson",
+          "correlationId",
+          "attemptCount",
+          "lastError",
+          "occurredAtUtc",
+          "deadLetteredAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "payloadJson": {
+            "type": "string"
+          },
+          "correlationId": {
+            "type": "string"
+          },
+          "attemptCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "lastError": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "occurredAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "deadLetteredAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "DepartmentCreatedDto": {
         "required": [
           "id",
@@ -5367,6 +5846,22 @@
             "type": "string"
           },
           "rowVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
+      },
+      "DismissNotificationRequest": {
+        "required": [
+          "expectedRowVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "expectedRowVersion": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
               "integer",
@@ -6101,6 +6596,28 @@
           }
         }
       },
+      "ExportSummarySheetRequest": {
+        "required": [
+          "reportKey",
+          "targetSpreadsheetId",
+          "dryRun"
+        ],
+        "type": "object",
+        "properties": {
+          "reportKey": {
+            "type": "string"
+          },
+          "targetSpreadsheetId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "dryRun": {
+            "type": "boolean"
+          }
+        }
+      },
       "ExternalAccountStatus": {
         "type": "integer"
       },
@@ -6539,6 +7056,27 @@
           }
         }
       },
+      "MarkAllNotificationsReadDto": {
+        "required": [
+          "updatedCount",
+          "markedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "updatedCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "markedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "MarkReadRequest": {
         "required": [
           "dismiss",
@@ -6647,6 +7185,35 @@
           "completedAtUtc": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "NotificationDismissedDto": {
+        "required": [
+          "notificationId",
+          "isRead",
+          "isDismissed",
+          "rowVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "notificationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "isRead": {
+            "type": "boolean"
+          },
+          "isDismissed": {
+            "type": "boolean"
+          },
+          "rowVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
           }
         }
       },
@@ -6870,6 +7437,32 @@
       },
       "NotificationTriggerType": {
         "type": "integer"
+      },
+      "OutboxReplayedDto": {
+        "required": [
+          "outboxMessageId",
+          "priorReplayCount",
+          "requeuedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "outboxMessageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "priorReplayCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "requeuedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       },
       "OverviewDashboardDto": {
         "required": [
@@ -7664,6 +8257,58 @@
           }
         }
       },
+      "RecordVersionSummaryDto": {
+        "required": [
+          "id",
+          "entityType",
+          "entityId",
+          "versionNumber",
+          "entityRowVersion",
+          "sourceAuditEventId",
+          "capturedByActorId",
+          "capturedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "entityType": {
+            "type": "string"
+          },
+          "entityId": {
+            "type": "string"
+          },
+          "versionNumber": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "entityRowVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "sourceAuditEventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "capturedByActorId": {
+            "type": "string"
+          },
+          "capturedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "RemoveEmployeeAccessRequest": {
         "required": [
           "auditReason",
@@ -7681,6 +8326,54 @@
               "string"
             ],
             "format": "int64"
+          }
+        }
+      },
+      "ReplayOutboxRequest": {
+        "required": [
+          "auditReason"
+        ],
+        "type": "object",
+        "properties": {
+          "auditReason": {
+            "type": "string"
+          }
+        }
+      },
+      "ReportingExportDispatchDto": {
+        "required": [
+          "reportKey",
+          "isDryRun",
+          "queuedOutboxEventId",
+          "estimatedRowCount",
+          "dispatchedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "reportKey": {
+            "type": "string"
+          },
+          "isDryRun": {
+            "type": "boolean"
+          },
+          "queuedOutboxEventId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "estimatedRowCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "dispatchedAtUtc": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -9351,6 +10044,9 @@
     },
     {
       "name": "Governance.SectionVisibility"
+    },
+    {
+      "name": "Governance.Outbox"
     },
     {
       "name": "Core.Departments"

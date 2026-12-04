@@ -47,6 +47,19 @@ public static class AuditEndpoints
         .Produces<CursorPage<AuditEventSummaryDto>>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status403Forbidden);
 
+        group.MapGet("/events/{auditEventId:guid}", async (
+            Guid auditEventId,
+            IQueryDispatcher queryDispatcher,
+            ICurrentActorContext actorContext,
+            CancellationToken ct) =>
+        {
+            var result = await queryDispatcher.QueryAsync(new GetAuditEventByIdQuery(auditEventId), ct);
+            return result.ToHttpResult(actorContext.CorrelationId);
+        })
+        .WithName("GetAuditEventById")
+        .Produces<AuditEventDetailDto>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status404NotFound);
+
         return group;
     }
 }
