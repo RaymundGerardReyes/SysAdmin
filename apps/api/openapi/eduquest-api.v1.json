@@ -4,11 +4,6 @@
     "title": "EduQuest.Api | v1",
     "version": "1.0.0"
   },
-  "servers": [
-    {
-      "url": "http://127.0.0.1:54769/"
-    }
-  ],
   "paths": {
     "/api/v1/identity/users/{targetUserId}/rebind-google": {
       "post": {
