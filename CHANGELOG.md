@@ -6,6 +6,18 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-05
+
+### Added
+- **Identity Users & RBAC/ABAC UI (`apps/web`)**: Wired all 12 Identity/Access Control Wave A routes — Create/Edit User modals with employee lookup, Sessions & Roles drawer (`assignUserRole`, `revokeUserRole`, `listUserSessions`), and dedicated `/identity/roles` page for RBAC role/permission matrices and scoped ABAC Allow/Deny resource policies.
+- **Core Detail Management (`apps/web`)**: Added `Edit Profile` modal on Employee 360 (`PUT /api/v1/core/employees/{employeeId}`) and inline Edit Department / Assign Head / Clear Head controls on `/core/departments/[departmentId]`.
+- **Access & Billing Detail Hydration (`apps/web`)**: Hydrated `/access/services/[serviceId]` (`GET/PUT /api/v1/access/services/{id}`), added Edit/Rotate Vault modal on Service Accounts (`GET/PUT /api/v1/access/service-accounts/{id}`), and replaced full-array lookup on `/billing/subscriptions/[subscriptionId]` with direct `GET/PUT /api/v1/billing/subscriptions/{id}` plus billing-cycle verification reset warning.
+- **Workspace Guardrails**: Added root `AGENTS.md` and `.agents/skills/eduquest-slice-release/SKILL.md`.
+
+### Migration & Rollback Notes
+- **Database Migrations**: None required for `v1.4.0` (zero backend schema or OpenAPI contract changes).
+- **Rollback Target**: Verified `v1.3.2` (`7a88c09`) / `v1.3.0` (`dac9238`).
+
 ## [1.3.2] - 2026-12-04
 
 ### Fixed
