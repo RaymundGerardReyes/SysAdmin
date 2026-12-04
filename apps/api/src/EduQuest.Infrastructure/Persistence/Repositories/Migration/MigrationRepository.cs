@@ -1,4 +1,3 @@
-using System.Text;
 using EduQuest.Application.Abstractions.Persistence;
 using EduQuest.Domain.Migration.Contracts;
 using EduQuest.Domain.Migration.Quality;
@@ -90,6 +89,19 @@ public sealed class MigrationRepository(EduQuestDbContext dbContext) : IMigratio
         return query.CountAsync(ct);
     }
 
+    public Task<int> CountUnresolvedBlockingExceptionsForWorkbookAsync(string workbookId, CancellationToken ct)
+    {
+        var runIds = dbContext.MigrationRuns.AsNoTracking()
+            .Where(r => r.WorkbookId == workbookId)
+            .Select(r => r.Id);
+
+        return dbContext.DataQualityExceptions.AsNoTracking()
+            .Where(x => x.IsBlocking
+                && x.Disposition == QualityDisposition.Blocking
+                && (x.MigrationRunId == null || runIds.Contains(x.MigrationRunId.Value)))
+            .CountAsync(ct);
+    }
+
     public Task AddQualityExceptionsAsync(IEnumerable<DataQualityException> exceptions, CancellationToken ct) =>
         dbContext.DataQualityExceptions.AddRangeAsync(exceptions, ct);
 
@@ -111,6 +123,16 @@ public sealed class MigrationRepository(EduQuestDbContext dbContext) : IMigratio
             .ToListAsync(ct);
         return runs.Select(MapScorecard).ToArray();
     }
+
+    public Task<bool> HasPassingRehearsalForManifestAsync(string workbookId, string manifestHash, CancellationToken ct) =>
+        dbContext.MigrationRuns.AsNoTracking().AnyAsync(
+            r => r.WorkbookId == workbookId
+                && r.ManifestHash == manifestHash
+                && r.IsDryRun
+                && r.Status == ReconciliationStatus.Passed
+                && r.UnresolvedBlockingCount == 0
+                && r.SourceRowCount == (r.StagedValidCount + r.QuarantinedExceptionCount + r.SkippedEmptyCount),
+            ct);
 
     public async Task AddRunAsync(MigrationRun run, IEnumerable<SourceRecordProvenance> provenanceRows, CancellationToken ct)
     {

@@ -61,11 +61,13 @@ public interface IMigrationRepository
         int limit,
         CancellationToken ct);
     Task<int> CountUnresolvedBlockingExceptionsAsync(Guid? migrationRunId, CancellationToken ct);
+    Task<int> CountUnresolvedBlockingExceptionsForWorkbookAsync(string workbookId, CancellationToken ct);
     Task AddQualityExceptionsAsync(IEnumerable<DataQualityException> exceptions, CancellationToken ct);
 
     Task<MigrationRun?> GetRunByIdAsync(Guid runId, CancellationToken ct);
     Task<MigrationReconciliationScorecardDto?> GetScorecardByIdAsync(Guid runId, CancellationToken ct);
     Task<IReadOnlyList<MigrationReconciliationScorecardDto>> ListRecentScorecardsAsync(int limit, CancellationToken ct);
+    Task<bool> HasPassingRehearsalForManifestAsync(string workbookId, string manifestHash, CancellationToken ct);
     Task AddRunAsync(MigrationRun run, IEnumerable<SourceRecordProvenance> provenanceRows, CancellationToken ct);
 
     Task<IReadOnlyList<LoginRegistryShadowRow>> GetAllShadowRowsAsync(CancellationToken ct);

@@ -117,6 +117,7 @@ public static class DependencyInjection
         services.AddSingleton<GoogleSheetsServiceFactory>();
         services.AddSingleton<IReadOnlySheetGateway, ReadOnlySheetGateway>();
         services.AddScoped<ILoginRegistrySyncService, LoginRegistrySheetSynchronizer>();
+        services.AddScoped<ICanonicalMigrationCutoverService, CanonicalMigrationCutoverService>();
 
         // SafeRestore pluggable entity appliers (Slices 2-5; Payment & NotificationDelivery explicitly excluded)
         services.AddScoped<ISafeRestoreTargetApplier, ApplicationUserSafeRestoreApplier>();

@@ -4323,6 +4323,75 @@
         }
       }
     },
+    "/api/v1/migration/rehearsals/cutover": {
+      "post": {
+        "tags": [
+          "Migration.Rehearsals"
+        ],
+        "operationId": "ExecuteControlledMigrationCutover",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExecuteControlledCutoverRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MigrationReconciliationScorecardDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition Failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/migration/login-registry-sync/health": {
       "get": {
         "tags": [
@@ -6526,6 +6595,29 @@
       },
       "EmploymentStatus": {
         "type": "integer"
+      },
+      "ExecuteControlledCutoverRequest": {
+        "required": [
+          "workbookId",
+          "contractKey",
+          "manifestHash",
+          "auditReason"
+        ],
+        "type": "object",
+        "properties": {
+          "workbookId": {
+            "type": "string"
+          },
+          "contractKey": {
+            "type": "string"
+          },
+          "manifestHash": {
+            "type": "string"
+          },
+          "auditReason": {
+            "type": "string"
+          }
+        }
       },
       "ExecuteRehearsalRequest": {
         "required": [
