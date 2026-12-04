@@ -11,24 +11,28 @@ import { OptimisticVersionGuard } from '@/components/forms/optimistic-version-gu
 import { UnderstandableErrorSummary } from '@/components/forms/understandable-error-summary';
 import { ApiClientError } from '@/lib/api/browser-client';
 import type { TranslatedUiError } from '@/lib/api/error-translator';
-import { updateEmployeeDepartment, updateEmployeeStatus } from '../api/employees.client';
+import { updateEmployeeDepartment, updateEmployeeStatus, type Employee360ProfileDto } from '../api/employees.client';
+import { EditEmployeeProfileModal } from './edit-employee-profile-modal';
 
 export interface Employee360LifecycleActionsProps {
   readonly employeeId: string;
   readonly currentStatus: string;
   readonly currentDepartmentId: string;
   readonly initialRowVersion: number;
+  readonly profile?: Employee360ProfileDto;
 }
 
 export function Employee360LifecycleActions({
   employeeId,
   currentStatus,
   currentDepartmentId,
-  initialRowVersion
+  initialRowVersion,
+  profile
 }: Employee360LifecycleActionsProps) {
   const [rowVersion, setRowVersion] = useState(initialRowVersion);
   const [statusModalOpen, setStatusModalOpen] = useState(false);
   const [deptModalOpen, setDeptModalOpen] = useState(false);
+  const [editProfileOpen, setEditProfileOpen] = useState(false);
   const [newStatusCode, setNewStatusCode] = useState('3');
   const [endDate, setEndDate] = useState('2026-11-30');
   const [auditReason, setAuditReason] = useState('');
@@ -76,6 +80,11 @@ export function Employee360LifecycleActions({
       <UnderstandableErrorSummary error={apiError} />
       {successMsg ? <AlertBanner tone="success" title={successMsg} /> : null}
       <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+        {profile ? (
+          <Button type="button" variant="primary" onClick={() => setEditProfileOpen(true)}>
+            Edit Profile
+          </Button>
+        ) : null}
         <Button type="button" onClick={() => setDeptModalOpen(true)}>
           Transfer Department
         </Button>
@@ -129,6 +138,18 @@ export function Employee360LifecycleActions({
           </div>
         </form>
       </Dialog>
+      {profile && editProfileOpen ? (
+        <EditEmployeeProfileModal
+          open={editProfileOpen}
+          profile={profile}
+          expectedRowVersion={rowVersion}
+          onClose={() => setEditProfileOpen(false)}
+          onUpdated={(updated) => {
+            setRowVersion(Number(updated.rowVersion ?? rowVersion + 1));
+            setSuccessMsg(`Updated profile for ${updated.fullName} (rowVersion v${String(updated.rowVersion)}).`);
+          }}
+        />
+      ) : null}
     </section>
   );
 }

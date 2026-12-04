@@ -5,6 +5,8 @@ export type EmployeeListItemDto = ApiSchema<'EmployeeListItemDto'>;
 export type Employee360ProfileDto = ApiSchema<'Employee360ProfileDto'>;
 export type EmployeeCreatedDto = ApiSchema<'EmployeeCreatedDto'>;
 export type CreateEmployeeRequest = ApiSchema<'CreateEmployeeRequest'>;
+export type UpdateEmployeeProfileRequest = ApiSchema<'UpdateEmployeeProfileRequest'>;
+export type EmployeeProfileUpdatedDto = ApiSchema<'EmployeeProfileUpdatedDto'>;
 export type CursorPageOfEmployeeListItemDto = ApiSchema<'CursorPageOfEmployeeListItemDto'>;
 
 export function listEmployees(cursor?: string) {
@@ -24,6 +26,17 @@ export function createEmployee(payload: CreateEmployeeRequest) {
     body: payload,
     idempotencyPrefix: 'emp-create'
   });
+}
+
+export function updateEmployeeProfile(employeeId: string, payload: UpdateEmployeeProfileRequest) {
+  return browserApiFetch<EmployeeProfileUpdatedDto>(
+    `/api/v1/core/employees/${encodeURIComponent(employeeId)}`,
+    {
+      method: 'PUT',
+      body: payload,
+      idempotencyPrefix: 'emp-profile'
+    }
+  );
 }
 
 export function updateEmployeeStatus(
