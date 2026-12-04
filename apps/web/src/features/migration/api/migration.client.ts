@@ -6,6 +6,7 @@ export type ContractSafetyGateResultDto = ApiSchema<'ContractSafetyGateResultDto
 export type DataQualityExceptionDto = ApiSchema<'DataQualityExceptionDto'>;
 export type CursorPageOfDataQualityExceptionDto = ApiSchema<'CursorPageOfDataQualityExceptionDto'>;
 export type MigrationReconciliationScorecardDto = ApiSchema<'MigrationReconciliationScorecardDto'>;
+export type ExecuteControlledCutoverRequest = ApiSchema<'ExecuteControlledCutoverRequest'>;
 
 export function listContractStatuses() {
   return browserApiFetch<ReadonlyArray<ContractRegistryStatusDto>>('/api/v1/migration/contracts');
@@ -76,4 +77,15 @@ export function executeMigrationRehearsal(payload: ApiSchema<'ExecuteRehearsalRe
     body: payload,
     idempotencyPrefix: 'mig-rehearsal'
   });
+}
+
+export function executeControlledCutover(payload: ExecuteControlledCutoverRequest) {
+  return browserApiFetch<MigrationReconciliationScorecardDto>(
+    '/api/v1/migration/rehearsals/cutover',
+    {
+      method: 'POST',
+      body: payload,
+      idempotencyPrefix: 'mig-cutover'
+    }
+  );
 }

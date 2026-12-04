@@ -7,9 +7,10 @@ import { AlertBanner } from '@/components/ui/alert-banner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ApiClientError } from '@/lib/api/browser-client';
-import type { TranslatedUiError } from '@/lib/api/error-translator';
+import { translateProblemDetails, type TranslatedUiError } from '@/lib/api/error-translator';
 import {
   executeContractSafetyGate,
+  executeControlledCutover,
   executeMigrationRehearsal,
   type ContractSafetyGateResultDto,
   type MigrationReconciliationScorecardDto
@@ -25,9 +26,21 @@ export function ControlledSheetImportWizard({ onCompleted }: ControlledSheetImpo
   const [sourceRowCount, setSourceRowCount] = useState('10');
   const [stagedValidCount, setStagedValidCount] = useState('10');
   const [isDryRun, setIsDryRun] = useState(true);
+  const [cutoverAuditReason, setCutoverAuditReason] = useState('');
+  const [reasonError, setReasonError] = useState<string | null>(null);
+  const [isCuttingOver, setIsCuttingOver] = useState(false);
   const [apiError, setApiError] = useState<TranslatedUiError | null>(null);
   const [gateResult, setGateResult] = useState<ContractSafetyGateResultDto | null>(null);
   const [lastScorecard, setLastScorecard] = useState<MigrationReconciliationScorecardDto | null>(null);
+  const [cutoverScorecard, setCutoverScorecard] = useState<MigrationReconciliationScorecardDto | null>(null);
+
+  const isCutoverEligible = Boolean(
+    lastScorecard &&
+      lastScorecard.isDryRun &&
+      lastScorecard.status === 'Passed' &&
+      lastScorecard.isCountEquationBalanced &&
+      Number(lastScorecard.unresolvedBlockingCount ?? 0) === 0
+  );
 
   const handleRunSafetyGate = async () => {
     setApiError(null);
@@ -46,6 +59,7 @@ export function ControlledSheetImportWizard({ onCompleted }: ControlledSheetImpo
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setApiError(null);
+    setCutoverScorecard(null);
     try {
       const result = await executeMigrationRehearsal({
         workbookId: workbookId.trim(),
@@ -65,6 +79,39 @@ export function ControlledSheetImportWizard({ onCompleted }: ControlledSheetImpo
     }
   };
 
+  const handleExecuteCutover = async () => {
+    if (!lastScorecard || !isCutoverEligible || isCuttingOver) return;
+
+    const reason = cutoverAuditReason.trim();
+    if (reason.length < 10) {
+      setReasonError('Enter an audit reason of at least 10 characters before executing live cutover.');
+      return;
+    }
+
+    setReasonError(null);
+    setApiError(null);
+    setIsCuttingOver(true);
+    try {
+      const res = await executeControlledCutover({
+        workbookId: lastScorecard.workbookId,
+        contractKey: contractKey.trim(),
+        manifestHash: lastScorecard.manifestHash,
+        auditReason: reason
+      });
+      setCutoverScorecard(res);
+      setCutoverAuditReason('');
+      onCompleted?.(res);
+    } catch (err) {
+      setApiError(
+        err instanceof ApiClientError
+          ? err.translated
+          : translateProblemDetails({ detail: 'Failed to execute controlled live cutover.' }, 500)
+      );
+    } finally {
+      setIsCuttingOver(false);
+    }
+  };
+
   return (
     <section
       style={{
@@ -76,7 +123,7 @@ export function ControlledSheetImportWizard({ onCompleted }: ControlledSheetImpo
       }}
     >
       <h2 style={{ margin: '0 0 1rem', fontSize: '1.125rem' }}>
-        Controlled Sheet Migration Rehearsal
+        Controlled Sheet Migration Rehearsal &amp; Live Cutover
       </h2>
       <UnderstandableErrorSummary error={apiError} />
       {gateResult ? (
@@ -93,6 +140,15 @@ export function ControlledSheetImportWizard({ onCompleted }: ControlledSheetImpo
           title={`Rehearsal ${lastScorecard.status}: ${lastScorecard.runId}`}
         >
           {lastScorecard.summaryNotes}
+        </AlertBanner>
+      ) : null}
+      {cutoverScorecard ? (
+        <AlertBanner
+          tone="success"
+          title={`Live Cutover ${cutoverScorecard.status}: ${cutoverScorecard.runId}`}
+        >
+          Committed {String(cutoverScorecard.stagedValidCount)} record(s) from manifest{' '}
+          <code>{cutoverScorecard.manifestHash}</code>.
         </AlertBanner>
       ) : null}
 
@@ -131,6 +187,51 @@ export function ControlledSheetImportWizard({ onCompleted }: ControlledSheetImpo
           </Button>
         </div>
       </form>
+
+      <div
+        style={{
+          marginBlockStart: '1.25rem',
+          paddingBlockStart: '1rem',
+          borderBlockStart: '1px solid var(--border-subtle)'
+        }}
+      >
+        <h3 style={{ margin: '0 0 0.5rem', fontSize: '1rem' }}>
+          Step 4 — Execute Controlled Live Cutover
+        </h3>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+          Enabled only after a balanced <strong>Passed</strong> dry-run rehearsal with <strong>0</strong> blocking exceptions.
+          Locked Manifest Hash: <code>{lastScorecard?.manifestHash ?? 'Run rehearsal first'}</code>
+        </p>
+        <AccessibleField
+          id="mig-cutover-reason"
+          label="Live Cutover Audit Reason"
+          hint="Minimum 10 characters; recorded atomically with MigrationRun & SourceRecordProvenance"
+          error={reasonError}
+          required
+        >
+          {(aria) => (
+            <Input
+              {...aria}
+              disabled={!isCutoverEligible || isCuttingOver}
+              value={cutoverAuditReason}
+              onChange={(e) => {
+                setCutoverAuditReason(e.target.value);
+                if (reasonError) setReasonError(null);
+              }}
+            />
+          )}
+        </AccessibleField>
+        <div style={{ marginBlockStart: '0.75rem' }}>
+          <Button
+            type="button"
+            variant="danger"
+            disabled={!isCutoverEligible || isCuttingOver}
+            onClick={() => void handleExecuteCutover()}
+          >
+            {isCuttingOver ? 'Executing Live Cutover...' : '4. Execute Controlled Live Cutover'}
+          </Button>
+        </div>
+      </div>
     </section>
   );
 }

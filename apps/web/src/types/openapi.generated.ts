@@ -438,6 +438,12 @@ export interface components {
       readonly "rowVersion": unknown;
     };
     readonly "EmploymentStatus": number;
+    readonly "ExecuteControlledCutoverRequest": {
+      readonly "workbookId": string;
+      readonly "contractKey": string;
+      readonly "manifestHash": string;
+      readonly "auditReason": string;
+    };
     readonly "ExecuteRehearsalRequest": {
       readonly "workbookId": string;
       readonly "contractKey": string;
@@ -1639,6 +1645,13 @@ export interface paths {
     readonly post: {
       readonly operationId: "ExecuteMigrationRehearsal";
       readonly requestBody: components['schemas']["ExecuteRehearsalRequest"];
+      readonly response: components['schemas']["MigrationReconciliationScorecardDto"];
+    };
+  };
+  readonly "/api/v1/migration/rehearsals/cutover": {
+    readonly post: {
+      readonly operationId: "ExecuteControlledMigrationCutover";
+      readonly requestBody: components['schemas']["ExecuteControlledCutoverRequest"];
       readonly response: components['schemas']["MigrationReconciliationScorecardDto"];
     };
   };
