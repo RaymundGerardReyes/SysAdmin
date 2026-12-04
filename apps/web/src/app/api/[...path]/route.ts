@@ -5,7 +5,7 @@ async function proxyToBackend(request: NextRequest, pathSegments: string[]): Pro
   const upstreamUrl = new URL(`/api/${pathSegments.join('/')}${request.nextUrl.search}`, baseUrl);
 
   const outboundHeaders = new Headers();
-  const copyHeaderNames = ['accept', 'content-type', 'idempotency-key', 'if-match', 'x-correlation-id'];
+  const copyHeaderNames = ['accept', 'content-type', 'idempotency-key', 'if-match', 'x-correlation-id', 'cf-connecting-ip', 'user-agent'];
   for (const name of copyHeaderNames) {
     const val = request.headers.get(name);
     if (val) outboundHeaders.set(name, val);

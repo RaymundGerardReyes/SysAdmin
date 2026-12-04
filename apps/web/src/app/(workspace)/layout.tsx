@@ -1,10 +1,14 @@
 import type { ReactNode } from 'react';
+import { redirect } from 'next/navigation';
 import { resolveServerSession } from '@/lib/auth/session.server';
 import { WorkspaceSidebar } from '@/components/navigation/workspace-sidebar';
 import { TopCommandBar } from '@/components/navigation/top-command-bar';
 
 export default async function WorkspaceLayout({ children }: { readonly children: ReactNode }) {
   const session = await resolveServerSession();
+  if (!session) {
+    redirect('/login');
+  }
 
   return (
     <div className="eq-workspace-grid">

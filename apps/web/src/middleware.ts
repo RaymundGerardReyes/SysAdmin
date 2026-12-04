@@ -16,12 +16,18 @@ function isPublicPath(pathname: string): boolean {
 export function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
-  if (
-    pathname.startsWith('/_next') ||
-    pathname.startsWith('/favicon') ||
-    isPublicPath(pathname)
-  ) {
+  if (pathname.startsWith('/_next') || pathname.startsWith('/favicon')) {
     return NextResponse.next();
+  }
+
+  const correlationId = request.headers.get('x-correlation-id') ?? crypto.randomUUID();
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set('x-correlation-id', correlationId);
+
+  if (isPublicPath(pathname)) {
+    const publicResponse = NextResponse.next({ request: { headers: requestHeaders } });
+    publicResponse.headers.set('X-Correlation-Id', correlationId);
+    return publicResponse;
   }
 
   const devBypass =
@@ -48,10 +54,6 @@ export function middleware(request: NextRequest) {
     loginUrl.searchParams.set('returnTo', safeReturnTo);
     return NextResponse.redirect(loginUrl);
   }
-
-  const requestHeaders = new Headers(request.headers);
-  const correlationId = requestHeaders.get('x-correlation-id') ?? crypto.randomUUID();
-  requestHeaders.set('x-correlation-id', correlationId);
 
   const response = NextResponse.next({
     request: { headers: requestHeaders }

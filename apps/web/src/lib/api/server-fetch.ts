@@ -33,6 +33,16 @@ export async function serverApiFetch<T>(
     outboundHeaders.set('X-Correlation-Id', corr);
   }
 
+  const cfConnectingIp = incomingHeaders.get('cf-connecting-ip');
+  if (cfConnectingIp) {
+    outboundHeaders.set('CF-Connecting-IP', cfConnectingIp);
+  }
+
+  const userAgent = incomingHeaders.get('user-agent');
+  if (userAgent) {
+    outboundHeaders.set('User-Agent', userAgent);
+  }
+
   const method = (init.method ?? 'GET').toUpperCase();
   if (method !== 'GET' && method !== 'HEAD' && !outboundHeaders.has('Idempotency-Key')) {
     outboundHeaders.set('Idempotency-Key', createIdempotencyKey(init.idempotencyPrefix ?? 'bff'));
