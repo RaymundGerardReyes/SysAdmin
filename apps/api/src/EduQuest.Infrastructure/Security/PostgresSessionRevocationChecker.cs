@@ -76,6 +76,23 @@ public sealed class PostgresSessionRevocationChecker(
             return SessionRevocationCheckResult.Revoked("SESSION_EXPIRED", "This session has expired.");
         }
 
-        return SessionRevocationCheckResult.Active();
+        var dbRoles = await (
+            from ur in dbContext.UserRoles.AsNoTracking()
+            join r in dbContext.Roles.AsNoTracking() on ur.RoleId equals r.Id
+            where ur.ApplicationUserId == record.Id
+            select r.Code)
+            .Distinct()
+            .ToArrayAsync(ct);
+
+        var dbPermissions = await (
+            from ur in dbContext.UserRoles.AsNoTracking()
+            join rp in dbContext.RolePermissions.AsNoTracking() on ur.RoleId equals rp.RoleId
+            join p in dbContext.Permissions.AsNoTracking() on rp.PermissionId equals p.Id
+            where ur.ApplicationUserId == record.Id
+            select p.Code)
+            .Distinct()
+            .ToArrayAsync(ct);
+
+        return SessionRevocationCheckResult.Active(dbRoles, dbPermissions);
     }
 }

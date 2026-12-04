@@ -147,10 +147,17 @@ public sealed class CanonicalMigrationCutoverService(
                 continue;
             }
 
+            Employee? linkedEmp = null;
             Guid? linkedEmpId = !string.IsNullOrWhiteSpace(row.LinkedEmployeeBusinessId)
-                && empByBid.TryGetValue(row.LinkedEmployeeBusinessId, out var linkedEmp)
+                && empByBid.TryGetValue(row.LinkedEmployeeBusinessId, out linkedEmp)
                     ? linkedEmp.Id
                     : null;
+
+            var standing = linkedEmp is null
+                ? LinkedEmploymentStanding.NotLinked
+                : linkedEmp.IsCurrentlyEmployed
+                    ? LinkedEmploymentStanding.Active
+                    : LinkedEmploymentStanding.Terminated;
 
             var desired = row.DesiredEnabled ? RegistryDesiredStatus.Enabled : RegistryDesiredStatus.Disabled;
 
@@ -161,6 +168,8 @@ public sealed class CanonicalMigrationCutoverService(
                     row.Email,
                     string.IsNullOrWhiteSpace(row.DisplayName) ? row.Email : row.DisplayName,
                     linkedEmpId);
+                if (standing != user.EmploymentStanding)
+                    user.UpdateProfile(user.DisplayName, linkedEmpId, standing, user.CredentialVaultRef);
                 user.UpdateRegistryDesiredStatus(desired);
                 await dbContext.ApplicationUsers.AddAsync(user, ct);
                 userByBid[user.BusinessId.Value] = user;
@@ -175,7 +184,6 @@ public sealed class CanonicalMigrationCutoverService(
                         $"Cannot mutate email for Google-bound user '{row.UserBusinessId}'. Use administrative Google rebind instead.");
                 }
 
-                var standing = linkedEmpId.HasValue ? LinkedEmploymentStanding.Active : LinkedEmploymentStanding.NotLinked;
                 user.UpdateProfile(
                     string.IsNullOrWhiteSpace(row.DisplayName) ? user.DisplayName : row.DisplayName,
                     linkedEmpId,

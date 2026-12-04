@@ -10,7 +10,10 @@ while IFS= read -r -d '' file; do
     echo "[SPAGHETTI GUARD VIOLATION] $file has $lines lines (Max allowed: $MAX_LINES)"
     VIOLATIONS=$((VIOLATIONS + 1))
   fi
-done < <(find apps database tests -type f \( -name "*.cs" -o -name "*.ts" -o -name "*.tsx" -o -name "*.sql" -o -name "*.gs" \) -print0 2>/dev/null)
+done < <(find apps database tests \
+  \( -name node_modules -o -name .next -o -name bin -o -name obj -o -name Migrations \) -prune -o \
+  -type f \( -name "*.cs" -o -name "*.ts" -o -name "*.tsx" -o -name "*.sql" -o -name "*.gs" \) \
+  ! -name "openapi.generated.ts" ! -name "*.d.ts" -print0 2>/dev/null)
 
 if [[ "$VIOLATIONS" -gt 0 ]]; then
   echo "FAILED: Found $VIOLATIONS file(s) exceeding $MAX_LINES lines. Decompose using the 5-Level Taxonomy."

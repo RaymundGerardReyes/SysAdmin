@@ -61,9 +61,12 @@ public sealed class NotificationRepository(EduQuestDbContext dbContext) : INotif
                 scopes.Add(r.Trim());
         }
 
-        var scopeArray = scopes.ToArray();
+        var lowerScopes = scopes
+            .Select(s => s.ToLowerInvariant())
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
         var baseQuery = dbContext.Notifications.AsNoTracking()
-            .Where(n => !n.IsDismissed && (scopeArray.Contains(n.RecipientScope) || n.RecipientScope == "*"));
+            .Where(n => !n.IsDismissed && (lowerScopes.Contains(n.RecipientScope.ToLower()) || n.RecipientScope == "*"));
 
         var unreadCount = await baseQuery.CountAsync(n => !n.IsRead, ct);
 
@@ -113,10 +116,14 @@ public sealed class NotificationRepository(EduQuestDbContext dbContext) : INotif
         CancellationToken ct)
     {
         var cleanActor = string.IsNullOrWhiteSpace(actorId) ? "unknown" : actorId.Trim();
-        var scopeArray = recipientScopes.Where(s => !string.IsNullOrWhiteSpace(s)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        var lowerScopes = recipientScopes
+            .Where(s => !string.IsNullOrWhiteSpace(s))
+            .Select(s => s.Trim().ToLowerInvariant())
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
 
         return dbContext.Notifications
-            .Where(n => !n.IsDismissed && !n.IsRead && (scopeArray.Contains(n.RecipientScope) || n.RecipientScope == "*"))
+            .Where(n => !n.IsDismissed && !n.IsRead && (lowerScopes.Contains(n.RecipientScope.ToLower()) || n.RecipientScope == "*"))
             .ExecuteUpdateAsync(
                 setters => setters
                     .SetProperty(n => n.IsRead, true)

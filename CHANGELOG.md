@@ -6,6 +6,20 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-05
+
+### Fixed
+- **RBAC Source-of-Truth & Case-Insensitivity (`apps/api` + `apps/web`)**: Hydrated PostgreSQL `identity.user_roles` and `identity.permissions` into `CurrentActorContext` during active session validation (`PostgresSessionRevocationChecker` + `SessionRevocationValidationMiddleware`), updated `NotificationRepository` and `PostgresRankedSearchService.Overview` to match `recipient_scope` case-insensitively (`lower(recipient_scope) = ANY(...)`), and updated `hasAnyRole` + `RoleAwareNav` to treat `'*'` as super-admin, compare role codes case-insensitively, and gate navigation items on `PermissionCatalog` codes.
+- **Migration Wizard Manifest Hash & Cutover Correctness (`apps/api` + `apps/web`)**: Added an editable `Manifest Hash` input to `ControlledSheetImportWizard` (preserving dry-run default only when `isDryRun` is enabled), derived `LinkedEmploymentStanding` from `linkedEmp.IsCurrentlyEmployed` on both create and update in `CanonicalMigrationCutoverService`, and aligned `CanonicalAccessBillingCutoverApplier` default currency to `PHP`.
+
+### Changed
+- **250-Line Taxonomy Compliance & Guard Enforcement**: Split all 13 hand-authored files exceeding 250 lines (`AccessControlCommands`, `EmployeeCommands`, `ApplicationUserCommands`, `UserAndAccessControlEndpoints`, `ApplicationUser`, `ApplicationUserRepository`, `PostgresRankedSearchService`, `entity-combobox.tsx`, `grant-access-modal.tsx`, `google-login-card.tsx`, and 3 integration test files), renamed `*WaveAFeatures.cs` to domain-named one-file-per-operation files, removed 23 empty scaffold folders in `EduQuest.Application/Features`, and wired `scripts/enforce-max-lines-guard.sh` into `.githooks/pre-commit` and `ci-shift-left-quality-gate.yml`.
+- **Regression Tests**: Added DB uppercase `ADMIN` and custom-permission navigation tests in `session-context-and-rbac.integration.test.tsx` and added `WaveACBusinessGuardsIntegrationTests.cs`.
+
+### Migration & Rollback Notes
+- **Database Migrations**: None required for `v1.6.1` (zero schema or OpenAPI contract changes).
+- **Rollback Target**: Verified `v1.6.0` (`b84670d`) / `v1.5.0` (`3f24249`).
+
 ## [1.6.0] - 2026-12-05
 
 ### Added

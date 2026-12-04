@@ -40,4 +40,47 @@ describe('SessionContext & RoleAwareNav RBAC integration', () => {
     expect(screen.getByText('SecurityRole:false')).toBeInTheDocument();
     expect(screen.getByText('BillingPerm:true')).toBeInTheDocument();
   });
+
+  it('grants full navigation to DB uppercase ADMIN role and wildcard permission', () => {
+    const dbAdminSession = {
+      actorId: 'usr-admin',
+      email: 'admin@eduquest.internal',
+      displayName: 'DB Super Admin',
+      sessionId: 'sess-admin-1',
+      roles: ['ADMIN'],
+      permissions: ['*'],
+      isAuthenticated: true
+    };
+
+    render(
+      <SessionContextProvider session={dbAdminSession}>
+        <RoleAwareNav session={dbAdminSession} />
+      </SessionContextProvider>
+    );
+
+    expect(screen.getByRole('link', { name: 'Departments' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Identity & Sessions' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Migration Control Plane' })).toBeInTheDocument();
+  });
+
+  it('shows navigation items when granted via explicit permission code regardless of role name', () => {
+    const customPermSession = {
+      actorId: 'usr-custom',
+      email: 'custom@eduquest.internal',
+      displayName: 'Custom Billing Viewer',
+      sessionId: 'sess-custom-1',
+      roles: ['CUSTOM_BILLING_VIEWER'],
+      permissions: ['Billing.GetSubscriptionDueSummary'],
+      isAuthenticated: true
+    };
+
+    render(
+      <SessionContextProvider session={customPermSession}>
+        <RoleAwareNav session={customPermSession} />
+      </SessionContextProvider>
+    );
+
+    expect(screen.getByRole('link', { name: 'Subscriptions & Ledger' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Identity & Sessions' })).not.toBeInTheDocument();
+  });
 });

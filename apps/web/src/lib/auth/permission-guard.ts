@@ -14,6 +14,8 @@ export function hasAnyRole(
   allowedRoles: ReadonlyArray<string>
 ): boolean {
   if (!session || !session.isAuthenticated) return false;
-  if (session.roles.includes('Admin')) return true;
-  return allowedRoles.some((r) => session.roles.includes(r));
+  if (session.permissions.includes('*')) return true;
+  const normalizedRoles = new Set(session.roles.map((r) => r.trim().toUpperCase()));
+  if (normalizedRoles.has('ADMIN')) return true;
+  return allowedRoles.some((r) => normalizedRoles.has(r.trim().toUpperCase()));
 }

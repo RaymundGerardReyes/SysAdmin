@@ -115,7 +115,7 @@ internal sealed class CanonicalAccessBillingCutoverApplier(EduQuestDbContext dbC
             var amount = decimal.TryParse(row.ExpectedAmount, NumberStyles.Number, CultureInfo.InvariantCulture, out var parsedAmt) && parsedAmt >= 0m
                 ? parsedAmt
                 : 0m;
-            var currency = string.IsNullOrWhiteSpace(row.CurrencyCode) ? "USD" : row.CurrencyCode.Trim().ToUpperInvariant();
+            var currency = string.IsNullOrWhiteSpace(row.CurrencyCode) ? "PHP" : row.CurrencyCode.Trim().ToUpperInvariant();
             var plan = string.IsNullOrWhiteSpace(row.PlanName) ? "Standard" : row.PlanName.Trim();
 
             if (!subsByBid.TryGetValue(row.SubscriptionBusinessId, out var sub))

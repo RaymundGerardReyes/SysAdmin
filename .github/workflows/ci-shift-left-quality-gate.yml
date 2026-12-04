@@ -17,6 +17,7 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
+      - run: bash scripts/enforce-max-lines-guard.sh
       - run: dotnet restore apps/api/src/EduQuest.Api/EduQuest.Api.csproj
       - run: dotnet build apps/api/src/EduQuest.Api/EduQuest.Api.csproj -c Release --no-restore -p:CI=true -p:SourceRevisionId=${{ github.sha }}
       - run: dotnet test apps/api/tests/EduQuest.Architecture.Tests/EduQuest.Architecture.Tests.csproj -c Release

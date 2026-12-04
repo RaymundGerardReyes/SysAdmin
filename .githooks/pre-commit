@@ -1,2 +1,4 @@
 #!/usr/bin/env bash
-exec ./security/scanners/dotenvx-precommit-guard.sh
+set -euo pipefail
+./security/scanners/dotenvx-precommit-guard.sh
+./scripts/enforce-max-lines-guard.sh

@@ -23,6 +23,7 @@ export interface ControlledSheetImportWizardProps {
 export function ControlledSheetImportWizard({ onCompleted }: ControlledSheetImportWizardProps) {
   const [workbookId, setWorkbookId] = useState('eduquest-ops-master-v2');
   const [contractKey, setContractKey] = useState('ThirdPartyCompactV2');
+  const [manifestHash, setManifestHash] = useState('sha256-rehearsal-manifest');
   const [sourceRowCount, setSourceRowCount] = useState('10');
   const [stagedValidCount, setStagedValidCount] = useState('10');
   const [isDryRun, setIsDryRun] = useState(true);
@@ -64,7 +65,7 @@ export function ControlledSheetImportWizard({ onCompleted }: ControlledSheetImpo
       const result = await executeMigrationRehearsal({
         workbookId: workbookId.trim(),
         contractKey: contractKey.trim(),
-        manifestHash: 'sha256-rehearsal-manifest',
+        manifestHash: manifestHash.trim() || (isDryRun ? 'sha256-rehearsal-manifest' : ''),
         isDryRun,
         sourceRowCount: Number(sourceRowCount),
         stagedValidCount: Number(stagedValidCount),
@@ -160,6 +161,9 @@ export function ControlledSheetImportWizard({ onCompleted }: ControlledSheetImpo
           <AccessibleField id="mig-ck" label="Contract Key" required>
             {(p) => <Input {...p} name="contractKey" disableAutocorrect value={contractKey} onChange={(e) => setContractKey(e.target.value)} required />}
           </AccessibleField>
+          <AccessibleField id="mig-mh" label="Manifest Hash" required>
+            {(p) => <Input {...p} name="manifestHash" disableAutocorrect placeholder="sha256-..." value={manifestHash} onChange={(e) => setManifestHash(e.target.value)} required />}
+          </AccessibleField>
           <AccessibleField id="mig-src" label="Source Row Count" required>
             {(p) => <Input {...p} name="sourceRowCount" inputMode="numeric" value={sourceRowCount} onChange={(e) => setSourceRowCount(e.target.value)} required />}
           </AccessibleField>
@@ -173,7 +177,12 @@ export function ControlledSheetImportWizard({ onCompleted }: ControlledSheetImpo
             id="mig-dry-run"
             type="checkbox"
             checked={isDryRun}
-            onChange={(e) => setIsDryRun(e.target.checked)}
+            onChange={(e) => {
+              const nextDryRun = e.target.checked;
+              setIsDryRun(nextDryRun);
+              if (!nextDryRun && manifestHash === 'sha256-rehearsal-manifest') setManifestHash('');
+              if (nextDryRun && !manifestHash.trim()) setManifestHash('sha256-rehearsal-manifest');
+            }}
           />
           <label htmlFor="mig-dry-run">Dry-run verification only (no production writes)</label>
         </div>
