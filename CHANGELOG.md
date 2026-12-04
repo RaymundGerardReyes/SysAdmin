@@ -6,6 +6,16 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-04
+
+### Fixed
+- **Integration Tests & CI Gate (`apps/api`, `.github/workflows`)**: Added shared `IntegrationTestWebHostExtensions.ConfigureStagingTestHost` helper supplying deterministic test-only Cloudflare Access / Google OIDC configuration for all 7 `Staging` integration test factories, and wired `EDUQUEST_TEST_POSTGRES_ADMIN_CONNECTION_STRING` to the PostgreSQL 17 CI service container in `api-ci-staging.yml`.
+- **Nginx & Next.js BFF Session Boundary (`infrastructure/nginx`, `apps/web`)**: Routed browser `/api/v1/` traffic in `eduquest.tunnel.server.conf` through `eduquest_web` so the Next.js BFF hydrates and clears `HttpOnly` `eq_session_id` cookies reliably, forwarded `CF-Connecting-IP` and `User-Agent` headers through the BFF proxy and `server-fetch.ts`, stamped `X-Correlation-Id` on public auth/health routes in `middleware.ts`, and added a fail-closed redirect to `/login` in `(workspace)/layout.tsx` when `resolveServerSession()` returns `null`.
+
+### Migration & Rollback Notes
+- **Database Migrations**: None required for `v1.3.2`.
+- **Previous Stable Baseline / Rollback Target**: `v1.3.0` (`dac9238`) / `v1.3.1` (`f9b30ee`).
+
 ## [1.3.1] - 2026-12-03
 
 ### Fixed
