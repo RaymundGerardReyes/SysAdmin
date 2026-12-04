@@ -48,4 +48,11 @@ bash security/scanners/dotenvx-precommit-guard.sh --ci
 bash infra/scripts/run-integration-tests.sh
 git ls-files --error-unmatch Runtime.md >/dev/null 2>&1 || rm -f Runtime.md
 ```
-Sync VERSION (`./infra/scripts/bump-version.sh <X.Y.Z>`), `apps/web/package.json`, and `CHANGELOG.md`, commit `chore(release): prepare v<X.Y.Z>` on `SystemAdmin-Internal`, tag `v<X.Y.Z>`, and push branch before tag.
+Sync VERSION (`./infra/scripts/bump-version.sh <X.Y.Z>`), `apps/web/package.json`, and `CHANGELOG.md`, verify the target tag does not exist on `origin` (`git ls-remote --tags origin "refs/tags/v<X.Y.Z>"`), commit `chore(release): prepare v<X.Y.Z>` on `SystemAdmin-Internal`, and cut annotated tag `v<X.Y.Z>`.
+
+Push branch first, then tags explicitly (pushing multiple `v*` tags via `--follow-tags` triggers `api-release-prod.yml` once per tag; push only `v<X.Y.Z>` for a single prod release run, or `--follow-tags` to publish every local release tag in sequence):
+```bash
+git push origin SystemAdmin-Internal
+git push origin v<X.Y.Z>
+# or: git push origin --follow-tags
+```
