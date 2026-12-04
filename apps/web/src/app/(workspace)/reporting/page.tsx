@@ -1,5 +1,6 @@
 import { serverApiFetch } from '@/lib/api/server-fetch';
 import { RankedSearchResults } from '@/features/reporting/search/components/ranked-search-results';
+import { SheetExportCard } from '@/features/reporting/exports/components/sheet-export-card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { ApiSchema } from '@/types/openapi.generated';
@@ -20,10 +21,10 @@ export default async function ReportingPage({
   return (
     <div>
       <h1 id="main-heading" tabIndex={-1} style={{ marginBlockStart: 0 }}>
-        Authorized Ranked Search
+        Authorized Ranked Search &amp; Export
       </h1>
       <p style={{ color: 'var(--text-muted)', marginBlockEnd: '1rem' }}>
-        Authorization-first PostgreSQL FTS + trigram ranking with hidden heading suppression.
+        Authorization-first PostgreSQL FTS + trigram ranking with hidden heading suppression and outbox-isolated Google Sheets export.
       </p>
 
       <search aria-label="Workspace ranked search" style={{ marginBlockEnd: '1.25rem' }}>
@@ -46,6 +47,8 @@ export default async function ReportingPage({
       </search>
 
       <RankedSearchResults queryText={trimmed} hits={data?.hits ?? []} />
+
+      <SheetExportCard />
     </div>
   );
 }

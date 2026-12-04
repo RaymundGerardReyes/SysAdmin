@@ -1,7 +1,9 @@
 import { browserApiFetch } from '@/lib/api/browser-client';
 import type { ApiSchema } from '@/types/openapi.generated';
 
+export type AuditChangeDto = ApiSchema<'AuditChangeDto'>;
 export type AuditEventSummaryDto = ApiSchema<'AuditEventSummaryDto'>;
+export type AuditEventDetailDto = ApiSchema<'AuditEventDetailDto'>;
 export type CursorPageOfAuditEventSummaryDto = ApiSchema<'CursorPageOfAuditEventSummaryDto'>;
 
 export interface AuditSearchParams {
@@ -20,5 +22,11 @@ export function searchAuditEvents(params: AuditSearchParams = {}) {
   const qs = query.toString();
   return browserApiFetch<CursorPageOfAuditEventSummaryDto>(
     `/api/v1/governance/audit/events${qs ? `?${qs}` : ''}`
+  );
+}
+
+export function getAuditEventById(auditEventId: string) {
+  return browserApiFetch<AuditEventDetailDto>(
+    `/api/v1/governance/audit/events/${encodeURIComponent(auditEventId)}`
   );
 }

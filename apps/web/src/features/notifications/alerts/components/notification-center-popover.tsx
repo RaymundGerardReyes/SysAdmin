@@ -4,7 +4,11 @@ import Link from 'next/link';
 import { useCallback, useEffect, useId, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { listUserNotifications, type NotificationItemDto } from '../../api/notifications.client';
+import {
+  listUserNotifications,
+  markAllNotificationsRead,
+  type NotificationItemDto
+} from '../../api/notifications.client';
 import { NotificationList } from './notification-list';
 
 export interface NotificationCenterPopoverProps {
@@ -23,6 +27,7 @@ export function NotificationCenterPopover({
   const popoverId = useId().replace(/:/g, '');
   const [unreadCount, setUnreadCount] = useState(initialUnreadCount);
   const [items, setItems] = useState<ReadonlyArray<NotificationItemDto>>([]);
+  const [markingAll, setMarkingAll] = useState(false);
   const [isVisible, setIsVisible] = useState(
     typeof document === 'undefined' ? true : document.visibilityState !== 'hidden'
   );
@@ -59,6 +64,18 @@ export function NotificationCenterPopover({
     return () => window.clearInterval(timer);
   }, [isVisible, pollIntervalMs, refreshInbox]);
 
+  const handleMarkAllRead = async () => {
+    if (markingAll || unreadCount === 0) return;
+    setMarkingAll(true);
+    try {
+      await markAllNotificationsRead();
+      setItems([]);
+      setUnreadCount(0);
+    } finally {
+      setMarkingAll(false);
+    }
+  };
+
   return (
     <div style={{ display: 'inline-block', position: 'relative' }}>
       <Button
@@ -79,12 +96,20 @@ export function NotificationCenterPopover({
           overflow: 'auto'
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '0.75rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', marginBlockEnd: '0.75rem' }}>
           <strong>Unread Alerts ({unreadCount})</strong>
-          <Link href="/notifications">View All</Link>
+          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+            {unreadCount > 0 ? (
+              <Button type="button" disabled={markingAll} onClick={() => void handleMarkAllRead()}>
+                {markingAll ? 'Marking...' : 'Mark All Read'}
+              </Button>
+            ) : null}
+            <Link href="/notifications">View All</Link>
+          </div>
         </div>
         <NotificationList
           initialItems={items}
+          showMarkAllRead={false}
           onUnreadDelta={(delta) => setUnreadCount((c) => Math.max(0, c + delta))}
         />
       </section>

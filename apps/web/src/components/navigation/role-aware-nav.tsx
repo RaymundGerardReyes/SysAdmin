@@ -22,6 +22,7 @@ const WORKSPACE_NAV_ITEMS: ReadonlyArray<NavItem> = [
   { href: '/reporting', label: 'Ranked Search & Export', allowedRoles: ['Admin', 'HRAdmin', 'ITOps', 'Finance', 'Auditor'] },
   { href: '/governance/audit', label: 'Audit & Safe Restore', allowedRoles: ['Admin', 'GovernanceAdmin', 'Auditor'] },
   { href: '/governance/section-visibility', label: 'Section Visibility', allowedRoles: ['Admin', 'GovernanceAdmin'] },
+  { href: '/governance/outbox', label: 'Outbox Dead Letters', allowedRoles: ['Admin', 'GovernanceAdmin'] },
   { href: '/identity/users', label: 'Identity & Sessions', allowedRoles: ['Admin', 'SecurityAdmin'] },
   { href: '/identity/roles', label: 'Roles & Policies', allowedRoles: ['Admin', 'SecurityAdmin'] },
   { href: '/migration', label: 'Migration Control Plane', allowedRoles: ['Admin', 'GovernanceAdmin'] }

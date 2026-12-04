@@ -4,6 +4,8 @@ import type { ApiSchema } from '@/types/openapi.generated';
 export type NotificationInboxPageDto = ApiSchema<'NotificationInboxPageDto'>;
 export type NotificationItemDto = ApiSchema<'NotificationItemDto'>;
 export type NotificationReadDto = ApiSchema<'NotificationReadDto'>;
+export type NotificationDismissedDto = ApiSchema<'NotificationDismissedDto'>;
+export type MarkAllNotificationsReadDto = ApiSchema<'MarkAllNotificationsReadDto'>;
 export type NotificationRuleDto = ApiSchema<'NotificationRuleDto'>;
 export type UpsertRuleRequest = ApiSchema<'UpsertRuleRequest'>;
 
@@ -24,6 +26,24 @@ export function markNotificationRead(notificationId: string, dismiss: boolean, e
       idempotencyPrefix: 'notif-read'
     }
   );
+}
+
+export function dismissNotification(notificationId: string, expectedRowVersion: number) {
+  return browserApiFetch<NotificationDismissedDto>(
+    `/api/v1/notifications/${encodeURIComponent(notificationId)}/dismiss`,
+    {
+      method: 'POST',
+      body: { expectedRowVersion },
+      idempotencyPrefix: 'notif-dismiss'
+    }
+  );
+}
+
+export function markAllNotificationsRead() {
+  return browserApiFetch<MarkAllNotificationsReadDto>('/api/v1/notifications/read-all', {
+    method: 'POST',
+    idempotencyPrefix: 'notif-read-all'
+  });
 }
 
 export function listNotificationRules() {
