@@ -6,6 +6,19 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-05
+
+### Added
+- **Controlled Live Migration Cutover (`apps/api` + `apps/web`)**: Added `POST /api/v1/migration/rehearsals/cutover` (`Migration.ExecuteControlledCutover`), `ICanonicalMigrationCutoverService`, `CanonicalMigrationCutoverService`, and `CanonicalAccessBillingCutoverApplier` wiring `CanonicalObservationAssembler` across all 5 Google Sheets adapters. Enforces server authorization before external Google Sheets snapshot pre-fetch (zero HTTP I/O inside Stage 8 `UnitOfWork` transactions), TOCTOU `ManifestHash` drift checks (`409 MIGRATION_MANIFEST_DRIFT`), workbook-scoped blocking exception checks (`412`), prior balanced `PASS` rehearsal verification (`412`), `GoogleIdentity` bound-email protection (`409 MIGRATION_BOUND_EMAIL_MISMATCH`), and `SourceRecordProvenance` persistence.
+- **Migration Wizard Step 4 & Tests (`apps/web`)**: Added `executeControlledCutover` in `migration.client.ts`, Step 4 Controlled Live Cutover confirmation panel in `ControlledSheetImportWizard`, synced `openapi.generated.ts` (`89/89` `/api/v1/*` routes covered), and added `controlled-live-cutover.integration.test.tsx`.
+
+### Removed
+- **Dead Scaffolding Cleanup (`apps/api`)**: Removed verified zero-reference legacy files (`Slice0FailClosedGuards.cs`, `EntityMappingProvenance.cs`, `LoginRegistrySyncRun.cs`).
+
+### Migration & Rollback Notes
+- **Database Migrations**: None required for `v1.6.0`. Run `--seed-permissions` to ensure `Migration.ExecuteControlledCutover` is present in `identity.permissions`.
+- **Rollback Target**: Verified `v1.5.0` (`3f24249`) / `v1.4.0` (`52ede55`) / `v1.3.2` (`7a88c09`).
+
 ## [1.5.0] - 2026-12-05
 
 ### Added
