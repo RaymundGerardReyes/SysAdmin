@@ -97,6 +97,8 @@ jobs:
             -c Release --no-restore -p:CI=true -p:SourceRevisionId=${{ github.sha }}
 
       - name: Run Automated Test Projects (when present)
+        env:
+          EDUQUEST_TEST_POSTGRES_ADMIN_CONNECTION_STRING: "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=ci_ephemeral_password"
         run: |
           shopt -s globstar nullglob
           TEST_PROJS=(apps/api/tests/**/*.csproj)

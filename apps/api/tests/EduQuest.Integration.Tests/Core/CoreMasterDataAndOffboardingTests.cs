@@ -36,9 +36,7 @@ public sealed class CoreMasterDataAndOffboardingTests(PostgresTestFixture fixtur
         var cfStub = new StaticCoreAdminJwtValidator();
         await using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
-            builder.UseEnvironment("Staging");
-            builder.UseSetting("ConnectionStrings:EduQuestDb", fixture.ConnectionString);
-            builder.UseSetting("Security:CloudflareAccess:RequireCloudflareJwt", "true");
+            builder.ConfigureStagingTestHost(fixture.ConnectionString);
             builder.ConfigureServices(services =>
             {
                 services.RemoveAll<ICloudflareAccessJwtValidator>();

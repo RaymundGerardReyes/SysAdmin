@@ -1,0 +1,19 @@
+using Microsoft.AspNetCore.Hosting;
+
+namespace EduQuest.Integration.Tests.Fixtures;
+
+internal static class IntegrationTestWebHostExtensions
+{
+    public static IWebHostBuilder ConfigureStagingTestHost(
+        this IWebHostBuilder builder,
+        string connectionString)
+    {
+        builder.UseEnvironment("Staging");
+        builder.UseSetting("ConnectionStrings:EduQuestDb", connectionString);
+        builder.UseSetting("Security:CloudflareAccess:RequireCloudflareJwt", "true");
+        builder.UseSetting("Security:CloudflareAccess:TeamDomain", "https://integration-test.cloudflareaccess.com");
+        builder.UseSetting("Security:CloudflareAccess:AudienceTag", "integration-test-audience-tag");
+        builder.UseSetting("Security:GoogleOidc:ClientId", "integration-test-google-client-id.apps.googleusercontent.com");
+        return builder;
+    }
+}
