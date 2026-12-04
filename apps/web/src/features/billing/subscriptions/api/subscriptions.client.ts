@@ -2,12 +2,21 @@ import { browserApiFetch } from '@/lib/api/browser-client';
 import type { ApiSchema } from '@/types/openapi.generated';
 
 export type SubscriptionDueSummaryDto = ApiSchema<'SubscriptionDueSummaryDto'>;
+export type SubscriptionUpdatedDto = ApiSchema<'SubscriptionUpdatedDto'>;
 export type CreateSubscriptionRequest = ApiSchema<'CreateSubscriptionRequest'>;
+export type UpdateSubscriptionRequest = ApiSchema<'UpdateSubscriptionRequest'>;
 export type UpdateVerifiedNextDueRequest = ApiSchema<'UpdateVerifiedNextDueRequest'>;
+export type BillingCycle = ApiSchema<'BillingCycle'>;
 
 export function getSubscriptionDueSummary() {
   return browserApiFetch<ReadonlyArray<SubscriptionDueSummaryDto>>(
     '/api/v1/billing/subscriptions/due-summary'
+  );
+}
+
+export function getSubscriptionById(subscriptionId: string) {
+  return browserApiFetch<SubscriptionDueSummaryDto>(
+    `/api/v1/billing/subscriptions/${encodeURIComponent(subscriptionId)}`
   );
 }
 
@@ -17,6 +26,17 @@ export function createSubscription(payload: CreateSubscriptionRequest) {
     body: payload,
     idempotencyPrefix: 'sub-create'
   });
+}
+
+export function updateSubscription(subscriptionId: string, payload: UpdateSubscriptionRequest) {
+  return browserApiFetch<SubscriptionUpdatedDto>(
+    `/api/v1/billing/subscriptions/${encodeURIComponent(subscriptionId)}`,
+    {
+      method: 'PUT',
+      body: payload,
+      idempotencyPrefix: 'sub-update'
+    }
+  );
 }
 
 export function updateVerifiedNextDue(

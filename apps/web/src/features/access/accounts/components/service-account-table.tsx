@@ -7,6 +7,7 @@ import { VerificationStatusBadge } from '@/components/status/verification-status
 import { Button } from '@/components/ui/button';
 import type { ServiceAccountDto } from '../api/service-accounts.client';
 import { CreateServiceAccountModal } from './create-service-account-modal';
+import { EditServiceAccountModal } from './edit-service-account-modal';
 import { ProviderVerificationModal } from './provider-verification-modal';
 
 export interface ServiceAccountTableProps {
@@ -17,6 +18,7 @@ export interface ServiceAccountTableProps {
 export function ServiceAccountTable({ initialAccounts, defaultServiceId }: ServiceAccountTableProps) {
   const [accounts, setAccounts] = useState<ReadonlyArray<ServiceAccountDto>>(initialAccounts);
   const [verifyTarget, setVerifyTarget] = useState<ServiceAccountDto | null>(null);
+  const [editTarget, setEditTarget] = useState<ServiceAccountDto | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
 
   return (
@@ -63,13 +65,22 @@ export function ServiceAccountTable({ initialAccounts, defaultServiceId }: Servi
             key: 'actions',
             header: 'Actions',
             render: (a) => (
-              <Button
-                type="button"
-                aria-label={`Verify provider status for ${a.accountIdentifier}`}
-                onClick={() => setVerifyTarget(a)}
-              >
-                Verify Provider
-              </Button>
+              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <Button
+                  type="button"
+                  aria-label={`Edit details and vault reference for ${a.accountIdentifier}`}
+                  onClick={() => setEditTarget(a)}
+                >
+                  Edit / Rotate Vault
+                </Button>
+                <Button
+                  type="button"
+                  aria-label={`Verify provider status for ${a.accountIdentifier}`}
+                  onClick={() => setVerifyTarget(a)}
+                >
+                  Verify Provider
+                </Button>
+              </div>
             )
           }
         ]}
@@ -88,6 +99,27 @@ export function ServiceAccountTable({ initialAccounts, defaultServiceId }: Servi
           )
         }
       />
+
+      {editTarget ? (
+        <EditServiceAccountModal
+          account={editTarget}
+          onClose={() => setEditTarget(null)}
+          onUpdated={(updated) =>
+            setAccounts((prev) =>
+              prev.map((a) =>
+                a.id === updated.id
+                  ? {
+                      ...a,
+                      displayLabel: updated.displayLabel,
+                      credentialVaultRef: updated.credentialVaultRef,
+                      rowVersion: updated.rowVersion
+                    }
+                  : a
+              )
+            )
+          }
+        />
+      ) : null}
 
       <CreateServiceAccountModal
         open={isCreateOpen}
