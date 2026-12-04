@@ -6,6 +6,17 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-05
+
+### Added
+- **Governance Audit Detail, Record Versions & Outbox DLQ (`apps/api` + `apps/web`)**: Added `GET /api/v1/governance/audit/events/{auditEventId}`, `GET /api/v1/governance/safe-restore/versions`, `GET /api/v1/governance/outbox/dead-letters`, and ambient-transaction `POST /api/v1/governance/outbox/dead-letters/{outboxMessageId}/replay` (enforcing a manual replay cap of 3 successful replays), wired into `AuditEventDetailDrawer`, a live Record Version History picker (removing the hardcoded placeholder UUID), and `/governance/outbox`.
+- **Notifications Inbox Operations (`apps/api` + `apps/web`)**: Added dedicated `POST /api/v1/notifications/{notificationId}/dismiss` and actor-scoped `POST /api/v1/notifications/read-all` (atomic `ExecuteUpdateAsync` incrementing `RowVersion` and audit timestamps) and wired both into `NotificationList` and `NotificationCenterPopover`.
+- **Outbox-Isolated Reporting Google Sheets Export (`apps/api` + `apps/web`)**: Added `POST /api/v1/reporting/exports/sheet` (`dryRun: true` synchronous local count; `dryRun: false` stages `ReportingExportRequestedDomainEvent` inside Stage 8 with zero external HTTP I/O inside DB locks), registered the 13th `IOutboxEventHandler` (`ReportingExportRequestedOutboxHandler`), and mounted `SheetExportCard` on `/reporting`.
+
+### Migration & Rollback Notes
+- **Database Migrations**: None required for `v1.5.0`. Run `--seed-permissions` in target environments to ensure all Wave B `PermissionCatalog` codes are present.
+- **Rollback Target**: Verified `v1.4.0` (`52ede55`) / `v1.3.2` (`7a88c09`).
+
 ## [1.4.0] - 2026-12-05
 
 ### Added
