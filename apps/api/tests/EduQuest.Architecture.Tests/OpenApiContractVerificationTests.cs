@@ -39,6 +39,11 @@ public sealed class OpenApiContractVerificationTests
         Assert.True(doc.RootElement.TryGetProperty("openapi", out var versionProp));
         Assert.StartsWith("3.", versionProp.GetString(), StringComparison.Ordinal);
 
+        if (doc.RootElement.TryGetProperty("servers", out var serversProp))
+        {
+            Assert.Empty(serversProp.EnumerateArray());
+        }
+
         var paths = doc.RootElement.GetProperty("paths");
         Assert.True(paths.TryGetProperty("/health/live", out _));
         Assert.True(paths.TryGetProperty("/health/ready", out _));

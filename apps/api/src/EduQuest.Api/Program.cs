@@ -33,7 +33,14 @@ builder.Host.UseDefaultServiceProvider((_, options) =>
 });
 
 builder.Services.AddProblemDetails();
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options =>
+{
+    options.AddDocumentTransformer((document, _, _) =>
+    {
+        document.Servers?.Clear();
+        return Task.CompletedTask;
+    });
+});
 builder.Services.AddEduQuestApplication();
 builder.Services.AddEduQuestInfrastructure(builder.Configuration);
 if (isOpenApiExport)

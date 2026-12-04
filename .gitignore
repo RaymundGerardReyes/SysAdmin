@@ -16,3 +16,6 @@ playwright-report/
 *.pfx
 *.zip
 google-service-account.json
+
+# TypeScript incremental build caches
+*.tsbuildinfo
