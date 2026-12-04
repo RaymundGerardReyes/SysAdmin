@@ -1,13 +1,10 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { UnderstandableErrorSummary } from '@/components/forms/understandable-error-summary';
 import { DataTable } from '@/components/tables/data-table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { ModalDialog } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { AccessibleField } from '@/components/forms/accessible-field';
-import { UnderstandableErrorSummary } from '@/components/forms/understandable-error-summary';
 import { ApiClientError } from '@/lib/api/browser-client';
 import { translateProblemDetails, type TranslatedUiError } from '@/lib/api/error-translator';
 import {
@@ -17,12 +14,14 @@ import {
   revokeUserSessions,
   type ApplicationUserSummaryDto
 } from '../api/users.client';
+import {
+  UserSecurityActionModal,
+  type UserSecurityActionMode
+} from './user-security-action-modal';
 
 export interface ApplicationUserTableProps {
   readonly initialUsers: ReadonlyArray<ApplicationUserSummaryDto>;
 }
-
-type UserSecurityActionMode = 'revoke' | 'disable' | 'reactivate';
 
 export function ApplicationUserTable({ initialUsers }: ApplicationUserTableProps) {
   const [users, setUsers] = useState<ReadonlyArray<ApplicationUserSummaryDto>>(initialUsers);
@@ -113,13 +112,6 @@ export function ApplicationUserTable({ initialUsers }: ApplicationUserTableProps
       setIsSubmitting(false);
     }
   };
-
-  const modalTitle =
-    actionMode === 'disable'
-      ? 'Emergency Disable User'
-      : actionMode === 'reactivate'
-        ? 'Reactivate Application User'
-        : 'Revoke Active Sessions';
 
   return (
     <div>
@@ -212,43 +204,19 @@ export function ApplicationUserTable({ initialUsers }: ApplicationUserTableProps
         ]}
       />
 
-      <ModalDialog
-        open={selectedUser !== null}
-        title={modalTitle}
-        description={selectedUser ? `Target account: ${selectedUser.email}` : undefined}
-        onClose={() => {
-          if (!isSubmitting) setSelectedUser(null);
+      <UserSecurityActionModal
+        user={selectedUser}
+        actionMode={actionMode}
+        auditReason={auditReason}
+        reasonError={reasonError}
+        isSubmitting={isSubmitting}
+        onAuditReasonChange={(val) => {
+          setAuditReason(val);
+          if (reasonError) setReasonError(null);
         }}
-      >
-        <form onSubmit={handleConfirm}>
-          <AccessibleField id="identity-audit-reason" label="Audit Reason" error={reasonError} required>
-            {(ariaProps) => (
-              <Input
-                {...ariaProps}
-                name="auditReason"
-                value={auditReason}
-                onChange={(e) => {
-                  setAuditReason(e.target.value);
-                  if (reasonError) setReasonError(null);
-                }}
-                required
-              />
-            )}
-          </AccessibleField>
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
-            <Button type="button" autoFocus disabled={isSubmitting} onClick={() => setSelectedUser(null)}>
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              variant={actionMode === 'disable' ? 'danger' : 'primary'}
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? 'Applying...' : 'Confirm Audited Action'}
-            </Button>
-          </div>
-        </form>
-      </ModalDialog>
+        onClose={() => setSelectedUser(null)}
+        onConfirm={handleConfirm}
+      />
     </div>
   );
 }
