@@ -1,0 +1,51 @@
+---
+name: eduquest-slice-release
+description: >-
+  Use this skill when closing an EduQuest full-stack slice, exporting OpenAPI
+  specs and TypeScript types, checking EF Core model drift, verifying
+  .NET/Next.js/GAS gates, bumping SemVer 2.0.0 in VERSION/CHANGELOG.md/package.json,
+  or cutting an annotated vX.Y.Z release tag.
+---
+
+# EduQuest Full-Stack Slice Release Runbook
+
+## 1. Script Permissions & LF Hygiene (MINGW64 Bash)
+```bash
+set -euo pipefail
+git ls-files '*.sh' '.githooks/*' | xargs -r git update-index --chmod=+x
+```
+
+## 2. .NET Release Build, Absolute-Path OpenAPI Export, Architecture Tests & EF Drift (MINGW64 Bash)
+```bash
+set -euo pipefail
+SHA="$(git rev-parse --short=7 HEAD)"
+OPENAPI_OUT="$(cygpath -w "$(pwd)/apps/api/openapi/eduquest-api.v1.json")"
+dotnet build apps/api/src/EduQuest.Api/EduQuest.Api.csproj -c Release -p:CI=true -p:SourceRevisionId="$SHA"
+dotnet build apps/api/src/EduQuest.Migrations/EduQuest.Migrations.csproj -c Release -p:CI=true -p:SourceRevisionId="$SHA"
+dotnet build apps/api/tests/EduQuest.Architecture.Tests/EduQuest.Architecture.Tests.csproj -c Release -p:CI=true -p:SourceRevisionId="$SHA"
+dotnet run --project apps/api/src/EduQuest.Api/EduQuest.Api.csproj -c Release --no-build -- --export-openapi "$OPENAPI_OUT"
+dotnet test apps/api/tests/EduQuest.Architecture.Tests/EduQuest.Architecture.Tests.csproj -c Release --no-build
+dotnet ef migrations has-pending-model-changes --project apps/api/src/EduQuest.Migrations/EduQuest.Migrations.csproj --startup-project apps/api/src/EduQuest.Api/EduQuest.Api.csproj --configuration Release --no-build
+```
+
+## 3. Web Parity, TypeScript, Vitest, Playwright Discovery & Next.js Build (MINGW64 Bash)
+```bash
+set -euo pipefail
+pnpm --dir apps/web install --frozen-lockfile
+pnpm --dir apps/web run generate:openapi
+pnpm --dir apps/web run check:openapi
+pnpm --dir apps/web run typecheck
+pnpm --dir apps/web run test
+pnpm --dir apps/web exec playwright test --list
+pnpm --dir apps/web run build
+git checkout -- apps/web/tsconfig.tsbuildinfo 2>/dev/null || true
+```
+
+## 4. Secret Guard, Integration Tests, SemVer Sync & Tagging
+```bash
+set -euo pipefail
+bash security/scanners/dotenvx-precommit-guard.sh --ci
+bash infra/scripts/run-integration-tests.sh
+git ls-files --error-unmatch Runtime.md >/dev/null 2>&1 || rm -f Runtime.md
+```
+Sync VERSION (`./infra/scripts/bump-version.sh <X.Y.Z>`), `apps/web/package.json`, and `CHANGELOG.md`, commit `chore(release): prepare v<X.Y.Z>` on `SystemAdmin-Internal`, tag `v<X.Y.Z>`, and push branch before tag.
