@@ -6,6 +6,20 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-03
+
+### Fixed
+- **Command Pipeline & Concurrency (`apps/api`)**: Prevented `IdempotencyBehavior` from releasing an in-progress lease after a committed inner transaction if `MarkCompletedAsync` fails, and eliminated phantom `RowVersion + 1` drift on no-op updates across `DepartmentCommands`, `AccessWaveAFeatures`, and `BillingWaveAFeatures`.
+- **Department Hierarchy Integrity (`apps/api`)**: Added parent existence, active-status, and circular hierarchy (`DEPARTMENT_HIERARCHY_CYCLE`) validation to `UpdateDepartmentHandler`.
+- **Identity & Core Web Wiring (`apps/web`)**: Replaced the single-user `/sessions/current` stub on `/identity/users` with live `GET /api/v1/identity/users`, fixed the `Active` status badge check in `ApplicationUserTable`, wired `SignOutButton` and BFF cookie clearing for `POST /api/v1/identity/sessions/current/sign-out`, wired `DELETE /api/v1/core/departments/{id}/head`, added double-submit protection and error surfacing to Core forms, and added unit regression tests.
+
+### Security
+- **Fail-Closed Auth & Trace Propagation (`apps/api`, `apps/web`)**: Hardened `ServerAuthorizationService` to fail closed on missing, revoked, or expired `SessionId` without falling back to `actorId`/email; added out-of-band `Denied` audit recording in `ServerAuthorizationCommandBehavior` (preserving the locked 6-behavior pipeline order); and propagated `X-Correlation-Id` upstream in Next.js `middleware.ts`.
+
+### Migration & Rollback Notes
+- **Database Migrations**: None required for `v1.3.1`.
+- **Previous Stable Baseline / Rollback Target**: `v1.3.0` (`dac9238`).
+
 ## [1.3.0] - 2026-12-01
 
 ### Added
