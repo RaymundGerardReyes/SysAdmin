@@ -39,3 +39,30 @@ jobs:
       - run: pnpm --dir apps/web run typecheck
       - run: pnpm --dir apps/web run test
       - run: pnpm --dir apps/web run build
+
+  web-playwright-e2e:
+    needs: web-typecheck-vitest-build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.11.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: apps/web/pnpm-lock.yaml
+      - run: pnpm --dir apps/web install --frozen-lockfile
+      - run: pnpm --dir apps/web exec playwright install --with-deps chromium
+      - run: pnpm --dir apps/web run build
+      - name: Run Playwright E2E & WCAG A11y suite against live Next.js server
+        run: |
+          pnpm --dir apps/web run start -- -H 127.0.0.1 -p 3000 > next-e2e.log 2>&1 &
+          NEXT_PID=$!
+          trap "kill $NEXT_PID || true" EXIT
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:3000/api/health >/dev/null; then break; fi
+            sleep 1
+          done
+          PLAYWRIGHT_BASE_URL=http://127.0.0.1:3000 pnpm --dir apps/web exec playwright test

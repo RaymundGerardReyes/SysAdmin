@@ -105,9 +105,7 @@ public sealed class ChangeSetAuditCollector
             long postSaveRowVersion = 1;
             if (entry.Entity is IOptimisticConcurrency concurrent)
             {
-                postSaveRowVersion = entry.State == EntityState.Modified
-                    ? concurrent.RowVersion + 1
-                    : concurrent.RowVersion;
+                postSaveRowVersion = concurrent.RowVersion;
                 snapshotMap["RowVersion"] = postSaveRowVersion;
             }
 

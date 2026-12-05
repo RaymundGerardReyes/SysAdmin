@@ -6,6 +6,22 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-05
+
+### Added
+- **OpenAPI Contract Hardening (`EduQuest.Api`)**: Added `OpenApiContractHardeningTransformer` marking `Idempotency-Key` required on all mutation endpoints and declaring global `400`/`401`/`403` `ProblemDetails` responses across `/api/v1/*`.
+- **Database OpenTelemetry Instrumentation (`EduQuest.Infrastructure`)**: Added `Npgsql.OpenTelemetry` (`10.0.2`) and `OpenTelemetry.Instrumentation.EntityFrameworkCore` (`1.21.0-beta.2`) to distributed tracing and metrics in `OpenTelemetryConfiguration`.
+- **CI Live Playwright E2E Gate (`.github/workflows`)**: Added `web-playwright-e2e` job in `ci-shift-left-quality-gate.yml` running Playwright E2E and WCAG accessibility specs against the built Next.js server.
+- **Regression Coverage**: Added `V190RegressionTests.cs` covering malformed JSON `400 BAD_HTTP_REQUEST`, non-dangling `Location` headers, and post-interceptor audit timestamps.
+
+### Fixed
+- **Edge Error Handling & Location Headers (`EduQuest.Api` + `apps/web`)**: Enabled `RouteHandlerOptions.ThrowOnBadRequest = true` so malformed payloads return structured RFC 9457 `ProblemDetails` (`400 BAD_HTTP_REQUEST`) in Staging/Production, mapped `FluentValidation.ValidationException` (`400 VALIDATION_FAILED`) in `UnderstandableExceptionMiddleware`, aligned `ProblemDetailsError.errors` in `domain.types.ts`, and fixed 4 dangling `Results.Created` `Location` URIs (`AccessAssignments`, `Payments`, `ResourcePolicies`, `Roles`).
+- **Post-Interceptor Audit Timestamps (`EduQuest.Infrastructure`)**: Moved change-set capture into `ChangeSetAuditCaptureInterceptor` after `AuditableEntityInterceptor` and `OptimisticConcurrencyInterceptor` so `RecordVersion` snapshots and `AuditChange` records contain real `CreatedAtUtc`/`UpdatedAtUtc` timestamps and exact post-save `RowVersion`.
+
+### Migration & Rollback Notes
+- **Database Migrations**: None required for `v1.9.0` (inherits `v1.8.0` schema).
+- **Rollback Target**: Verified `v1.8.1` (`c4e1407`) / `v1.8.0` (`044c451`).
+
 ## [1.8.1] - 2026-12-05
 
 ### Fixed

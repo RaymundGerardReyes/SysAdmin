@@ -71,7 +71,7 @@ public static class PaymentEndpoints
 
             return result.ToHttpResult(
                 actorContext.CorrelationId,
-                created => Results.Created($"/api/v1/billing/payments/{created.Id}", created));
+                created => Results.Created($"/api/v1/billing/payments?subscriptionId={body.SubscriptionId}", created));
         })
         .WithName("RecordPaymentTransaction")
         .Produces<PaymentRecordedDto>(StatusCodes.Status201Created)
@@ -95,7 +95,7 @@ public static class PaymentEndpoints
 
             return result.ToHttpResult(
                 actorContext.CorrelationId,
-                created => Results.Created($"/api/v1/billing/payments/{created.VoidEntryId}", created));
+                created => Results.Created("/api/v1/billing/payments", created));
         })
         .WithName("VoidPaymentTransaction")
         .Produces<PaymentVoidedDto>(StatusCodes.Status201Created)

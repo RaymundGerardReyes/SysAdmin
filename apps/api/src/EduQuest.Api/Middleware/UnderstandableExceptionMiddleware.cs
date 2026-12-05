@@ -2,6 +2,7 @@ using System.Text.Json;
 using EduQuest.Application.Abstractions.Persistence;
 using EduQuest.Application.Abstractions.Security;
 using EduQuest.Domain.Common;
+using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EduQuest.Api.Middleware;
@@ -39,6 +40,20 @@ public sealed class UnderstandableExceptionMiddleware(
 
         var (statusCode, errorCode, title, detail, logAsError) = ex switch
         {
+            BadHttpRequestException => (
+                StatusCodes.Status400BadRequest,
+                "BAD_HTTP_REQUEST",
+                "Bad Request",
+                "The HTTP request payload or query parameters are malformed.",
+                false),
+
+            ValidationException => (
+                StatusCodes.Status400BadRequest,
+                "VALIDATION_FAILED",
+                "Validation Failed",
+                "One or more validation errors occurred.",
+                false),
+
             DomainException domainEx => (
                 StatusCodes.Status422UnprocessableEntity,
                 domainEx.Code,
@@ -102,6 +117,12 @@ public sealed class UnderstandableExceptionMiddleware(
         };
         problem.Extensions["errorCode"] = errorCode;
         problem.Extensions["correlationId"] = effectiveCorrelationId;
+        if (ex is ValidationException validationEx)
+        {
+            problem.Extensions["errors"] = validationEx.Errors
+                .GroupBy(e => e.PropertyName)
+                .ToDictionary(g => g.Key, g => g.Select(e => e.ErrorMessage).Distinct().ToArray());
+        }
 
         context.Response.Clear();
         context.Response.StatusCode = statusCode;

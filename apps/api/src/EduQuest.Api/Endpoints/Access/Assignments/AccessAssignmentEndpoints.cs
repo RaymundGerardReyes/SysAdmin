@@ -70,7 +70,7 @@ public static class AccessAssignmentEndpoints
 
             return result.ToHttpResult(
                 actorContext.CorrelationId,
-                created => Results.Created($"/api/v1/access/assignments/{created.AssignmentId}", created));
+                created => Results.Created($"/api/v1/access/assignments/by-service/{created.ServiceId}", created));
         })
         .WithName("GrantEmployeeAccess")
         .Produces<EmployeeAccessGrantedDto>(StatusCodes.Status201Created)

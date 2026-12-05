@@ -74,6 +74,7 @@ public static class DependencyInjection
         // Register the 4 EF Core interceptors in exact non-overlapping order: 10a -> 10b -> 10c -> 10d.
         services.AddScoped<AuditableEntityInterceptor>();
         services.AddScoped<OptimisticConcurrencyInterceptor>();
+        services.AddScoped<ChangeSetAuditCaptureInterceptor>();
         services.AddScoped<SecretRedactionAuditInterceptor>();
         services.AddScoped<DomainEventOutboxInterceptor>();
 
@@ -89,6 +90,7 @@ public static class DependencyInjection
             options.AddInterceptors(
                 sp.GetRequiredService<AuditableEntityInterceptor>(),
                 sp.GetRequiredService<OptimisticConcurrencyInterceptor>(),
+                sp.GetRequiredService<ChangeSetAuditCaptureInterceptor>(),
                 sp.GetRequiredService<SecretRedactionAuditInterceptor>(),
                 sp.GetRequiredService<DomainEventOutboxInterceptor>());
         });

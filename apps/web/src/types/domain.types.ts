@@ -10,6 +10,7 @@ export interface ProblemDetailsError {
   readonly detail: string;
   readonly errorCode: string;
   readonly correlationId: string;
+  readonly errors?: Record<string, ReadonlyArray<string>>;
   readonly fieldErrors?: Record<string, ReadonlyArray<string>>;
 }
 

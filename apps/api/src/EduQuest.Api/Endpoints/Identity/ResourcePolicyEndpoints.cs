@@ -57,7 +57,7 @@ public static partial class UserAndAccessControlEndpoints
                 ct);
             return result.ToHttpResult(
                 actorContext.CorrelationId,
-                dto => Results.Created($"/api/v1/identity/resource-policies/{dto.Id}", dto));
+                dto => Results.Created($"/api/v1/identity/resource-policies?userId={body.ApplicationUserId}", dto));
         })
         .WithName("CreateResourcePolicy")
         .Produces<ResourcePolicyDto>(StatusCodes.Status201Created);

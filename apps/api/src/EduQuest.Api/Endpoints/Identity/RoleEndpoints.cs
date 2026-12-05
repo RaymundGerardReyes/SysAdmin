@@ -46,7 +46,7 @@ public static partial class UserAndAccessControlEndpoints
                 ct);
             return result.ToHttpResult(
                 actorContext.CorrelationId,
-                dto => Results.Created($"/api/v1/identity/roles/{dto.Id}", dto));
+                dto => Results.Created("/api/v1/identity/roles", dto));
         })
         .WithName("CreateRole")
         .Produces<RoleCreatedDto>(StatusCodes.Status201Created)

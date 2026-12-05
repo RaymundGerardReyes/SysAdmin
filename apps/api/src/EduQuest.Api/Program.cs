@@ -8,6 +8,7 @@ using EduQuest.Api.Endpoints.Identity;
 using EduQuest.Api.Endpoints.Migration;
 using EduQuest.Api.Endpoints.Notifications;
 using EduQuest.Api.Endpoints.Reporting;
+using EduQuest.Api.Extensions;
 using EduQuest.Api.Middleware;
 using EduQuest.Application;
 using EduQuest.Infrastructure;
@@ -33,6 +34,7 @@ builder.Host.UseDefaultServiceProvider((_, options) =>
 });
 
 builder.Services.AddProblemDetails();
+builder.Services.Configure<Microsoft.AspNetCore.Routing.RouteHandlerOptions>(o => o.ThrowOnBadRequest = true);
 builder.Services.AddOpenApi(options =>
 {
     options.AddDocumentTransformer((document, _, _) =>
@@ -40,6 +42,7 @@ builder.Services.AddOpenApi(options =>
         document.Servers?.Clear();
         return Task.CompletedTask;
     });
+    options.AddOperationTransformer(OpenApiContractHardeningTransformer.TransformAsync);
 });
 builder.Services.AddEduQuestApplication();
 builder.Services.AddEduQuestInfrastructure(builder.Configuration);

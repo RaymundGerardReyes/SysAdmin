@@ -79,7 +79,6 @@ public sealed class UnitOfWork(
     {
         try
         {
-            auditCollector.CapturePendingChanges(dbContext);
             return await dbContext.SaveChangesAsync(ct);
         }
         catch (DbUpdateConcurrencyException ex)
