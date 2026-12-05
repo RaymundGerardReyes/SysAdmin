@@ -6,6 +6,15 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [1.8.1] - 2026-12-05
+
+### Fixed
+- **Web Regression Test Matcher (`apps/web`)**: Replaced unescaped `(s)` regex literal in `v180-ui-surfaces.unit.test.tsx` with an exact-false substring assertion so all 54/54 Vitest checks and 21/21 PostgreSQL integration tests pass.
+
+### Migration & Rollback Notes
+- **Database Migrations**: None (inherits `v1.8.0` schema).
+- **Rollback Target**: Verified `v1.8.0` (`044c451`) / `v1.7.1` (`075e67c`).
+
 ## [1.8.0] - 2026-12-05
 
 ### Added

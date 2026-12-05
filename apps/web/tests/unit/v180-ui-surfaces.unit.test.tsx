@@ -88,7 +88,7 @@ describe('v1.8.0 newly wired UI action surfaces', () => {
     render(<EvaluateDueSweepButton />);
     fireEvent.click(screen.getByRole('button', { name: /Run Due-Date Sweep Now/i }));
 
-    await waitFor(() => expect(screen.getByText(/inspected 14 subscription(s), created 3 alert(s), skipped 2 duplicate(s)/i)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('inspected 14 subscription(s), created 3 alert(s), skipped 2 duplicate(s)', { exact: false })).toBeInTheDocument());
   });
 
   it('AccessAssignmentMatrix renders real externalAccountStatus instead of hardcoded Active', () => {
