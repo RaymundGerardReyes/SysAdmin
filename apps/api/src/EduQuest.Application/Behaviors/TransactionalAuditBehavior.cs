@@ -22,7 +22,7 @@ public sealed class TransactionalAuditBehavior<TCommand, TResponse>(
     {
         var auditContext = new CommandAuditContext(
             CommandName: command.CommandName,
-            IdempotencyKey: command.IdempotencyKey,
+            IdempotencyKey: NormalizeKey(command.IdempotencyKey),
             AuditReason: command.AuditReason,
             TargetEntityType: command.TargetEntityType,
             TargetEntityId: command.TargetEntityId,
@@ -69,12 +69,19 @@ public sealed class TransactionalAuditBehavior<TCommand, TResponse>(
             await TryRecordFailureAuditAsync(auditContext, "Failed", ex.Code, ex.Message);
             throw;
         }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
         catch (Exception ex)
         {
             await TryRecordFailureAuditAsync(auditContext, "Failed", "UNHANDLED_EXCEPTION", ex.GetType().Name);
             throw;
         }
     }
+
+    private static string NormalizeKey(string? k) =>
+        string.IsNullOrWhiteSpace(k) ? string.Empty : (k.Trim() is { Length: > 128 } s ? s[..128] : k.Trim());
 
     private async Task TryRecordFailureAuditAsync(
         CommandAuditContext context,

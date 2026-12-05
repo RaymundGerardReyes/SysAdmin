@@ -53,7 +53,7 @@ public sealed class GovernanceBackboneIntegrationTests(PostgresTestFixture fixtu
             var db = scope.ServiceProvider.GetRequiredService<EduQuestDbContext>();
             await db.Database.EnsureCreatedAsync();
 
-            var suffix = Guid.CreateVersion7().ToString("N")[..6].ToUpperInvariant();
+            var suffix = Guid.NewGuid().ToString("N")[..6].ToUpperInvariant();
             var admin = ApplicationUser.Create(UserBusinessId.Create($"USR-G{suffix}"), $"gov-{suffix}@eduquest.internal", "Gov Admin");
             var target = ApplicationUser.Create(UserBusinessId.Create($"USR-T{suffix}"), $"target-{suffix}@eduquest.internal", "Modified Name");
             var role = Role.Create($"GOVADMIN_{suffix}", "Governance Admin", "Full governance access");

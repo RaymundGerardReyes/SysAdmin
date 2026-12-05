@@ -14,6 +14,8 @@ function mapDiffStatus(code: number): DiffFieldViewModel['statusLabel'] {
     case 2:
       return 'ConflictModifiedSinceTarget';
     case 3:
+      return 'MissingInTargetVersion';
+    case 4:
       return 'ProtectedImmutable';
     default:
       return 'Unchanged';

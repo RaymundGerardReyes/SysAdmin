@@ -1,13 +1,16 @@
 using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using EduQuest.Application.Abstractions.Messaging;
 using EduQuest.Application.Abstractions.Persistence;
+using EduQuest.Application.Abstractions.Security;
 using EduQuest.Domain.Common;
 
 namespace EduQuest.Application.Behaviors;
 
 public sealed class IdempotencyBehavior<TCommand, TResponse>(
-    IIdempotencyStore idempotencyStore)
+    IIdempotencyStore idempotencyStore,
+    ICurrentActorContext actorContext)
     : ICommandBehavior<TCommand, TResponse>
     where TCommand : IControlledCommand<TResponse>
 {
@@ -28,10 +31,11 @@ public sealed class IdempotencyBehavior<TCommand, TResponse>(
                     "An Idempotency-Key header is required for state-changing operations."));
         }
 
+        var scopedKey = ComputeScopedKey(actorContext.ActorId, command.IdempotencyKey);
         var payloadHash = ComputeDeterministicHash(command);
 
         var begin = await idempotencyStore.TryBeginAsync(
-            command.IdempotencyKey,
+            scopedKey,
             command.CommandName,
             payloadHash,
             DefaultLeaseDuration,
@@ -60,13 +64,23 @@ public sealed class IdempotencyBehavior<TCommand, TResponse>(
                             "The recorded idempotent response could not be replayed."));
                 }
 
-                var replayed = JsonSerializer.Deserialize<TResponse>(begin.CachedResponseJson, SerializerOptions);
-                return replayed is not null
-                    ? Result<TResponse>.Success(replayed)
-                    : Result<TResponse>.Failure(
+                try
+                {
+                    var replayed = JsonSerializer.Deserialize<TResponse>(begin.CachedResponseJson, SerializerOptions);
+                    return replayed is not null
+                        ? Result<TResponse>.Success(replayed)
+                        : Result<TResponse>.Failure(
+                            Error.Unexpected(
+                                "IDEMPOTENCY_REPLAY_DESERIALIZATION_FAILED",
+                                "Failed to reconstruct the previously completed response."));
+                }
+                catch (JsonException)
+                {
+                    return Result<TResponse>.Failure(
                         Error.Unexpected(
-                            "IDEMPOTENCY_REPLAY_DESERIALIZATION_FAILED",
-                            "Failed to reconstruct the previously completed response."));
+                            "IDEMPOTENCY_REPLAY_CORRUPTED",
+                            "The recorded idempotent response could not be replayed."));
+                }
 
             case IdempotencyBeginStatus.Acquired:
                 break;
@@ -86,7 +100,7 @@ public sealed class IdempotencyBehavior<TCommand, TResponse>(
                 commandSucceeded = true;
                 var serialized = JsonSerializer.Serialize(result.Value, SerializerOptions);
                 await idempotencyStore.MarkCompletedAsync(
-                    command.IdempotencyKey,
+                    scopedKey,
                     command.CommandName,
                     serialized,
                     CancellationToken.None);
@@ -95,7 +109,7 @@ public sealed class IdempotencyBehavior<TCommand, TResponse>(
             {
                 // Release lease on business/concurrency failure so callers can resolve and retry cleanly.
                 await idempotencyStore.ReleaseAsync(
-                    command.IdempotencyKey,
+                    scopedKey,
                     command.CommandName,
                     CancellationToken.None);
             }
@@ -108,14 +122,28 @@ public sealed class IdempotencyBehavior<TCommand, TResponse>(
             // keeping the InProgress lease prevents immediate duplicate execution on client retry.
             if (!commandSucceeded)
             {
-                await idempotencyStore.ReleaseAsync(
-                    command.IdempotencyKey,
-                    command.CommandName,
-                    CancellationToken.None);
+                try
+                {
+                    await idempotencyStore.ReleaseAsync(
+                        scopedKey,
+                        command.CommandName,
+                        CancellationToken.None);
+                }
+                catch
+                {
+                    // Never mask the original command exception if lease release fails.
+                }
             }
 
             throw;
         }
+    }
+
+    private static string ComputeScopedKey(string? actorId, string idempotencyKey)
+    {
+        var scope = string.IsNullOrWhiteSpace(actorId) ? "anonymous" : actorId.Trim().ToLowerInvariant();
+        var bytes = Encoding.UTF8.GetBytes($"{scope}\0{idempotencyKey.Trim()}");
+        return Convert.ToHexString(SHA256.HashData(bytes));
     }
 
     private static string ComputeDeterministicHash(TCommand command)

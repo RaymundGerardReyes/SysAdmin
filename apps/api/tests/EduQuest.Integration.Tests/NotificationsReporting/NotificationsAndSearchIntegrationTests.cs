@@ -41,7 +41,7 @@ public sealed class NotificationsAndSearchIntegrationTests(PostgresTestFixture f
             });
         });
 
-        var suffix = Guid.CreateVersion7().ToString("N")[..6].ToUpperInvariant();
+        var suffix = Guid.NewGuid().ToString("N")[..6].ToUpperInvariant();
         using (var scope = factory.Services.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<EduQuestDbContext>();

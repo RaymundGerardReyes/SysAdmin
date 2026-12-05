@@ -24,7 +24,7 @@ public sealed class WaveACBusinessGuardsIntegrationTests(PostgresTestFixture fix
     [Fact]
     public async Task RbacEscalation_LastSuperAdmin_SelfSignOut_AndCaseInsensitiveNotificationScope_ShouldEnforceGuards()
     {
-        var suffix = Guid.CreateVersion7().ToString("N")[..6].ToUpperInvariant();
+        var suffix = Guid.NewGuid().ToString("N")[..6].ToUpperInvariant();
         var cfStub = new StaticGuardJwtValidator();
 
         await using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
@@ -121,7 +121,7 @@ public sealed class WaveACBusinessGuardsIntegrationTests(PostgresTestFixture fix
         }
 
         // 2. Case-insensitive DB role hydration + notification scope match ("GOVERNANCEADMIN" sees "GovernanceAdmin")
-        var inbox = await govClient.GetFromJsonAsync<NotificationInboxPageDto>("/api/v1/notifications/inbox?limit=25");
+        var inbox = await govClient.GetFromJsonAsync<NotificationInboxPageDto>("/api/v1/notifications?limit=25");
         Assert.NotNull(inbox);
         Assert.Contains(inbox!.Page.Items, n => n.Title == $"Gov Case Test {suffix}");
 

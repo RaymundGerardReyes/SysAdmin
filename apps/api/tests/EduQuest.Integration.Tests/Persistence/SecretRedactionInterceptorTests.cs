@@ -53,6 +53,57 @@ public sealed class SecretRedactionInterceptorTests(PostgresTestFixture fixture)
         Assert.Contains("[REDACTED]", persisted.Notes, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task SecretRedactionAuditInterceptor_ShouldPreserveValidVaultReferences_WhileScrubbingRawSecrets()
+    {
+        await using (var createCmd = fixture.DataSource.CreateCommand("""
+            CREATE TABLE IF NOT EXISTS governance.redaction_probe (
+                id uuid PRIMARY KEY,
+                payload_json text NOT NULL,
+                notes text NOT NULL
+            );
+            TRUNCATE TABLE governance.redaction_probe;
+            """))
+        {
+            await createCmd.ExecuteNonQueryAsync();
+        }
+
+        var options = new DbContextOptionsBuilder<GovernanceProbeDbContext>()
+            .UseNpgsql(fixture.DataSource)
+            .AddInterceptors(new SecretRedactionAuditInterceptor())
+            .Options;
+
+        var validId = Guid.CreateVersion7();
+        var rawSecretId = Guid.CreateVersion7();
+
+        await using (var writeDb = new GovernanceProbeDbContext(options))
+        {
+            writeDb.Probes.AddRange(
+                new GovernanceProbeEntity
+                {
+                    Id = validId,
+                    PayloadJson = """{"CredentialVaultRef":"dotenvx://SVC_GITHUB_TOKEN","DisplayLabel":"GitHub"}""",
+                    Notes = """{"CredentialVaultRef":null}"""
+                },
+                new GovernanceProbeEntity
+                {
+                    Id = rawSecretId,
+                    PayloadJson = """{"CredentialVaultRef":"raw-leaked-password-123!","DisplayLabel":"Bad"}""",
+                    Notes = "clean"
+                });
+            await writeDb.SaveChangesAsync();
+        }
+
+        await using var readDb = new GovernanceProbeDbContext(options);
+        var validRow = await readDb.Probes.AsNoTracking().SingleAsync(x => x.Id == validId);
+        var badRow = await readDb.Probes.AsNoTracking().SingleAsync(x => x.Id == rawSecretId);
+
+        Assert.Contains("\"CredentialVaultRef\":\"dotenvx://SVC_GITHUB_TOKEN\"", validRow.PayloadJson, StringComparison.Ordinal);
+        Assert.Contains("\"CredentialVaultRef\":null", validRow.Notes, StringComparison.Ordinal);
+        Assert.DoesNotContain("raw-leaked-password-123!", badRow.PayloadJson, StringComparison.Ordinal);
+        Assert.Contains("\"CredentialVaultRef\":\"[REDACTED]\"", badRow.PayloadJson, StringComparison.Ordinal);
+    }
+
     private sealed class GovernanceProbeEntity
     {
         public Guid Id { get; init; }

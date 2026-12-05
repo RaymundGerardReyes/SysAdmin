@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { ApiClientError } from '@/lib/api/browser-client';
 import type { TranslatedUiError } from '@/lib/api/error-translator';
+import { NOTIFICATION_SEVERITY_OPTIONS, NOTIFICATION_TRIGGER_OPTIONS } from '@/lib/enums';
 import { upsertNotificationRule, type NotificationRuleDto } from '../../api/notifications.client';
 
 export interface NotificationRuleEditorProps {
@@ -21,7 +22,8 @@ export function NotificationRuleEditor({ initialRules }: NotificationRuleEditorP
   const [code, setCode] = useState('BILLING_DUE_7D');
   const [name, setName] = useState('Subscription Due Within 7 Days');
   const [leadDays, setLeadDays] = useState('7');
-  const [severity, setSeverity] = useState('1');
+  const [triggerType, setTriggerType] = useState('4');
+  const [severity, setSeverity] = useState('2');
   const [targetRole, setTargetRole] = useState('Finance');
   const [apiError, setApiError] = useState<TranslatedUiError | null>(null);
 
@@ -33,7 +35,7 @@ export function NotificationRuleEditor({ initialRules }: NotificationRuleEditorP
       const saved = await upsertNotificationRule({
         code: code.trim().toUpperCase(),
         name: name.trim(),
-        triggerType: 1,
+        triggerType: Number(triggerType),
         leadDays: Number(leadDays) || 0,
         severity: Number(severity),
         targetRoleOrScope: targetRole.trim(),
@@ -74,6 +76,11 @@ export function NotificationRuleEditor({ initialRules }: NotificationRuleEditorP
           <AccessibleField id="rule-name" label="Rule Name" required>
             {(p) => <Input {...p} name="name" value={name} onChange={(e) => setName(e.target.value)} required />}
           </AccessibleField>
+          <AccessibleField id="rule-trigger" label="Trigger Type" required>
+            {(p) => (
+              <Select {...p} name="triggerType" value={triggerType} onChange={(e) => setTriggerType(e.target.value)} options={[...NOTIFICATION_TRIGGER_OPTIONS]} />
+            )}
+          </AccessibleField>
           <AccessibleField id="rule-lead" label="Lead Days">
             {(p) => <Input {...p} name="leadDays" inputMode="numeric" value={leadDays} onChange={(e) => setLeadDays(e.target.value)} />}
           </AccessibleField>
@@ -84,11 +91,7 @@ export function NotificationRuleEditor({ initialRules }: NotificationRuleEditorP
                 name="severity"
                 value={severity}
                 onChange={(e) => setSeverity(e.target.value)}
-                options={[
-                  { value: '0', label: 'Info' },
-                  { value: '1', label: 'Warning' },
-                  { value: '2', label: 'Critical' }
-                ]}
+                options={[...NOTIFICATION_SEVERITY_OPTIONS]}
               />
             )}
           </AccessibleField>

@@ -73,7 +73,7 @@ public sealed class OutboxProcessor(
 
                         actorAccessor.SetAuthenticatedActor(new AuthenticatedActorSnapshot(
                             ActorId: "system:outbox",
-                            ActorType: "System",
+                            ActorType: "SystemWorker",
                             SessionId: null,
                             ClientIpAddress: null,
                             Roles: ["System"],

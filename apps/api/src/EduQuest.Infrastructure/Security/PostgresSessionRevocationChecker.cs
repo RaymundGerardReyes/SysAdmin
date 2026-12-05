@@ -95,4 +95,10 @@ public sealed class PostgresSessionRevocationChecker(
 
         return SessionRevocationCheckResult.Active(dbRoles, dbPermissions);
     }
+
+    public Task<string?> ResolveActorIdForDevelopmentSessionAsync(Guid sessionId, CancellationToken ct) =>
+        (from s in dbContext.ApplicationSessions.AsNoTracking()
+         join u in dbContext.ApplicationUsers.AsNoTracking() on s.ApplicationUserId equals u.Id
+         where s.Id == sessionId
+         select u.NormalizedEmail).FirstOrDefaultAsync(ct);
 }

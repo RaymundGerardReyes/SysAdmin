@@ -11,6 +11,7 @@ public sealed class ApplicationUserSafeRestoreApplier(EduQuestDbContext dbContex
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
+    private static readonly HashSet<string> Supported = new(StringComparer.OrdinalIgnoreCase) { nameof(ApplicationUser.DisplayName), nameof(ApplicationUser.RegistryDesiredStatus) };
     public string EntityType => nameof(ApplicationUser);
 
     public async Task<LiveRecordSnapshot?> GetLiveSnapshotAsync(string entityId, CancellationToken ct)
@@ -47,7 +48,7 @@ public sealed class ApplicationUserSafeRestoreApplier(EduQuestDbContext dbContex
         IReadOnlyDictionary<string, string?> fieldValuesJson,
         CancellationToken ct)
     {
-        if (!Guid.TryParse(entityId, out var id))
+        if (!Guid.TryParse(entityId, out var id) || !SafeRestoreFieldGuard.AllSupported(fieldValuesJson, Supported))
             return false;
 
         var user = await dbContext.ApplicationUsers.FirstOrDefaultAsync(u => u.Id == id, ct);

@@ -55,7 +55,7 @@ public sealed class OutboxProcessorIsolationTests
         Assert.All(tracker.ObservedActors, a =>
         {
             Assert.Equal("system:outbox", a.ActorId);
-            Assert.Equal("System", a.ActorType);
+            Assert.Equal("SystemWorker", a.ActorType);
             Assert.Equal("corr-ws1-isolation", a.CorrelationId);
         });
     }

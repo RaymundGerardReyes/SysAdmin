@@ -41,11 +41,14 @@ public sealed class ServerAuthorizationCommandBehavior<TCommand, TResponse>(
         return await next();
     }
 
+    private static string NormalizeKey(string? k) =>
+        string.IsNullOrWhiteSpace(k) ? string.Empty : (k.Trim() is { Length: > 128 } s ? s[..128] : k.Trim());
+
     private async Task TryRecordDeniedAuditAsync(TCommand command, string denialCode, string denialReason)
     {
         var auditContext = new CommandAuditContext(
             CommandName: command.CommandName,
-            IdempotencyKey: command.IdempotencyKey,
+            IdempotencyKey: NormalizeKey(command.IdempotencyKey),
             AuditReason: command.AuditReason,
             TargetEntityType: command.TargetEntityType,
             TargetEntityId: command.TargetEntityId,

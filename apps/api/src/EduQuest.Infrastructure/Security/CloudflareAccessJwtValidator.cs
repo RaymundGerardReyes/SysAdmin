@@ -61,7 +61,15 @@ public sealed class CloudflareAccessJwtValidator : ICloudflareAccessJwtValidator
                 "Cloudflare Access validation is not configured.");
         }
 
-        var jwks = await _jwksManager.GetConfigurationAsync(ct);
+        JsonWebKeySet jwks;
+        try
+        {
+            jwks = await _jwksManager.GetConfigurationAsync(ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            return CloudflareJwtValidationResult.Invalid("CF_JWKS_UNAVAILABLE", "Cloudflare Access signing keys could not be retrieved.");
+        }
         var issuer = _options.TeamDomain.TrimEnd('/');
 
         var validationParameters = new TokenValidationParameters

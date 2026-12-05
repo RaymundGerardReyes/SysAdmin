@@ -49,8 +49,19 @@ public sealed class MigrationRepository(EduQuestDbContext dbContext) : IMigratio
         if (disposition.HasValue)
             query = query.Where(x => x.Disposition == disposition.Value);
 
-        if (Guid.TryParse(cursor, out var cursorId))
-            query = query.Where(x => x.Id.CompareTo(cursorId) > 0);
+        if (!string.IsNullOrWhiteSpace(cursor))
+        {
+            var parts = cursor.Split(':', 2);
+            if (parts.Length == 2 && (parts[0] is "0" or "1") && Guid.TryParse(parts[1], out var compositeId))
+            {
+                var isBlk = parts[0] == "1";
+                query = isBlk
+                    ? query.Where(x => (x.IsBlocking && x.Id.CompareTo(compositeId) > 0) || !x.IsBlocking)
+                    : query.Where(x => !x.IsBlocking && x.Id.CompareTo(compositeId) > 0);
+            }
+            else if (Guid.TryParse(cursor, out var cursorId))
+                query = query.Where(x => x.Id.CompareTo(cursorId) > 0);
+        }
 
         var rows = await query
             .OrderByDescending(x => x.IsBlocking)
@@ -75,7 +86,7 @@ public sealed class MigrationRepository(EduQuestDbContext dbContext) : IMigratio
 
         var hasMore = rows.Count > limit;
         var items = hasMore ? rows.Take(limit).ToArray() : rows.ToArray();
-        var nextCursor = hasMore && items.Length > 0 ? items[^1].Id.ToString() : null;
+        var nextCursor = hasMore && items.Length > 0 ? $"{(items[^1].IsBlocking ? 1 : 0)}:{items[^1].Id}" : null;
 
         return new CursorPage<DataQualityExceptionDto>(items, nextCursor, hasMore);
     }

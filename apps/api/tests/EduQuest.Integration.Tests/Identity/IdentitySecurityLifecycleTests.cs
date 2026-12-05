@@ -55,7 +55,7 @@ public sealed class IdentitySecurityLifecycleTests(PostgresTestFixture fixture)
             var db = seedScope.ServiceProvider.GetRequiredService<EduQuestDbContext>();
             await db.Database.EnsureCreatedAsync();
 
-            var suffix = Guid.CreateVersion7().ToString("N")[..6].ToUpperInvariant();
+            var suffix = Guid.NewGuid().ToString("N")[..6].ToUpperInvariant();
             var admin = ApplicationUser.Create(UserBusinessId.Create($"USR-A{suffix}"), $"admin-{suffix}@eduquest.internal", "Sec Admin");
             var staff = ApplicationUser.Create(UserBusinessId.Create($"USR-S{suffix}"), $"staff-{suffix}@eduquest.internal", "Staff User");
 

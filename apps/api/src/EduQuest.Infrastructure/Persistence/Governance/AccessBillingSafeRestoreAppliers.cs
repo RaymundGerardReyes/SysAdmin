@@ -13,6 +13,7 @@ public sealed class ServiceSafeRestoreApplier(EduQuestDbContext dbContext) : ISa
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
+    private static readonly HashSet<string> Supported = new(StringComparer.OrdinalIgnoreCase) { nameof(Service.Name), nameof(Service.Category), nameof(Service.ProviderVendor), nameof(Service.PortalUrl), nameof(Service.Status), nameof(Service.Notes) };
     public string EntityType => nameof(Service);
 
     public async Task<LiveRecordSnapshot?> GetLiveSnapshotAsync(string entityId, CancellationToken ct)
@@ -43,7 +44,7 @@ public sealed class ServiceSafeRestoreApplier(EduQuestDbContext dbContext) : ISa
         IReadOnlyDictionary<string, string?> fieldValuesJson,
         CancellationToken ct)
     {
-        if (!Guid.TryParse(entityId, out var id)) return false;
+        if (!Guid.TryParse(entityId, out var id) || !SafeRestoreFieldGuard.AllSupported(fieldValuesJson, Supported)) return false;
         var svc = await dbContext.Services.FirstOrDefaultAsync(s => s.Id == id, ct);
         if (svc is null) return false;
 
@@ -81,6 +82,7 @@ public sealed class ServiceAccountSafeRestoreApplier(EduQuestDbContext dbContext
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
+    private static readonly HashSet<string> Supported = new(StringComparer.OrdinalIgnoreCase) { nameof(ServiceAccount.DisplayLabel), nameof(ServiceAccount.IsSharedAccount), nameof(ServiceAccount.CredentialVaultRef) };
     public string EntityType => nameof(ServiceAccount);
 
     public async Task<LiveRecordSnapshot?> GetLiveSnapshotAsync(string entityId, CancellationToken ct)
@@ -109,7 +111,7 @@ public sealed class ServiceAccountSafeRestoreApplier(EduQuestDbContext dbContext
         IReadOnlyDictionary<string, string?> fieldValuesJson,
         CancellationToken ct)
     {
-        if (!Guid.TryParse(entityId, out var id)) return false;
+        if (!Guid.TryParse(entityId, out var id) || !SafeRestoreFieldGuard.AllSupported(fieldValuesJson, Supported)) return false;
         var acc = await dbContext.ServiceAccounts.FirstOrDefaultAsync(a => a.Id == id, ct);
         if (acc is null) return false;
 
@@ -137,6 +139,7 @@ public sealed class SubscriptionSafeRestoreApplier(EduQuestDbContext dbContext) 
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
+    private static readonly HashSet<string> Supported = new(StringComparer.OrdinalIgnoreCase) { nameof(Subscription.PlanName), nameof(Subscription.Cycle), nameof(Subscription.ExpectedAmount), nameof(Subscription.CurrencyCode), nameof(Subscription.Status) };
     public string EntityType => nameof(Subscription);
 
     public async Task<LiveRecordSnapshot?> GetLiveSnapshotAsync(string entityId, CancellationToken ct)
@@ -166,7 +169,7 @@ public sealed class SubscriptionSafeRestoreApplier(EduQuestDbContext dbContext) 
         IReadOnlyDictionary<string, string?> fieldValuesJson,
         CancellationToken ct)
     {
-        if (!Guid.TryParse(entityId, out var id)) return false;
+        if (!Guid.TryParse(entityId, out var id) || !SafeRestoreFieldGuard.AllSupported(fieldValuesJson, Supported)) return false;
         var sub = await dbContext.Subscriptions.FirstOrDefaultAsync(s => s.Id == id, ct);
         if (sub is null) return false;
 

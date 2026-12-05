@@ -148,8 +148,7 @@ public sealed partial class CommandPipelineIntegrationTests(PostgresTestFixture 
         Assert.Equal(0L, outboxCount);
 
         await using var idemCountCmd = fixture.DataSource.CreateCommand(
-            "SELECT COUNT(*) FROM outbox.idempotency_records WHERE idempotency_key = @key;");
-        idemCountCmd.Parameters.AddWithValue("key", key);
+            "SELECT COUNT(*) FROM outbox.idempotency_records;");
         var idemCount = (long)(await idemCountCmd.ExecuteScalarAsync())!;
         Assert.Equal(0L, idemCount);
 

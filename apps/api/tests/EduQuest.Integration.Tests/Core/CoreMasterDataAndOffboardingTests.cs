@@ -21,7 +21,7 @@ public sealed class CoreMasterDataAndOffboardingTests(PostgresTestFixture fixtur
     [Fact]
     public async Task DepartmentEmployeeLifecycle_DuplicatePolicy_SafeRestore_AndOutboxOffboarding_ShouldWorkEndToEnd()
     {
-        var suffix = Guid.CreateVersion7().ToString("N")[..6].ToUpperInvariant();
+        var suffix = Guid.NewGuid().ToString("N")[..6].ToUpperInvariant();
         var (factory, cfStub) = await CoreTestHelpers.CreateFactoryWithAdminAsync(fixture, suffix);
         await using var _ = factory;
 

@@ -6,6 +6,23 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-05
+
+### Fixed
+- **Outbox Event Deduplication & Worker Audit Fidelity (`EduQuest.Domain` + `EduQuest.Infrastructure`)**: Changed `DomainEventBase.EventId` to `init` so `System.Text.Json` preserves event IDs across outbox retries/replays across all 10 notification handlers, and updated `OutboxProcessor` actor type from `"System"` to `"SystemWorker"`.
+- **Pipeline Idempotency, Dispatcher & Audit Guards (`EduQuest.Application` + `EduQuest.Infrastructure`)**: Excluded volatile `PrefetchedSnapshot` from `ExecuteControlledMigrationCutoverCommand` payload hashing, scoped idempotency store keys with a SHA-256 hash of `(ActorId, IdempotencyKey)`, guarded corrupt replay deserialization and catch-block lease release, keyed `ApplicationDispatcher` caches by `(RequestType, ResponseType)`, normalized `IdempotencyKey <= 128` chars before audit persistence, skipped auditing `OperationCanceledException` as `UNHANDLED_EXCEPTION`, and guarded `UnitOfWork.RollbackAsync` in catch blocks.
+- **Cloudflare Access Auth & Dev Session Hydration (`EduQuest.Api` + `EduQuest.Infrastructure`)**: Preferred Cloudflare Access `email` over opaque `sub` UUIDs in `CloudflareRealIpAndJwtMiddleware`, hydrated local Development sessions via `ISessionRevocationChecker` when `RequireCloudflareJwt=false`, and made `CloudflareAccessJwtValidator` fail closed (`401 CF_JWKS_UNAVAILABLE`) on JWKS fetch failures.
+- **SafeRestore Vault Preservation & Unsupported Field Guard (`EduQuest.Application` + `EduQuest.Infrastructure`)**: Exempted valid `CredentialVaultReference` URIs (`dotenvx://`, `vault://`, `env://`) and `null` from `[REDACTED]` scrubbing while still redacting raw secrets, and enforced `SafeRestoreFieldGuard` across all 7 entity appliers to return `422 SAFE_RESTORE_FIELD_UNSUPPORTED` on non-restorable fields.
+- **Migration Quality Cursor Pagination (`EduQuest.Infrastructure`)**: Encoded composite `(IsBlocking, Id)` cursors in `MigrationRepository.ListQualityExceptionsAsync` so non-blocking rows are not dropped across pages.
+- **Web Enum Alignment, API Callers & BFF Proxy (`apps/web`)**: Centralized 1-based C# numeric enums in `src/lib/enums.ts` and fixed `CreateSubscriptionModal`, `Employee360LifecycleActions`, `QualityExceptionQueue`, and `NotificationRuleEditor`; fixed `audit.client.ts` query params (`targetEntityType`/`targetEntityId`), `/access/assignments` service-scoped loading, `SubscriptionDetailPanel` initial status hydration, `VersionDiffViewer` status `3` (`MissingInTargetVersion`), and BFF cookie clearing on `401` from `/sign-out`.
+
+### Changed
+- **Repository Hygiene & Regression Coverage**: Removed 43 empty scaffold folders in `apps/api/src` and 5 dead files in `apps/web/src`, fixed UUIDv7 prefix-slice collisions in integration test fixtures, and added `V171RegressionTests.cs` and `v171-enum-and-caller-regressions.unit.test.tsx`.
+
+### Migration & Rollback Notes
+- **Database Migrations**: None required for `v1.7.1` (zero schema or breaking OpenAPI contract changes).
+- **Rollback Target**: Verified `v1.7.0` (`abeb2e0`).
+
 ## [1.7.0] - 2026-12-05
 
 ### Added

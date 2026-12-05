@@ -22,4 +22,7 @@ public interface ISessionRevocationChecker
         string actorId,
         Guid? sessionId,
         CancellationToken ct);
+
+    Task<string?> ResolveActorIdForDevelopmentSessionAsync(Guid sessionId, CancellationToken ct) =>
+        Task.FromResult<string?>(null);
 }

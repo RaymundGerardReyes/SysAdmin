@@ -11,6 +11,7 @@ import { OptimisticVersionGuard } from '@/components/forms/optimistic-version-gu
 import { UnderstandableErrorSummary } from '@/components/forms/understandable-error-summary';
 import { ApiClientError } from '@/lib/api/browser-client';
 import type { TranslatedUiError } from '@/lib/api/error-translator';
+import { EMPLOYMENT_STATUS_OPTIONS } from '@/lib/enums';
 import { updateEmployeeDepartment, updateEmployeeStatus, type Employee360ProfileDto } from '../api/employees.client';
 import { EditEmployeeProfileModal } from './edit-employee-profile-modal';
 
@@ -33,7 +34,7 @@ export function Employee360LifecycleActions({
   const [statusModalOpen, setStatusModalOpen] = useState(false);
   const [deptModalOpen, setDeptModalOpen] = useState(false);
   const [editProfileOpen, setEditProfileOpen] = useState(false);
-  const [newStatusCode, setNewStatusCode] = useState('3');
+  const [newStatusCode, setNewStatusCode] = useState('5');
   const [endDate, setEndDate] = useState('2026-11-30');
   const [auditReason, setAuditReason] = useState('');
   const [newDepartmentId, setNewDepartmentId] = useState(currentDepartmentId);
@@ -88,7 +89,7 @@ export function Employee360LifecycleActions({
         <Button type="button" onClick={() => setDeptModalOpen(true)}>
           Transfer Department
         </Button>
-        {currentStatus !== 'Offboarded' ? (
+        {currentStatus !== 'Terminated' && currentStatus !== 'Resigned' ? (
           <Button type="button" variant="danger" onClick={() => setStatusModalOpen(true)}>
             Trigger Status / Offboarding
           </Button>
@@ -105,11 +106,7 @@ export function Employee360LifecycleActions({
                 name="newStatus"
                 value={newStatusCode}
                 onChange={(e) => setNewStatusCode(e.target.value)}
-                options={[
-                  { value: '0', label: 'Active' },
-                  { value: '2', label: 'OnLeave' },
-                  { value: '3', label: 'Offboarded / Terminated' }
-                ]}
+                options={EMPLOYMENT_STATUS_OPTIONS.filter((o) => o.value !== '1')}
               />
             )}
           </AccessibleField>

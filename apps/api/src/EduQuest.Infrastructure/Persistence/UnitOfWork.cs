@@ -67,7 +67,7 @@ public sealed class UnitOfWork(
             }
             catch
             {
-                await transaction.RollbackAsync(CancellationToken.None);
+                try { await transaction.RollbackAsync(CancellationToken.None); } catch { }
                 auditCollector.Clear();
                 dbContext.ChangeTracker.Clear();
                 throw;

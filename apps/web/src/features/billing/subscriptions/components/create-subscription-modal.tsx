@@ -9,6 +9,7 @@ import { AccessibleField } from '@/components/forms/accessible-field';
 import { UnderstandableErrorSummary } from '@/components/forms/understandable-error-summary';
 import { ApiClientError } from '@/lib/api/browser-client';
 import type { TranslatedUiError } from '@/lib/api/error-translator';
+import { BILLING_CYCLE_OPTIONS } from '@/lib/enums';
 import { createSubscription } from '../api/subscriptions.client';
 import { createSubscriptionSchema } from '../schemas/subscription.schema';
 
@@ -32,7 +33,7 @@ export function CreateSubscriptionModal({ open, onClose, onCreated }: CreateSubs
   const [businessId, setBusinessId] = useState('');
   const [serviceId, setServiceId] = useState('');
   const [planName, setPlanName] = useState('');
-  const [cycle, setCycle] = useState('0');
+  const [cycle, setCycle] = useState('1');
   const [expectedAmount, setExpectedAmount] = useState('2500');
   const [currencyCode, setCurrencyCode] = useState('PHP');
   const [fieldError, setFieldError] = useState<string | null>(null);
@@ -101,11 +102,7 @@ export function CreateSubscriptionModal({ open, onClose, onCreated }: CreateSubs
               name="cycle"
               value={cycle}
               onChange={(e) => setCycle(e.target.value)}
-              options={[
-                { value: '0', label: 'Monthly' },
-                { value: '1', label: 'Quarterly' },
-                { value: '2', label: 'Annual' }
-              ]}
+              options={[...BILLING_CYCLE_OPTIONS]}
             />
           )}
         </AccessibleField>

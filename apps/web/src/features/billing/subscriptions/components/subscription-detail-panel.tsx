@@ -17,7 +17,7 @@ export function SubscriptionDetailPanel({ initialSubscription }: SubscriptionDet
   const [sub, setSub] = useState<SubscriptionDueSummaryDto>(initialSubscription);
   const [editOpen, setEditOpen] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
-  const [lifecycleStatus, setLifecycleStatus] = useState<string>('Active');
+  const [lifecycleStatus, setLifecycleStatus] = useState<string>(initialSubscription.subscriptionStatus || 'Active');
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   return (
@@ -108,7 +108,7 @@ export function SubscriptionDetailPanel({ initialSubscription }: SubscriptionDet
           onClose={() => setStatusOpen(false)}
           onChanged={(updated) => {
             setLifecycleStatus(updated.status);
-            setSub((prev) => ({ ...prev, rowVersion: updated.rowVersion }));
+            setSub((prev) => ({ ...prev, subscriptionStatus: updated.status, rowVersion: updated.rowVersion }));
             setStatusMessage(`Changed subscription status to ${updated.status}.`);
           }}
         />

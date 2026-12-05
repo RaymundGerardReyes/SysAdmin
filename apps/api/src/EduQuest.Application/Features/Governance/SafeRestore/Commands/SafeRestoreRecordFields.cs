@@ -122,9 +122,9 @@ public sealed class SafeRestoreRecordFieldsHandler(
 
         if (!applied)
         {
-            return Error.Conflict(
-                "SAFE_RESTORE_APPLY_FAILED",
-                "Unable to apply field restoration to the live record.");
+            return Error.BusinessRule(
+                "SAFE_RESTORE_FIELD_UNSUPPORTED",
+                "One or more selected fields cannot be safely restored on this entity.");
         }
 
         var restoredAtUtc = timeProvider.GetUtcNow();

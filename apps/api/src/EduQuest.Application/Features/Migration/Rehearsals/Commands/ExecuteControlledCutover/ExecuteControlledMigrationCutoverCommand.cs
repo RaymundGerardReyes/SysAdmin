@@ -13,7 +13,7 @@ public sealed record ExecuteControlledMigrationCutoverCommand(
     string ContractKey,
     string ManifestHash,
     string AuditReason,
-    PrefetchedWorkbookSnapshot PrefetchedSnapshot,
+    [property: System.Text.Json.Serialization.JsonIgnore] PrefetchedWorkbookSnapshot PrefetchedSnapshot,
     string IdempotencyKey)
     : IControlledCommand<MigrationReconciliationScorecardDto>, ISchemaContractGuardedCommand
 {

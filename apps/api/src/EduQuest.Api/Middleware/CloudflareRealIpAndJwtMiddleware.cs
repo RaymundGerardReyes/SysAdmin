@@ -22,7 +22,10 @@ public sealed class CloudflareRealIpAndJwtMiddleware(
     private readonly IPNetwork[] _trustedCidrs = [.. options.Value.TrustedProxyCidrs.Select(IPNetwork.Parse)];
     private readonly IPAddress[] _trustedIps = [.. options.Value.TrustedProxyIps.Select(IPAddress.Parse)];
 
-    public async Task InvokeAsync(HttpContext context, ICurrentActorContextAccessor actorAccessor)
+    public async Task InvokeAsync(
+        HttpContext context,
+        ICurrentActorContextAccessor actorAccessor,
+        ISessionRevocationChecker revocationChecker)
     {
         var clientIp = ResolveTrustedClientIp(context);
         actorAccessor.SetClientIpAddress(clientIp);
@@ -38,6 +41,25 @@ public sealed class CloudflareRealIpAndJwtMiddleware(
         {
             if (!_options.RequireCloudflareJwt && environment.IsDevelopment())
             {
+                var devSessionRaw = context.Request.Headers["X-EduQuest-Session-Id"].FirstOrDefault()
+                    ?? context.Request.Cookies["eq_session_id"];
+                if (Guid.TryParse(devSessionRaw, out var devSessionId))
+                {
+                    var devActorId = await revocationChecker.ResolveActorIdForDevelopmentSessionAsync(
+                        devSessionId,
+                        context.RequestAborted);
+                    if (!string.IsNullOrWhiteSpace(devActorId))
+                    {
+                        actorAccessor.SetAuthenticatedActor(new AuthenticatedActorSnapshot(
+                            ActorId: devActorId,
+                            ActorType: "ApplicationUser",
+                            SessionId: devSessionId,
+                            ClientIpAddress: clientIp,
+                            Roles: [],
+                            Permissions: []));
+                    }
+                }
+
                 await next(context);
                 return;
             }
@@ -68,7 +90,7 @@ public sealed class CloudflareRealIpAndJwtMiddleware(
         }
 
         actorAccessor.SetAuthenticatedActor(new AuthenticatedActorSnapshot(
-            ActorId: validation.Subject,
+            ActorId: !string.IsNullOrWhiteSpace(validation.Email) ? validation.Email.Trim() : validation.Subject,
             ActorType: "ApplicationUser",
             SessionId: resolvedSessionId,
             ClientIpAddress: clientIp,

@@ -11,6 +11,7 @@ import { AccessibleField } from '@/components/forms/accessible-field';
 import { UnderstandableErrorSummary } from '@/components/forms/understandable-error-summary';
 import { ApiClientError } from '@/lib/api/browser-client';
 import type { TranslatedUiError } from '@/lib/api/error-translator';
+import { QUALITY_DISPOSITION_OPTIONS } from '@/lib/enums';
 import { triageQualityException, type DataQualityExceptionDto } from '../../api/migration.client';
 
 export interface QualityExceptionQueueProps {
@@ -21,7 +22,7 @@ export function QualityExceptionQueue({ initialExceptions }: QualityExceptionQue
   const [exceptions, setExceptions] =
     useState<ReadonlyArray<DataQualityExceptionDto>>(initialExceptions);
   const [triageTarget, setTriageTarget] = useState<DataQualityExceptionDto | null>(null);
-  const [disposition, setDisposition] = useState('1');
+  const [disposition, setDisposition] = useState('3');
   const [resolutionNotes, setResolutionNotes] = useState('');
   const [apiError, setApiError] = useState<TranslatedUiError | null>(null);
 
@@ -100,11 +101,7 @@ export function QualityExceptionQueue({ initialExceptions }: QualityExceptionQue
                 name="disposition"
                 value={disposition}
                 onChange={(e) => setDisposition(e.target.value)}
-                options={[
-                  { value: '1', label: 'CorrectedInSource' },
-                  { value: '2', label: 'ApprovedOverride' },
-                  { value: '3', label: 'ConfirmedQuarantined' }
-                ]}
+                options={[...QUALITY_DISPOSITION_OPTIONS]}
               />
             )}
           </AccessibleField>

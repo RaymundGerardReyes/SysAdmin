@@ -8,8 +8,8 @@ namespace EduQuest.Application.Messaging;
 public sealed class ApplicationDispatcher(IServiceProvider serviceProvider)
     : ICommandDispatcher, IQueryDispatcher
 {
-    private static readonly ConcurrentDictionary<Type, object> CommandExecutors = new();
-    private static readonly ConcurrentDictionary<Type, object> QueryExecutors = new();
+    private static readonly ConcurrentDictionary<(Type Request, Type Response), object> CommandExecutors = new();
+    private static readonly ConcurrentDictionary<(Type Request, Type Response), object> QueryExecutors = new();
 
     public Task<Result<TResponse>> SendAsync<TResponse>(
         IControlledCommand<TResponse> command,
@@ -19,12 +19,12 @@ public sealed class ApplicationDispatcher(IServiceProvider serviceProvider)
 
         var commandType = command.GetType();
         var executor = (CommandExecutor<TResponse>)CommandExecutors.GetOrAdd(
-            commandType,
-            static t =>
+            (commandType, typeof(TResponse)),
+            static k =>
             {
-                var wrapperType = typeof(CommandExecutorImpl<,>).MakeGenericType(t, typeof(TResponse));
+                var wrapperType = typeof(CommandExecutorImpl<,>).MakeGenericType(k.Request, k.Response);
                 return Activator.CreateInstance(wrapperType)
-                    ?? throw new InvalidOperationException($"Failed to create command executor for {t.FullName}.");
+                    ?? throw new InvalidOperationException($"Failed to create command executor for {k.Request.FullName}.");
             });
 
         return executor.ExecuteAsync(command, serviceProvider, ct);
@@ -38,12 +38,12 @@ public sealed class ApplicationDispatcher(IServiceProvider serviceProvider)
 
         var queryType = query.GetType();
         var executor = (QueryExecutor<TResponse>)QueryExecutors.GetOrAdd(
-            queryType,
-            static t =>
+            (queryType, typeof(TResponse)),
+            static k =>
             {
-                var wrapperType = typeof(QueryExecutorImpl<,>).MakeGenericType(t, typeof(TResponse));
+                var wrapperType = typeof(QueryExecutorImpl<,>).MakeGenericType(k.Request, k.Response);
                 return Activator.CreateInstance(wrapperType)
-                    ?? throw new InvalidOperationException($"Failed to create query executor for {t.FullName}.");
+                    ?? throw new InvalidOperationException($"Failed to create query executor for {k.Request.FullName}.");
             });
 
         return executor.ExecuteAsync(query, serviceProvider, ct);

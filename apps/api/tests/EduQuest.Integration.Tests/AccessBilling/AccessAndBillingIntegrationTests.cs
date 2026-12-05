@@ -29,7 +29,7 @@ public sealed class AccessAndBillingIntegrationTests(PostgresTestFixture fixture
     [Fact]
     public async Task SharedAccountProtection_OffboardingAccessFlag_VerifiedBillingGuard_AndAppendOnlyVoidLedger_ShouldWorkEndToEnd()
     {
-        var suffix = Guid.CreateVersion7().ToString("N")[..6].ToUpperInvariant();
+        var suffix = Guid.NewGuid().ToString("N")[..6].ToUpperInvariant();
         await using var factory = await AccessAndBillingTestHelpers.CreateFactoryWithAdminAsync(fixture, suffix);
 
         using var client = factory.CreateClient();

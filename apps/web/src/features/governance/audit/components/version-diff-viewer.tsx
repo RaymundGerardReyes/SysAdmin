@@ -7,7 +7,7 @@ export interface DiffFieldViewModel {
   readonly fieldName: string;
   readonly targetValueJson: string | null;
   readonly currentLiveValueJson: string | null;
-  readonly statusLabel: 'Unchanged' | 'Restorable' | 'ConflictModifiedSinceTarget' | 'ProtectedImmutable';
+  readonly statusLabel: 'Unchanged' | 'Restorable' | 'ConflictModifiedSinceTarget' | 'MissingInTargetVersion' | 'ProtectedImmutable';
 }
 
 export interface VersionDiffViewerProps {
@@ -43,7 +43,7 @@ export function VersionDiffViewer({
             header: 'Restore?',
             isRowHeader: true,
             render: (d) => {
-              const disabled = d.statusLabel === 'ProtectedImmutable' || d.statusLabel === 'Unchanged';
+              const disabled = d.statusLabel === 'ProtectedImmutable' || d.statusLabel === 'MissingInTargetVersion' || d.statusLabel === 'Unchanged';
               const checked = selectedFields.includes(d.fieldName);
               const checkboxId = `restore-field-${d.fieldName}`;
               return (

@@ -76,10 +76,8 @@ async function proxyToBackend(request: NextRequest, pathSegments: string[]): Pro
 
   // 2. Clear stale session cookie on explicit sign-out/logout or 401 session check to prevent redirect loops
   if (
-    (upstreamResponse.ok &&
-      (routeKey === 'v1/identity/sessions/current/sign-out' ||
-        routeKey === 'v1/auth/logout' ||
-        routeKey === 'v1/identity/sessions/logout')) ||
+    ((upstreamResponse.ok || upstreamResponse.status === 401) &&
+      routeKey === 'v1/identity/sessions/current/sign-out') ||
     (upstreamResponse.status === 401 && routeKey === 'v1/identity/sessions/current')
   ) {
     nextResp.cookies.set('eq_session_id', '', {

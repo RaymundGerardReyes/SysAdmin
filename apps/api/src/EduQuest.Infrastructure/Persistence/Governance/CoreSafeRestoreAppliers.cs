@@ -11,6 +11,7 @@ public sealed class DepartmentSafeRestoreApplier(EduQuestDbContext dbContext) : 
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
+    private static readonly HashSet<string> Supported = new(StringComparer.OrdinalIgnoreCase) { nameof(Department.Name), nameof(Department.Description), nameof(Department.Status) };
     public string EntityType => nameof(Department);
 
     public async Task<LiveRecordSnapshot?> GetLiveSnapshotAsync(string entityId, CancellationToken ct)
@@ -39,7 +40,7 @@ public sealed class DepartmentSafeRestoreApplier(EduQuestDbContext dbContext) : 
         IReadOnlyDictionary<string, string?> fieldValuesJson,
         CancellationToken ct)
     {
-        if (!Guid.TryParse(entityId, out var id)) return false;
+        if (!Guid.TryParse(entityId, out var id) || !SafeRestoreFieldGuard.AllSupported(fieldValuesJson, Supported)) return false;
         var dept = await dbContext.Departments.FirstOrDefaultAsync(d => d.Id == id, ct);
         if (dept is null) return false;
 
@@ -71,6 +72,7 @@ public sealed class EmployeeSafeRestoreApplier(EduQuestDbContext dbContext) : IS
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
+    private static readonly HashSet<string> Supported = new(StringComparer.OrdinalIgnoreCase) { nameof(Employee.JobTitle), "Name.FirstName", "Name.MiddleName", "Name.LastName", "Name.Suffix" };
     public string EntityType => nameof(Employee);
 
     public async Task<LiveRecordSnapshot?> GetLiveSnapshotAsync(string entityId, CancellationToken ct)
@@ -102,7 +104,7 @@ public sealed class EmployeeSafeRestoreApplier(EduQuestDbContext dbContext) : IS
         IReadOnlyDictionary<string, string?> fieldValuesJson,
         CancellationToken ct)
     {
-        if (!Guid.TryParse(entityId, out var id)) return false;
+        if (!Guid.TryParse(entityId, out var id) || !SafeRestoreFieldGuard.AllSupported(fieldValuesJson, Supported)) return false;
         var emp = await dbContext.Employees.FirstOrDefaultAsync(e => e.Id == id, ct);
         if (emp is null) return false;
 

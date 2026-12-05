@@ -38,7 +38,7 @@ public sealed class MigrationControlPlaneIntegrationTests(PostgresTestFixture fi
             });
         });
 
-        var suffix = Guid.CreateVersion7().ToString("N")[..6].ToUpperInvariant();
+        var suffix = Guid.NewGuid().ToString("N")[..6].ToUpperInvariant();
         string staffEmail;
         Guid staffSessionId;
 

@@ -15,8 +15,8 @@ export interface AuditSearchParams {
 
 export function searchAuditEvents(params: AuditSearchParams = {}) {
   const query = new URLSearchParams();
-  if (params.entityType) query.set('entityType', params.entityType);
-  if (params.entityId) query.set('entityId', params.entityId);
+  if (params.entityType) query.set('targetEntityType', params.entityType);
+  if (params.entityId) query.set('targetEntityId', params.entityId);
   if (params.actorId) query.set('actorId', params.actorId);
   if (params.cursor) query.set('cursor', params.cursor);
   const qs = query.toString();
