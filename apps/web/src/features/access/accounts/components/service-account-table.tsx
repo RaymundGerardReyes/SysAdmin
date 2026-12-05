@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import type { ServiceAccountDto } from '../api/service-accounts.client';
 import { CreateServiceAccountModal } from './create-service-account-modal';
 import { EditServiceAccountModal } from './edit-service-account-modal';
+import { ExternalAccountStatusModal } from './external-account-status-modal';
 import { ProviderVerificationModal } from './provider-verification-modal';
 
 export interface ServiceAccountTableProps {
@@ -18,6 +19,7 @@ export interface ServiceAccountTableProps {
 export function ServiceAccountTable({ initialAccounts, defaultServiceId }: ServiceAccountTableProps) {
   const [accounts, setAccounts] = useState<ReadonlyArray<ServiceAccountDto>>(initialAccounts);
   const [verifyTarget, setVerifyTarget] = useState<ServiceAccountDto | null>(null);
+  const [statusTarget, setStatusTarget] = useState<ServiceAccountDto | null>(null);
   const [editTarget, setEditTarget] = useState<ServiceAccountDto | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
 
@@ -80,10 +82,25 @@ export function ServiceAccountTable({ initialAccounts, defaultServiceId }: Servi
                 >
                   Verify Provider
                 </Button>
+                <Button
+                  type="button"
+                  aria-label={`Change external status for ${a.accountIdentifier}`}
+                  onClick={() => setStatusTarget(a)}
+                >
+                  Change Status
+                </Button>
               </div>
             )
           }
         ]}
+      />
+
+      <ExternalAccountStatusModal
+        account={statusTarget}
+        onClose={() => setStatusTarget(null)}
+        onUpdated={(id, externalStatus, rowVersion) =>
+          setAccounts((prev) => prev.map((a) => (a.id === id ? { ...a, externalStatus, rowVersion } : a)))
+        }
       />
 
       <ProviderVerificationModal

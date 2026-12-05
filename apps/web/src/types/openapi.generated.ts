@@ -958,6 +958,7 @@ export interface components {
       readonly "status": string;
       readonly "grantedAtUtc": string;
       readonly "rowVersion": unknown;
+      readonly "externalAccountStatus"?: string;
     };
     readonly "ServiceStatus": number;
     readonly "ServiceUpdatedDto": {

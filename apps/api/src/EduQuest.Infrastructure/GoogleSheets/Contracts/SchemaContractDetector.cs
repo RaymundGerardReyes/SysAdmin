@@ -4,15 +4,15 @@ using EduQuest.Domain.Migration.Contracts;
 
 namespace EduQuest.Infrastructure.GoogleSheets.Contracts;
 
-public sealed class SchemaContractDetector(IMigrationRepository migrationRepository) : ISchemaContractDetector
+public sealed class SchemaContractDetector(
+    IMigrationRepository migrationRepository,
+    IReadOnlySheetGateway sheetGateway) : ISchemaContractDetector
 {
     public async Task<SchemaContractGateResult> EvaluateAsync(
         string contractKey,
         string? sourceSpreadsheetId,
         CancellationToken ct)
     {
-        _ = sourceSpreadsheetId;
-
         if (string.Equals(contractKey, "ThirdPartyLegacyV1", StringComparison.OrdinalIgnoreCase))
         {
             return new SchemaContractGateResult(
@@ -44,6 +44,23 @@ public sealed class SchemaContractDetector(IMigrationRepository migrationReposit
                 SchemaContractGateStatus.DriftDetected,
                 "SCHEMA_HEADER_DRIFT_DETECTED",
                 $"Contract '{contractKey}' on tab '{snapshot.SheetTabName}' failed header fingerprint parity.");
+        }
+
+        if (!string.IsNullOrWhiteSpace(sourceSpreadsheetId))
+        {
+            var tabs = await sheetGateway.ReadWorkbookTabsAsync(sourceSpreadsheetId.Trim(), [def.DefaultTabName], ct);
+            var liveTab = tabs.FirstOrDefault(t => string.Equals(t.TabName, def.DefaultTabName, StringComparison.OrdinalIgnoreCase));
+            if (liveTab is not null)
+            {
+                var observed = SchemaFingerprintCalculator.Compute(liveTab.Headers);
+                if (liveTab.Headers.Count == 0 || !string.Equals(observed.Value, def.ExpectedFingerprint.Value, StringComparison.OrdinalIgnoreCase))
+                {
+                    return new SchemaContractGateResult(
+                        SchemaContractGateStatus.DriftDetected,
+                        "SCHEMA_HEADER_DRIFT_DETECTED",
+                        $"Live tab '{liveTab.TabName}' fingerprint '{observed.Value}' does not match expected '{def.ExpectedFingerprint.Value}' for contract '{contractKey}'.");
+                }
+            }
         }
 
         var unresolvedBlocking = await migrationRepository.CountUnresolvedBlockingExceptionsAsync(null, ct);

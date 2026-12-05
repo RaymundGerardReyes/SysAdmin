@@ -17,7 +17,7 @@ public sealed class SourceRecordProvenanceConfiguration : IEntityTypeConfigurati
         builder.Property(x => x.SourceRowNumber).HasColumnName("source_row_number").IsRequired();
         builder.Property(x => x.SourceRowHash).HasColumnName("source_row_hash").HasMaxLength(128).IsRequired();
         builder.Property(x => x.TargetEntityType).HasColumnName("target_entity_type").HasMaxLength(100).IsRequired();
-        builder.Property(x => x.TargetBusinessId).HasColumnName("target_business_id").HasMaxLength(64).IsRequired();
+        builder.Property(x => x.TargetBusinessId).HasColumnName("target_business_id").HasMaxLength(300).IsRequired();
         builder.Property(x => x.CapturedAtUtc).HasColumnName("captured_at_utc").IsRequired();
 
         builder.HasOne<MigrationRun>()

@@ -6,7 +6,6 @@ using EduQuest.Domain.Migration.Rehearsals;
 using EduQuest.Domain.Notifications.Deliveries;
 using EduQuest.Domain.Notifications.Rules;
 using EduQuest.Infrastructure.Persistence.Context;
-using Microsoft.EntityFrameworkCore;
 
 namespace EduQuest.Infrastructure.Persistence.Outbox;
 
@@ -20,23 +19,12 @@ public sealed class RecordFieldsRestoredNotificationOutboxHandler(EduQuestDbCont
         var evt = JsonSerializer.Deserialize<RecordFieldsRestoredDomainEvent>(payloadJson, JsonOptions);
         if (evt is null) return;
 
-        var dedup = NotificationDeduplicationPolicy.ForDomainEvent(
-            NotificationTriggerType.RecordFieldsRestored, evt.EntityType, evt.EntityId, evt.EventId);
-        if (await dbContext.Notifications.AsNoTracking().AnyAsync(n => n.DeduplicationKey == dedup, ct)) return;
-
-        dbContext.Notifications.Add(Notification.Create(
-            dedup,
-            "RULE-SAFE-RESTORE",
-            NotificationTriggerType.RecordFieldsRestored,
-            NotificationSeverity.Warning,
-            "GovernanceAdmin",
+        await OutboxNotificationDispatcher.DispatchAsync(
+            dbContext, NotificationTriggerType.RecordFieldsRestored, "RULE-SAFE-RESTORE",
+            NotificationSeverity.Warning, "GovernanceAdmin", evt.EntityType, evt.EntityId, evt.EventId,
             $"Safe Restore Applied: {evt.EntityType}",
             $"Actor {evt.RestoredByActorId} restored [{string.Join(", ", evt.RestoredFields)}] on {evt.EntityType}/{evt.EntityId}: {evt.AuditReason}",
-            evt.EntityType,
-            evt.EntityId,
-            "/governance/audit",
-            evt.OccurredAtUtc));
-        await dbContext.SaveChangesAsync(ct);
+            "/governance/audit", evt.OccurredAtUtc, ct);
     }
 }
 
@@ -50,27 +38,13 @@ public sealed class HeadingSectionVisibilityNotificationOutboxHandler(EduQuestDb
         var evt = JsonSerializer.Deserialize<HeadingSectionVisibilityChangedDomainEvent>(payloadJson, JsonOptions);
         if (evt is null) return;
 
-        var dedup = NotificationDeduplicationPolicy.ForDomainEvent(
-            NotificationTriggerType.HeadingSectionVisibilityChanged,
-            nameof(DocumentSectionVisibility),
-            evt.SectionVisibilityId.ToString(),
-            evt.EventId);
-        if (await dbContext.Notifications.AsNoTracking().AnyAsync(n => n.DeduplicationKey == dedup, ct)) return;
-
         var action = evt.IsHidden ? "Hidden" : "Restored";
-        dbContext.Notifications.Add(Notification.Create(
-            dedup,
-            "RULE-SECTION-VISIBILITY",
-            NotificationTriggerType.HeadingSectionVisibilityChanged,
-            NotificationSeverity.Info,
-            "GovernanceAdmin",
+        await OutboxNotificationDispatcher.DispatchAsync(
+            dbContext, NotificationTriggerType.HeadingSectionVisibilityChanged, "RULE-SECTION-VISIBILITY",
+            NotificationSeverity.Info, "GovernanceAdmin", nameof(DocumentSectionVisibility), evt.SectionVisibilityId.ToString(), evt.EventId,
             $"Section {action}: {evt.SectionPath}",
             $"Heading '{evt.HeadingTitle}' in '{evt.DocumentKey}' was {action.ToLowerInvariant()} by {evt.ActorId}.",
-            nameof(DocumentSectionVisibility),
-            evt.SectionVisibilityId.ToString(),
-            "/governance/section-visibility",
-            evt.OccurredAtUtc));
-        await dbContext.SaveChangesAsync(ct);
+            "/governance/section-visibility", evt.OccurredAtUtc, ct);
     }
 }
 
@@ -84,23 +58,12 @@ public sealed class UserSessionsRevokedNotificationOutboxHandler(EduQuestDbConte
         var evt = JsonSerializer.Deserialize<UserSessionsRevokedDomainEvent>(payloadJson, JsonOptions);
         if (evt is null) return;
 
-        var dedup = NotificationDeduplicationPolicy.ForDomainEvent(
-            NotificationTriggerType.UserSessionsRevoked, "ApplicationUser", evt.UserId.ToString(), evt.EventId);
-        if (await dbContext.Notifications.AsNoTracking().AnyAsync(n => n.DeduplicationKey == dedup, ct)) return;
-
-        dbContext.Notifications.Add(Notification.Create(
-            dedup,
-            "RULE-SESSIONS-REVOKED",
-            NotificationTriggerType.UserSessionsRevoked,
-            NotificationSeverity.High,
-            "SecurityAdmin",
+        await OutboxNotificationDispatcher.DispatchAsync(
+            dbContext, NotificationTriggerType.UserSessionsRevoked, "RULE-SESSIONS-REVOKED",
+            NotificationSeverity.High, "SecurityAdmin", "ApplicationUser", evt.UserId.ToString(), evt.EventId,
             $"Sessions Revoked: {evt.UserBusinessId}",
             $"{evt.RevokedSessionCount} active session(s) revoked by {evt.RevokedByActorId}: {evt.Reason}",
-            "ApplicationUser",
-            evt.UserId.ToString(),
-            "/identity/users",
-            evt.OccurredAtUtc));
-        await dbContext.SaveChangesAsync(ct);
+            "/identity/users", evt.OccurredAtUtc, ct);
     }
 }
 
@@ -114,26 +77,12 @@ public sealed class MigrationRehearsalCompletedNotificationOutboxHandler(EduQues
         var evt = JsonSerializer.Deserialize<MigrationRehearsalCompletedDomainEvent>(payloadJson, JsonOptions);
         if (evt is null) return;
 
-        var dedup = NotificationDeduplicationPolicy.ForDomainEvent(
-            NotificationTriggerType.MigrationRehearsalCompleted, "MigrationRun", evt.MigrationRunId.ToString(), evt.EventId);
-        if (await dbContext.Notifications.AsNoTracking().AnyAsync(n => n.DeduplicationKey == dedup, ct)) return;
-
-        var severity = evt.Status == ReconciliationStatus.Passed
-            ? NotificationSeverity.Info
-            : NotificationSeverity.High;
-
-        dbContext.Notifications.Add(Notification.Create(
-            dedup,
-            "RULE-MIGRATION-REHEARSAL",
-            NotificationTriggerType.MigrationRehearsalCompleted,
-            severity,
-            "GovernanceAdmin",
+        var severity = evt.Status == ReconciliationStatus.Passed ? NotificationSeverity.Info : NotificationSeverity.High;
+        await OutboxNotificationDispatcher.DispatchAsync(
+            dbContext, NotificationTriggerType.MigrationRehearsalCompleted, "RULE-MIGRATION-REHEARSAL",
+            severity, "GovernanceAdmin", "MigrationRun", evt.MigrationRunId.ToString(), evt.EventId,
             $"Migration Rehearsal {evt.Status}",
             $"Run {evt.MigrationRunId}: Source={evt.SourceRowCount}, Staged={evt.StagedValidCount}, Quarantined={evt.QuarantinedExceptionCount}.",
-            "MigrationRun",
-            evt.MigrationRunId.ToString(),
-            $"/migration/rehearsals/{evt.MigrationRunId}",
-            evt.OccurredAtUtc));
-        await dbContext.SaveChangesAsync(ct);
+            $"/migration/rehearsals/{evt.MigrationRunId}", evt.OccurredAtUtc, ct);
     }
 }

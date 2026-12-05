@@ -42,7 +42,8 @@ public sealed record ServiceEmployeeAccessItemDto(
     string AccessRole,
     string Status,
     DateTimeOffset GrantedAtUtc,
-    long RowVersion);
+    long RowVersion,
+    string ExternalAccountStatus = "Active");
 
 public sealed record EmployeeServiceAccessItemDto(
     Guid AssignmentId,

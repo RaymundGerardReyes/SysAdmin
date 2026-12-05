@@ -51,7 +51,8 @@ public sealed class AccessAssignmentRepository(EduQuestDbContext dbContext) : IA
                 a.AccessRole,
                 a.Status.ToString(),
                 a.GrantedAtUtc,
-                a.RowVersion))
+                a.RowVersion,
+                acc.ExternalStatus.ToString()))
             .ToListAsync(ct);
     }
 

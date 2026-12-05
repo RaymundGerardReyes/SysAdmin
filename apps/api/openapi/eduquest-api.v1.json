@@ -9332,6 +9332,10 @@
               "string"
             ],
             "format": "int64"
+          },
+          "externalAccountStatus": {
+            "type": "string",
+            "default": "Active"
           }
         }
       },

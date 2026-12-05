@@ -56,5 +56,6 @@ public sealed class ApplicationUserConfiguration : IEntityTypeConfiguration<Appl
 
         builder.HasIndex(x => x.BusinessId).IsUnique().HasDatabaseName("ux_application_users_business_id");
         builder.HasIndex(x => x.NormalizedEmail).IsUnique().HasDatabaseName("ux_application_users_email");
+        builder.HasIndex(x => x.LinkedEmployeeId).HasDatabaseName("ix_application_users_linked_employee_id").HasFilter("linked_employee_id IS NOT NULL");
     }
 }

@@ -3,6 +3,13 @@ export interface NumericEnumOption {
   readonly label: string;
 }
 
+export const EXTERNAL_ACCOUNT_STATUS_OPTIONS: readonly NumericEnumOption[] = [
+  { value: '1', label: 'Active' },
+  { value: '2', label: 'Suspended' },
+  { value: '3', label: 'Deactivated' },
+  { value: '4', label: 'PendingVerification' }
+];
+
 export const BILLING_CYCLE_OPTIONS: readonly NumericEnumOption[] = [
   { value: '1', label: 'Monthly' },
   { value: '2', label: 'Quarterly' },

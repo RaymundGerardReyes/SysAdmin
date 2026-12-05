@@ -6,7 +6,6 @@ using EduQuest.Domain.Core.Employees;
 using EduQuest.Domain.Notifications.Deliveries;
 using EduQuest.Domain.Notifications.Rules;
 using EduQuest.Infrastructure.Persistence.Context;
-using Microsoft.EntityFrameworkCore;
 
 namespace EduQuest.Infrastructure.Persistence.Outbox;
 
@@ -20,23 +19,12 @@ public sealed class OffboardingNotificationOutboxHandler(EduQuestDbContext dbCon
         var evt = JsonSerializer.Deserialize<EmployeeStatusChangedDomainEvent>(payloadJson, JsonOptions);
         if (evt is null || !evt.RequiresOffboardingReview) return;
 
-        var dedup = NotificationDeduplicationPolicy.ForDomainEvent(
-            NotificationTriggerType.EmployeeOffboarding, nameof(Employee), evt.EmployeeId.ToString(), evt.EventId);
-        if (await dbContext.Notifications.AsNoTracking().AnyAsync(n => n.DeduplicationKey == dedup, ct)) return;
-
-        dbContext.Notifications.Add(Notification.Create(
-            dedup,
-            "RULE-EMP-OFFBOARDING",
-            NotificationTriggerType.EmployeeOffboarding,
-            NotificationSeverity.High,
-            "*",
+        await OutboxNotificationDispatcher.DispatchAsync(
+            dbContext, NotificationTriggerType.EmployeeOffboarding, "RULE-EMP-OFFBOARDING",
+            NotificationSeverity.High, "*", nameof(Employee), evt.EmployeeId.ToString(), evt.EventId,
             $"Offboarding Access Review Required: {evt.EmployeeBusinessId}",
             $"Employee {evt.EmployeeBusinessId} transitioned from {evt.PreviousStatus} to {evt.NewStatus}. Review and revoke external SaaS seats.",
-            nameof(Employee),
-            evt.EmployeeId.ToString(),
-            $"/core/employees/{evt.EmployeeId}",
-            evt.OccurredAtUtc));
-        await dbContext.SaveChangesAsync(ct);
+            $"/core/employees/{evt.EmployeeId}", evt.OccurredAtUtc, ct);
     }
 }
 
@@ -50,23 +38,12 @@ public sealed class AccessGrantedNotificationOutboxHandler(EduQuestDbContext dbC
         var evt = JsonSerializer.Deserialize<EmployeeAccessGrantedDomainEvent>(payloadJson, JsonOptions);
         if (evt is null) return;
 
-        var dedup = NotificationDeduplicationPolicy.ForDomainEvent(
-            NotificationTriggerType.AccessGranted, nameof(AccessAssignment), evt.AccessAssignmentId.ToString(), evt.EventId);
-        if (await dbContext.Notifications.AsNoTracking().AnyAsync(n => n.DeduplicationKey == dedup, ct)) return;
-
-        dbContext.Notifications.Add(Notification.Create(
-            dedup,
-            "RULE-ACCESS-GRANTED",
-            NotificationTriggerType.AccessGranted,
-            NotificationSeverity.Info,
-            "*",
+        await OutboxNotificationDispatcher.DispatchAsync(
+            dbContext, NotificationTriggerType.AccessGranted, "RULE-ACCESS-GRANTED",
+            NotificationSeverity.Info, "*", nameof(AccessAssignment), evt.AccessAssignmentId.ToString(), evt.EventId,
             $"Service Access Granted ({evt.AccessRole})",
             $"Access assignment {evt.AccessAssignmentId} granted by {evt.GrantedByActorId}.",
-            nameof(AccessAssignment),
-            evt.AccessAssignmentId.ToString(),
-            $"/core/employees/{evt.EmployeeId}",
-            evt.OccurredAtUtc));
-        await dbContext.SaveChangesAsync(ct);
+            $"/core/employees/{evt.EmployeeId}", evt.OccurredAtUtc, ct);
     }
 }
 
@@ -80,23 +57,12 @@ public sealed class AccessRemovedNotificationOutboxHandler(EduQuestDbContext dbC
         var evt = JsonSerializer.Deserialize<EmployeeAccessRemovedDomainEvent>(payloadJson, JsonOptions);
         if (evt is null) return;
 
-        var dedup = NotificationDeduplicationPolicy.ForDomainEvent(
-            NotificationTriggerType.AccessRemoved, nameof(AccessAssignment), evt.AccessAssignmentId.ToString(), evt.EventId);
-        if (await dbContext.Notifications.AsNoTracking().AnyAsync(n => n.DeduplicationKey == dedup, ct)) return;
-
-        dbContext.Notifications.Add(Notification.Create(
-            dedup,
-            "RULE-ACCESS-REMOVED",
-            NotificationTriggerType.AccessRemoved,
-            NotificationSeverity.Info,
-            "*",
+        await OutboxNotificationDispatcher.DispatchAsync(
+            dbContext, NotificationTriggerType.AccessRemoved, "RULE-ACCESS-REMOVED",
+            NotificationSeverity.Info, "*", nameof(AccessAssignment), evt.AccessAssignmentId.ToString(), evt.EventId,
             "Service Access Removed",
             $"Access assignment {evt.AccessAssignmentId} removed ({evt.RemovalReason}).",
-            nameof(AccessAssignment),
-            evt.AccessAssignmentId.ToString(),
-            $"/core/employees/{evt.EmployeeId}",
-            evt.OccurredAtUtc));
-        await dbContext.SaveChangesAsync(ct);
+            $"/core/employees/{evt.EmployeeId}", evt.OccurredAtUtc, ct);
     }
 }
 
@@ -110,23 +76,12 @@ public sealed class SubscriptionDueVerifiedNotificationOutboxHandler(EduQuestDbC
         var evt = JsonSerializer.Deserialize<SubscriptionDueVerifiedDomainEvent>(payloadJson, JsonOptions);
         if (evt is null) return;
 
-        var dedup = NotificationDeduplicationPolicy.ForDomainEvent(
-            NotificationTriggerType.SubscriptionDueVerified, nameof(Subscription), evt.SubscriptionId.ToString(), evt.EventId);
-        if (await dbContext.Notifications.AsNoTracking().AnyAsync(n => n.DeduplicationKey == dedup, ct)) return;
-
-        dbContext.Notifications.Add(Notification.Create(
-            dedup,
-            "RULE-SUB-VERIFIED",
-            NotificationTriggerType.SubscriptionDueVerified,
-            NotificationSeverity.Info,
-            "*",
+        await OutboxNotificationDispatcher.DispatchAsync(
+            dbContext, NotificationTriggerType.SubscriptionDueVerified, "RULE-SUB-VERIFIED",
+            NotificationSeverity.Info, "*", nameof(Subscription), evt.SubscriptionId.ToString(), evt.EventId,
             $"Subscription Due Date Verified: {evt.SubscriptionBusinessId}",
             $"Next due date {evt.VerifiedNextDueDate:yyyy-MM-dd} marked {evt.VerificationStatus} by {evt.VerifiedByActorId}.",
-            nameof(Subscription),
-            evt.SubscriptionId.ToString(),
-            $"/billing/subscriptions/{evt.SubscriptionId}",
-            evt.OccurredAtUtc));
-        await dbContext.SaveChangesAsync(ct);
+            $"/billing/subscriptions/{evt.SubscriptionId}", evt.OccurredAtUtc, ct);
     }
 }
 
@@ -140,23 +95,12 @@ public sealed class PaymentRecordedNotificationOutboxHandler(EduQuestDbContext d
         var evt = JsonSerializer.Deserialize<PaymentRecordedDomainEvent>(payloadJson, JsonOptions);
         if (evt is null) return;
 
-        var dedup = NotificationDeduplicationPolicy.ForDomainEvent(
-            NotificationTriggerType.PaymentRecorded, nameof(Payment), evt.PaymentId.ToString(), evt.EventId);
-        if (await dbContext.Notifications.AsNoTracking().AnyAsync(n => n.DeduplicationKey == dedup, ct)) return;
-
-        dbContext.Notifications.Add(Notification.Create(
-            dedup,
-            "RULE-PAYMENT-RECORDED",
-            NotificationTriggerType.PaymentRecorded,
-            NotificationSeverity.Info,
-            "*",
+        await OutboxNotificationDispatcher.DispatchAsync(
+            dbContext, NotificationTriggerType.PaymentRecorded, "RULE-PAYMENT-RECORDED",
+            NotificationSeverity.Info, "*", nameof(Payment), evt.PaymentId.ToString(), evt.EventId,
             $"Payment Recorded: {evt.PaymentBusinessId}",
             $"Recorded {evt.Amount:F2} {evt.CurrencyCode} on {evt.PaidOnDate:yyyy-MM-dd} for subscription {evt.SubscriptionId}.",
-            nameof(Subscription),
-            evt.SubscriptionId.ToString(),
-            $"/billing/subscriptions/{evt.SubscriptionId}/payments",
-            evt.OccurredAtUtc));
-        await dbContext.SaveChangesAsync(ct);
+            $"/billing/subscriptions/{evt.SubscriptionId}/payments", evt.OccurredAtUtc, ct);
     }
 }
 
@@ -170,22 +114,11 @@ public sealed class PaymentVoidedNotificationOutboxHandler(EduQuestDbContext dbC
         var evt = JsonSerializer.Deserialize<PaymentVoidedDomainEvent>(payloadJson, JsonOptions);
         if (evt is null) return;
 
-        var dedup = NotificationDeduplicationPolicy.ForDomainEvent(
-            NotificationTriggerType.PaymentVoided, nameof(Payment), evt.VoidEntryId.ToString(), evt.EventId);
-        if (await dbContext.Notifications.AsNoTracking().AnyAsync(n => n.DeduplicationKey == dedup, ct)) return;
-
-        dbContext.Notifications.Add(Notification.Create(
-            dedup,
-            "RULE-PAYMENT-VOIDED",
-            NotificationTriggerType.PaymentVoided,
-            NotificationSeverity.Warning,
-            "*",
+        await OutboxNotificationDispatcher.DispatchAsync(
+            dbContext, NotificationTriggerType.PaymentVoided, "RULE-PAYMENT-VOIDED",
+            NotificationSeverity.Warning, "*", nameof(Payment), evt.VoidEntryId.ToString(), evt.EventId,
             $"Payment Voided: {evt.VoidBusinessId}",
             $"Compensating void ({evt.OffsettingAmount:F2} {evt.CurrencyCode}) recorded against payment {evt.OriginalPaymentId}: {evt.VoidReason}",
-            nameof(Subscription),
-            evt.SubscriptionId.ToString(),
-            $"/billing/subscriptions/{evt.SubscriptionId}/payments",
-            evt.OccurredAtUtc));
-        await dbContext.SaveChangesAsync(ct);
+            $"/billing/subscriptions/{evt.SubscriptionId}/payments", evt.OccurredAtUtc, ct);
     }
 }

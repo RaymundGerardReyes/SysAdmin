@@ -28,5 +28,9 @@ public sealed class OutboxMessageConfiguration : IEntityTypeConfiguration<Outbox
         builder.HasIndex(x => new { x.NextAttemptAtUtc, x.OccurredAtUtc })
             .HasDatabaseName("ix_outbox_messages_pending")
             .HasFilter("processed_at_utc IS NULL AND dead_lettered_at_utc IS NULL");
+
+        builder.HasIndex(x => x.DeadLetteredAtUtc)
+            .HasDatabaseName("ix_outbox_messages_dead_letter")
+            .HasFilter("dead_lettered_at_utc IS NOT NULL");
     }
 }

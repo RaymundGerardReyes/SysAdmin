@@ -26,7 +26,6 @@ namespace EduQuest.Migrations.Migrations
             modelBuilder.Entity("EduQuest.Domain.Access.Accounts.ServiceAccount", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -118,7 +117,6 @@ namespace EduQuest.Migrations.Migrations
             modelBuilder.Entity("EduQuest.Domain.Access.Assignments.AccessAssignment", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -215,7 +213,6 @@ namespace EduQuest.Migrations.Migrations
             modelBuilder.Entity("EduQuest.Domain.Access.Services.Service", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -295,7 +292,6 @@ namespace EduQuest.Migrations.Migrations
             modelBuilder.Entity("EduQuest.Domain.Billing.Payments.Payment", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -420,7 +416,6 @@ namespace EduQuest.Migrations.Migrations
             modelBuilder.Entity("EduQuest.Domain.Billing.Subscriptions.Subscription", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -514,13 +509,15 @@ namespace EduQuest.Migrations.Migrations
                     b.HasIndex("ServiceId", "Status")
                         .HasDatabaseName("ix_subscriptions_service_status");
 
+                    b.HasIndex("Status", "VerifiedNextDueDate")
+                        .HasDatabaseName("ix_subscriptions_status_verified_due");
+
                     b.ToTable("subscriptions", "billing");
                 });
 
             modelBuilder.Entity("EduQuest.Domain.Core.Departments.Department", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -592,7 +589,6 @@ namespace EduQuest.Migrations.Migrations
             modelBuilder.Entity("EduQuest.Domain.Core.Employees.Employee", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -725,7 +721,6 @@ namespace EduQuest.Migrations.Migrations
             modelBuilder.Entity("EduQuest.Domain.Governance.Audit.AuditChange", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -770,7 +765,6 @@ namespace EduQuest.Migrations.Migrations
             modelBuilder.Entity("EduQuest.Domain.Governance.Audit.AuditEvent", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -859,7 +853,6 @@ namespace EduQuest.Migrations.Migrations
             modelBuilder.Entity("EduQuest.Domain.Governance.SafeRestore.RecordVersion", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -914,7 +907,6 @@ namespace EduQuest.Migrations.Migrations
             modelBuilder.Entity("EduQuest.Domain.Governance.SectionVisibility.DocumentSectionVisibility", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -1003,7 +995,6 @@ namespace EduQuest.Migrations.Migrations
             modelBuilder.Entity("EduQuest.Domain.Identity.AccessControl.Permission", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -1037,7 +1028,6 @@ namespace EduQuest.Migrations.Migrations
             modelBuilder.Entity("EduQuest.Domain.Identity.AccessControl.ResourcePolicy", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -1102,7 +1092,6 @@ namespace EduQuest.Migrations.Migrations
             modelBuilder.Entity("EduQuest.Domain.Identity.AccessControl.Role", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -1198,7 +1187,6 @@ namespace EduQuest.Migrations.Migrations
             modelBuilder.Entity("EduQuest.Domain.Identity.ExternalAuth.ExternalIdentity", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -1276,7 +1264,6 @@ namespace EduQuest.Migrations.Migrations
             modelBuilder.Entity("EduQuest.Domain.Identity.Sessions.ApplicationSession", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -1328,7 +1315,6 @@ namespace EduQuest.Migrations.Migrations
             modelBuilder.Entity("EduQuest.Domain.Identity.Users.ApplicationUser", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -1401,6 +1387,10 @@ namespace EduQuest.Migrations.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_application_users_business_id");
 
+                    b.HasIndex("LinkedEmployeeId")
+                        .HasDatabaseName("ix_application_users_linked_employee_id")
+                        .HasFilter("linked_employee_id IS NOT NULL");
+
                     b.HasIndex("NormalizedEmail")
                         .IsUnique()
                         .HasDatabaseName("ux_application_users_email");
@@ -1411,7 +1401,6 @@ namespace EduQuest.Migrations.Migrations
             modelBuilder.Entity("EduQuest.Domain.Migration.Contracts.ContractRegistrySnapshot", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -1488,7 +1477,6 @@ namespace EduQuest.Migrations.Migrations
             modelBuilder.Entity("EduQuest.Domain.Migration.Quality.DataQualityException", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -1595,7 +1583,6 @@ namespace EduQuest.Migrations.Migrations
             modelBuilder.Entity("EduQuest.Domain.Migration.Rehearsals.MigrationRun", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -1688,7 +1675,6 @@ namespace EduQuest.Migrations.Migrations
             modelBuilder.Entity("EduQuest.Domain.Migration.Rehearsals.SourceRecordProvenance", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -1718,8 +1704,8 @@ namespace EduQuest.Migrations.Migrations
 
                     b.Property<string>("TargetBusinessId")
                         .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
                         .HasColumnName("target_business_id");
 
                     b.Property<string>("TargetEntityType")
@@ -1739,7 +1725,6 @@ namespace EduQuest.Migrations.Migrations
             modelBuilder.Entity("EduQuest.Domain.Migration.Sync.LoginRegistryShadowRow", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -1795,6 +1780,10 @@ namespace EduQuest.Migrations.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("LastObservedAtUtc")
+                        .IsDescending()
+                        .HasDatabaseName("ix_login_registry_shadow_rows_last_observed");
+
                     b.HasIndex("NormalizedEmail")
                         .IsUnique()
                         .HasDatabaseName("ux_login_registry_shadow_rows_email");
@@ -1805,7 +1794,6 @@ namespace EduQuest.Migrations.Migrations
             modelBuilder.Entity("EduQuest.Domain.Notifications.Deliveries.Notification", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -1924,7 +1912,6 @@ namespace EduQuest.Migrations.Migrations
             modelBuilder.Entity("EduQuest.Domain.Notifications.Deliveries.NotificationDelivery", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -1971,7 +1958,6 @@ namespace EduQuest.Migrations.Migrations
             modelBuilder.Entity("EduQuest.Domain.Notifications.Rules.NotificationRule", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -2053,9 +2039,16 @@ namespace EduQuest.Migrations.Migrations
             modelBuilder.Entity("EduQuest.Infrastructure.Persistence.Outbox.IdempotencyRecord", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
+
+                    b.Property<string>("ActorId")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasDefaultValue("anonymous")
+                        .HasColumnName("actor_id");
 
                     b.Property<string>("CommandName")
                         .IsRequired()
@@ -2097,9 +2090,9 @@ namespace EduQuest.Migrations.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("IdempotencyKey", "CommandName")
+                    b.HasIndex("ActorId", "IdempotencyKey", "CommandName")
                         .IsUnique()
-                        .HasDatabaseName("ux_idempotency_records_key_command");
+                        .HasDatabaseName("ux_idempotency_records_actor_key_command");
 
                     b.ToTable("idempotency_records", "outbox");
                 });
@@ -2107,7 +2100,6 @@ namespace EduQuest.Migrations.Migrations
             modelBuilder.Entity("EduQuest.Infrastructure.Persistence.Outbox.OutboxMessage", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -2158,6 +2150,10 @@ namespace EduQuest.Migrations.Migrations
                         .HasColumnName("processed_at_utc");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DeadLetteredAtUtc")
+                        .HasDatabaseName("ix_outbox_messages_dead_letter")
+                        .HasFilter("dead_lettered_at_utc IS NOT NULL");
 
                     b.HasIndex("NextAttemptAtUtc", "OccurredAtUtc")
                         .HasDatabaseName("ix_outbox_messages_pending")

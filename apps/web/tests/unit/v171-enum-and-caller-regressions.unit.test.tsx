@@ -42,7 +42,7 @@ describe('v1.7.1 enum alignment and API caller regressions', () => {
     render(
       <Employee360LifecycleActions employeeId="emp-1" currentStatus="Active" currentDepartmentId="dept-1" initialRowVersion={1} />
     );
-    fireEvent.click(screen.getByRole('button', { name: /Trigger Status / Offboarding/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Trigger Status \/ Offboarding/i }));
     fireEvent.change(screen.getByLabelText(/Mandatory Audit Reason/i), { target: { value: 'End of contract per HR notice.' } });
     fireEvent.click(screen.getByRole('button', { name: /Confirm Standing Change/i }));
 

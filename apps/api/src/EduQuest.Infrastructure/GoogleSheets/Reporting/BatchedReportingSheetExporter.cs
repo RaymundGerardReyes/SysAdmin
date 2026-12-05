@@ -24,6 +24,12 @@ public sealed class BatchedReportingSheetExporter(
         bool dryRun,
         CancellationToken ct)
     {
+        var canonicalKey = string.IsNullOrWhiteSpace(reportKey) ? "SubscriptionDueSummary" : reportKey.Trim();
+        if (!string.Equals(canonicalKey, "SubscriptionDueSummary", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException($"Unsupported reporting export key '{canonicalKey}'.");
+        }
+
         var utcNow = timeProvider.GetUtcNow();
         var today = DateOnly.FromDateTime(utcNow.UtcDateTime);
         var summaries = await subscriptionRepository.ListDueSummariesAsync(null, SubscriptionStatus.Active, today, ct);
@@ -32,20 +38,23 @@ public sealed class BatchedReportingSheetExporter(
             ? targetSpreadsheetId.Trim()
             : options.Value.ReportingSpreadsheetId?.Trim();
 
-        if (dryRun || string.IsNullOrWhiteSpace(effectiveSpreadsheetId) || !serviceFactory.IsConfigured)
+        if (dryRun)
         {
-            if (!dryRun && !string.IsNullOrWhiteSpace(effectiveSpreadsheetId) && !serviceFactory.IsConfigured)
-            {
-                logger.LogWarning(
-                    "BatchedReportingSheetExporter fell back to dry-run for report {ReportKey} because Google Sheets credentials are not configured.",
-                    reportKey);
-            }
-
             return new ReportingExportBatchResult(
-                ReportKey: reportKey,
+                ReportKey: canonicalKey,
                 ExportedRowCount: summaries.Count,
                 ExportedAtUtc: utcNow,
                 IsDryRun: true);
+        }
+
+        if (string.IsNullOrWhiteSpace(effectiveSpreadsheetId))
+        {
+            throw new InvalidOperationException($"Live reporting export '{canonicalKey}' requires a targetSpreadsheetId or ReportingSpreadsheetId.");
+        }
+
+        if (!serviceFactory.IsConfigured)
+        {
+            throw new InvalidOperationException($"Live reporting export '{canonicalKey}' cannot execute because Google Sheets credentials are not configured.");
         }
 
         var tabName = NormalizeTabName(reportKey);
@@ -151,7 +160,7 @@ public sealed class BatchedReportingSheetExporter(
             token => service.Spreadsheets.Values.BatchUpdate(
                 new BatchUpdateValuesRequest
                 {
-                    ValueInputOption = "USER_ENTERED",
+                    ValueInputOption = "RAW",
                     Data = valueRanges
                 },
                 effectiveSpreadsheetId).ExecuteAsync(token),

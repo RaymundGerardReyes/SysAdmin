@@ -17,6 +17,7 @@ import {
 } from '../api/users.client';
 import { CreateUserModal } from './create-user-modal';
 import { EditUserModal } from './edit-user-modal';
+import { RebindGoogleIdentityModal } from './rebind-google-identity-modal';
 import { UserSecurityActionModal, type UserSecurityActionMode } from './user-security-action-modal';
 import { UserSessionsAndRolesDrawer } from './user-sessions-and-roles-drawer';
 
@@ -31,6 +32,7 @@ export function ApplicationUserTable({ initialUsers }: ApplicationUserTableProps
   const [createOpen, setCreateOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<ApplicationUserSummaryDto | null>(null);
   const [sessionsTarget, setSessionsTarget] = useState<ApplicationUserSummaryDto | null>(null);
+  const [rebindTarget, setRebindTarget] = useState<ApplicationUserSummaryDto | null>(null);
   const [auditReason, setAuditReason] = useState('');
   const [reasonError, setReasonError] = useState<string | null>(null);
   const [apiError, setApiError] = useState<TranslatedUiError | null>(null);
@@ -162,9 +164,8 @@ export function ApplicationUserTable({ initialUsers }: ApplicationUserTableProps
                 <Button type="button" aria-label={`Manage sessions and roles for ${u.email}`} onClick={() => setSessionsTarget(u)}>
                   Sessions &amp; Roles
                 </Button>
-                <Button type="button" aria-label={`Revoke sessions for ${u.email}`} onClick={() => openActionModal(u, 'revoke')}>
-                  Revoke Sessions
-                </Button>
+                <Button type="button" aria-label={`Revoke sessions for ${u.email}`} onClick={() => openActionModal(u, 'revoke')}>Revoke Sessions</Button>
+                <Button type="button" aria-label={`Rebind Google identity for ${u.email}`} onClick={() => setRebindTarget(u)}>Rebind Google</Button>
                 {u.status === 'Active' ? (
                   <>
                     <Button type="button" aria-label={`Suspend ${u.email}`} onClick={() => openActionModal(u, 'suspend')}>
@@ -219,6 +220,16 @@ export function ApplicationUserTable({ initialUsers }: ApplicationUserTableProps
               prev.map((u) => (u.id === updated.id ? { ...u, displayName: updated.displayName, rowVersion: updated.rowVersion } : u))
             );
             setStatusMessage(`Updated user ${updated.displayName}.`);
+          }}
+        />
+      ) : null}
+      {rebindTarget ? (
+        <RebindGoogleIdentityModal
+          user={rebindTarget}
+          onClose={() => setRebindTarget(null)}
+          onRebound={async (email, revoked) => {
+            await refreshUsersOrPatch((prev) => prev.map((u) => (u.email === email ? { ...u, hasGoogleIdentity: true } : u)));
+            setStatusMessage(`Rebound Google identity for ${email} (revoked ${revoked} session(s)).`);
           }}
         />
       ) : null}

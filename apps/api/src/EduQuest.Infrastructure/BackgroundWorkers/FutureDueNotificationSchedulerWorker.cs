@@ -22,18 +22,9 @@ public sealed class FutureDueNotificationSchedulerWorker(
         using var timer = new PeriodicTimer(TimeSpan.FromMinutes(15));
         while (await timer.WaitForNextTickAsync(stoppingToken))
         {
-            try
-            {
-                await RunScheduledSweepAsync(stoppingToken);
-            }
-            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
-            {
-                break;
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Unhandled exception during FutureDueNotificationSchedulerWorker sweep.");
-            }
+            try { await RunScheduledSweepAsync(stoppingToken); }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { break; }
+            catch (Exception ex) { logger.LogError(ex, "Unhandled exception during FutureDueNotificationSchedulerWorker sweep."); }
         }
     }
 
@@ -47,70 +38,113 @@ public sealed class FutureDueNotificationSchedulerWorker(
         var today = DateOnly.FromDateTime(utcNow.UtcDateTime);
         var created = 0;
 
-        var subscriptions = await dbContext.Subscriptions.AsNoTracking()
-            .Where(s => s.Status == SubscriptionStatus.Active)
-            .ToListAsync(ct);
+        var rulesByTrigger = (await dbContext.NotificationRules.AsNoTracking()
+            .Where(r => r.TriggerType == NotificationTriggerType.SubscriptionDueSoon
+                || r.TriggerType == NotificationTriggerType.SubscriptionOverdue
+                || r.TriggerType == NotificationTriggerType.ServiceAccountUnverified)
+            .OrderBy(r => r.Code)
+            .ToListAsync(ct))
+            .GroupBy(r => r.TriggerType)
+            .ToDictionary(g => g.Key, g => g.ToList());
 
-        foreach (var sub in subscriptions)
+        var dueSoonTargets = ResolveTargets(rulesByTrigger, NotificationTriggerType.SubscriptionDueSoon, "RULE-SUB-DUE-SOON", NotificationSeverity.Warning, "*", 7);
+        var overdueTargets = ResolveTargets(rulesByTrigger, NotificationTriggerType.SubscriptionOverdue, "RULE-SUB-OVERDUE", NotificationSeverity.Critical, "*", 0);
+        var unverifiedTargets = ResolveTargets(rulesByTrigger, NotificationTriggerType.ServiceAccountUnverified, "RULE-ACC-UNVERIFIED", NotificationSeverity.Warning, "*", 0);
+
+        if (dueSoonTargets.Length > 0 || overdueTargets.Length > 0)
         {
-            var calc = BillingDueStatusCalculator.Calculate(today, sub.VerifiedNextDueDate, sub.VerificationStatus, sub.Status);
-            if (calc is not (CalculatedDueStatus.DueSoon or CalculatedDueStatus.Overdue)) continue;
+            var subscriptions = await dbContext.Subscriptions.AsNoTracking()
+                .Where(s => s.Status == SubscriptionStatus.Active)
+                .ToListAsync(ct);
 
-            var isOverdue = calc == CalculatedDueStatus.Overdue;
-            var trigger = isOverdue ? NotificationTriggerType.SubscriptionOverdue : NotificationTriggerType.SubscriptionDueSoon;
-            var dedup = NotificationDeduplicationPolicy.ForScheduledSweep(trigger, nameof(Subscription), sub.Id.ToString(), today);
+            foreach (var sub in subscriptions)
+            {
+                foreach (var target in dueSoonTargets)
+                {
+                    var calc = BillingDueStatusCalculator.Calculate(today, sub.VerifiedNextDueDate, sub.VerificationStatus, sub.Status, dueSoonThresholdDays: target.LeadDays);
+                    if (calc != CalculatedDueStatus.DueSoon) continue;
+                    created += await TryAddScheduledAsync(
+                        notificationRepository, NotificationTriggerType.SubscriptionDueSoon, target, nameof(Subscription),
+                        sub.Id.ToString(), today, $"Subscription Due Soon: {sub.BusinessId.Value}",
+                        $"{sub.PlanName} due on {sub.VerifiedNextDueDate:yyyy-MM-dd} ({sub.ExpectedAmount:F2} {sub.CurrencyCode}).",
+                        $"/billing/subscriptions/{sub.Id}", utcNow, ct);
+                }
 
-            if (await notificationRepository.ExistsByDeduplicationKeyAsync(dedup, ct)) continue;
-
-            await notificationRepository.AddNotificationAsync(
-                Notification.Create(
-                    dedup,
-                    isOverdue ? "RULE-SUB-OVERDUE" : "RULE-SUB-DUE-SOON",
-                    trigger,
-                    isOverdue ? NotificationSeverity.Critical : NotificationSeverity.Warning,
-                    "*",
-                    isOverdue ? $"Subscription Overdue: {sub.BusinessId.Value}" : $"Subscription Due Soon: {sub.BusinessId.Value}",
-                    $"{sub.PlanName} due on {sub.VerifiedNextDueDate:yyyy-MM-dd} ({sub.ExpectedAmount:F2} {sub.CurrencyCode}).",
-                    nameof(Subscription),
-                    sub.Id.ToString(),
-                    $"/billing/subscriptions/{sub.Id}",
-                    utcNow),
-                ct);
-            created++;
+                foreach (var target in overdueTargets)
+                {
+                    var calc = BillingDueStatusCalculator.Calculate(today, sub.VerifiedNextDueDate, sub.VerificationStatus, sub.Status);
+                    if (calc != CalculatedDueStatus.Overdue) continue;
+                    created += await TryAddScheduledAsync(
+                        notificationRepository, NotificationTriggerType.SubscriptionOverdue, target, nameof(Subscription),
+                        sub.Id.ToString(), today, $"Subscription Overdue: {sub.BusinessId.Value}",
+                        $"{sub.PlanName} due on {sub.VerifiedNextDueDate:yyyy-MM-dd} ({sub.ExpectedAmount:F2} {sub.CurrencyCode}).",
+                        $"/billing/subscriptions/{sub.Id}", utcNow, ct);
+                }
+            }
         }
 
-        var unverifiedAccounts = await dbContext.ServiceAccounts.AsNoTracking()
-            .Where(a => a.VerificationStatus == ProviderVerificationStatus.Unverified)
-            .ToListAsync(ct);
-
-        foreach (var acc in unverifiedAccounts)
+        if (unverifiedTargets.Length > 0)
         {
-            var dedup = NotificationDeduplicationPolicy.ForScheduledSweep(
-                NotificationTriggerType.ServiceAccountUnverified, nameof(ServiceAccount), acc.Id.ToString(), today);
-            if (await notificationRepository.ExistsByDeduplicationKeyAsync(dedup, ct)) continue;
+            var unverifiedAccounts = await dbContext.ServiceAccounts.AsNoTracking()
+                .Where(a => a.VerificationStatus == ProviderVerificationStatus.Unverified)
+                .ToListAsync(ct);
 
-            await notificationRepository.AddNotificationAsync(
-                Notification.Create(
-                    dedup,
-                    "RULE-ACC-UNVERIFIED",
-                    NotificationTriggerType.ServiceAccountUnverified,
-                    NotificationSeverity.Warning,
-                    "*",
-                    $"Unverified Service Account: {acc.DisplayLabel}",
-                    $"Service account '{acc.AccountIdentifier.Value}' requires provider verification.",
-                    nameof(ServiceAccount),
-                    acc.Id.ToString(),
-                    $"/access/services/{acc.ServiceId}/accounts",
-                    utcNow),
-                ct);
-            created++;
+            foreach (var acc in unverifiedAccounts)
+            {
+                foreach (var target in unverifiedTargets)
+                {
+                    created += await TryAddScheduledAsync(
+                        notificationRepository, NotificationTriggerType.ServiceAccountUnverified, target, nameof(ServiceAccount),
+                        acc.Id.ToString(), today, $"Unverified Service Account: {acc.DisplayLabel}",
+                        $"Service account '{acc.AccountIdentifier.Value}' requires provider verification.",
+                        $"/access/services/{acc.ServiceId}/accounts", utcNow, ct);
+                }
+            }
         }
 
-        if (created > 0)
-        {
-            await dbContext.SaveChangesAsync(ct);
-        }
-
+        if (created > 0) await dbContext.SaveChangesAsync(ct);
         return created;
+    }
+
+    private sealed record ScheduledRuleTarget(string Code, NotificationSeverity Severity, string Scope, int LeadDays, bool SuffixRule);
+
+    private static ScheduledRuleTarget[] ResolveTargets(
+        Dictionary<NotificationTriggerType, List<NotificationRule>> rulesByTrigger,
+        NotificationTriggerType trigger,
+        string defaultCode,
+        NotificationSeverity defaultSeverity,
+        string defaultScope,
+        int defaultLeadDays)
+    {
+        if (!rulesByTrigger.TryGetValue(trigger, out var rules) || rules.Count == 0)
+            return [new ScheduledRuleTarget(defaultCode, defaultSeverity, defaultScope, defaultLeadDays, false)];
+
+        return rules
+            .Where(r => r.IsEnabled)
+            .Select(r => new ScheduledRuleTarget(r.Code, r.Severity, r.TargetRoleOrScope, r.LeadDays ?? defaultLeadDays, rules.Count > 1))
+            .ToArray();
+    }
+
+    private static async Task<int> TryAddScheduledAsync(
+        INotificationRepository repo,
+        NotificationTriggerType trigger,
+        ScheduledRuleTarget target,
+        string subjectType,
+        string subjectId,
+        DateOnly today,
+        string title,
+        string message,
+        string actionRoute,
+        DateTimeOffset utcNow,
+        CancellationToken ct)
+    {
+        var dedupSubject = target.SuffixRule ? $"{subjectId}:{target.Code}" : subjectId;
+        var dedup = NotificationDeduplicationPolicy.ForScheduledSweep(trigger, subjectType, dedupSubject, today);
+        if (await repo.ExistsByDeduplicationKeyAsync(dedup, ct)) return 0;
+
+        await repo.AddNotificationAsync(
+            Notification.Create(dedup, target.Code, trigger, target.Severity, target.Scope, title, message, subjectType, subjectId, actionRoute, utcNow),
+            ct);
+        return 1;
     }
 }

@@ -15,6 +15,7 @@ public sealed record IdempotencyBeginResult(
 public interface IIdempotencyStore
 {
     Task<IdempotencyBeginResult> TryBeginAsync(
+        string actorId,
         string idempotencyKey,
         string commandName,
         string requestHash,
@@ -22,12 +23,14 @@ public interface IIdempotencyStore
         CancellationToken ct);
 
     Task MarkCompletedAsync(
+        string actorId,
         string idempotencyKey,
         string commandName,
         string responseJson,
         CancellationToken ct);
 
     Task ReleaseAsync(
+        string actorId,
         string idempotencyKey,
         string commandName,
         CancellationToken ct);

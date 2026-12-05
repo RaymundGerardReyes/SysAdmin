@@ -6,6 +6,7 @@ using EduQuest.Domain.Access.Accounts;
 using EduQuest.Domain.Access.Assignments;
 using EduQuest.Domain.Access.Services;
 using EduQuest.Domain.Billing.Subscriptions;
+using EduQuest.Domain.Migration.Quality;
 using EduQuest.Infrastructure.GoogleSheets.Adapters;
 using EduQuest.Infrastructure.Persistence.Context;
 using Microsoft.EntityFrameworkCore;
@@ -14,7 +15,7 @@ namespace EduQuest.Infrastructure.GoogleSheets.Synchronization;
 
 internal sealed class CanonicalAccessBillingCutoverApplier(EduQuestDbContext dbContext)
 {
-    public async Task<(int Source, int Valid, int Skipped)> ApplyAsync(
+    public async Task<(int Source, int Valid, int Quarantined, int Skipped)> ApplyAsync(
         CanonicalWorkbookObservation observation,
         IReadOnlyDictionary<string, Guid> employeeIdsByBusinessId,
         string actorId,
@@ -22,9 +23,7 @@ internal sealed class CanonicalAccessBillingCutoverApplier(EduQuestDbContext dbC
         List<CutoverProvenanceRecord> provenance,
         CancellationToken ct)
     {
-        var source = 0;
-        var valid = 0;
-        var skipped = 0;
+        int source = 0, valid = 0, quarantined = 0, skipped = 0;
 
         var existingServices = await dbContext.Services.ToListAsync(ct);
         var servicesByBid = existingServices.ToDictionary(s => s.BusinessId.Value, StringComparer.OrdinalIgnoreCase);
@@ -44,9 +43,15 @@ internal sealed class CanonicalAccessBillingCutoverApplier(EduQuestDbContext dbC
         foreach (var row in observation.ThirdPartyAccess)
         {
             source++;
-            if (string.IsNullOrWhiteSpace(row.ServiceBusinessId) || string.IsNullOrWhiteSpace(row.AccountIdentifier))
+            if (string.IsNullOrWhiteSpace(row.ServiceBusinessId) && string.IsNullOrWhiteSpace(row.AccountIdentifier))
             {
                 skipped++;
+                continue;
+            }
+            if (string.IsNullOrWhiteSpace(row.ServiceBusinessId) || string.IsNullOrWhiteSpace(row.AccountIdentifier))
+            {
+                await dbContext.DataQualityExceptions.AddAsync(DataQualityException.Create(null, "CUTOVER_MISSING_ACCESS_KEY", "Warning", "ThirdPartyServices", row.RowNumber, row.ServiceBusinessId, "ServiceBusinessId/AccountIdentifier", "Row omitted during cutover due to incomplete service/account key.", false), ct);
+                quarantined++;
                 continue;
             }
 
@@ -102,10 +107,15 @@ internal sealed class CanonicalAccessBillingCutoverApplier(EduQuestDbContext dbC
         foreach (var row in observation.BillingSubscriptions)
         {
             source++;
-            if (string.IsNullOrWhiteSpace(row.SubscriptionBusinessId)
-                || !servicesByBid.TryGetValue(row.ServiceBusinessId, out var service))
+            if (string.IsNullOrWhiteSpace(row.SubscriptionBusinessId) && string.IsNullOrWhiteSpace(row.ServiceBusinessId))
             {
                 skipped++;
+                continue;
+            }
+            if (string.IsNullOrWhiteSpace(row.SubscriptionBusinessId) || !servicesByBid.TryGetValue(row.ServiceBusinessId, out var service))
+            {
+                await dbContext.DataQualityExceptions.AddAsync(DataQualityException.Create(null, "CUTOVER_ORPHAN_SUBSCRIPTION", "Warning", "BillingMonitor", row.RowNumber, row.SubscriptionBusinessId, "ServiceBusinessId", $"Subscription '{row.SubscriptionBusinessId}' references unknown service '{row.ServiceBusinessId}'.", false), ct);
+                quarantined++;
                 continue;
             }
 
@@ -135,6 +145,18 @@ internal sealed class CanonicalAccessBillingCutoverApplier(EduQuestDbContext dbC
                 sub.UpdatePlanDetails(plan, cycle, amount, currency);
             }
 
+            if (!string.IsNullOrWhiteSpace(row.VerifiedNextDueDate)
+                && DateOnly.TryParse(row.VerifiedNextDueDate, CultureInfo.InvariantCulture, out var verifiedDue)
+                && (sub.VerifiedNextDueDate != verifiedDue || sub.VerificationStatus != BillingVerificationStatus.Verified))
+            {
+                sub.UpdateVerifiedNextDue(
+                    verifiedDue,
+                    BillingVerificationStatus.Verified,
+                    actorId,
+                    "Verified from canonical BillingMonitor sheet during controlled cutover.",
+                    utcNow);
+            }
+
             provenance.Add(new CutoverProvenanceRecord(
                 "BillingMonitor",
                 row.RowNumber,
@@ -144,7 +166,7 @@ internal sealed class CanonicalAccessBillingCutoverApplier(EduQuestDbContext dbC
             valid++;
         }
 
-        return (source, valid, skipped);
+        return (source, valid, quarantined, skipped);
     }
 
     private static string Hash(string raw) =>

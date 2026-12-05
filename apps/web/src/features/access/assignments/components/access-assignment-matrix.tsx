@@ -45,7 +45,7 @@ export function AccessAssignmentMatrix({ initialAssignments }: AccessAssignmentM
             header: 'Account vs Seat Status',
             render: (a) => (
               <AccountVsAccessBadge
-                externalAccountStatus="Active"
+                externalAccountStatus={a.externalAccountStatus ?? 'Active'}
                 employeeAccessStatus={a.status}
                 isSharedAccount={a.isSharedAccount}
               />
@@ -90,7 +90,8 @@ export function AccessAssignmentMatrix({ initialAssignments }: AccessAssignmentM
               accessRole: granted.accessRole,
               status: granted.status,
               grantedAtUtc: new Date().toISOString(),
-              rowVersion: granted.rowVersion
+              rowVersion: granted.rowVersion,
+              externalAccountStatus: 'Active'
             },
             ...prev
           ])

@@ -111,10 +111,12 @@ public sealed class ReadOnlySheetGateway(
                     cells[c] = text;
                 }
 
-                if (hasAnyValue)
-                {
-                    rows.Add(cells);
-                }
+                rows.Add(hasAnyValue ? cells : Array.Empty<string>());
+            }
+
+            while (rows.Count > 0 && rows[^1].Count == 0)
+            {
+                rows.RemoveAt(rows.Count - 1);
             }
 
             results.Add(new RawSheetTabPayload(tabName, headers, rows));

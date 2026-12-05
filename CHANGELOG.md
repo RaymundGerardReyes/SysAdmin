@@ -6,6 +6,22 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-05
+
+### Added
+- **Schema & Performance Index Migration (`AddPerformanceIndexesAndSchemaHardening`)**: Widened `migration.source_record_provenances.target_business_id` (`varchar(64)` → `varchar(300)`), added explicit `actor_id` + unique `(actor_id, idempotency_key, command_name)` constraint on `outbox.idempotency_records`, and added missing high-traffic PostgreSQL indexes (`ix_outbox_messages_dead_letter`, `ix_application_users_linked_employee_id`, `ix_subscriptions_status_verified_due`, `ix_login_registry_shadow_rows_last_observed`, `ix_employees_duplicate_blocking_key`, and functional `ix_notifications_inbox_lower_scope`).
+- **Live Notification Rules Engine (`EduQuest.Infrastructure`)**: Added shared `OutboxNotificationDispatcher` and updated `FutureDueNotificationSchedulerWorker` plus all 10 notification outbox handlers to evaluate `NotificationRules` (`IsEnabled`, `LeadDays`, `Severity`, `TargetRoleOrScope`) with clean default fallback.
+- **Wired Remaining UI Action Surfaces (`apps/web`)**: Added `ExternalAccountStatusModal` on Service Accounts, `RebindGoogleIdentityModal` on Application Users, `WorkbookDiagnosticsPanel` (Workbook Inventory & Data Quality Profiler) on `/migration`, `EvaluateDueSweepButton` on `/notifications/rules`, and exposed `externalAccountStatus` on `ServiceEmployeeAccessItemDto` and `AccessAssignmentMatrix`.
+
+### Changed
+- **Real Sync Health & Login Registry Reconciliation (`EduQuest.Infrastructure`)**: Replaced hardcoded `"Healthy"` / `utcNow` in `PostgresRankedSearchService.Overview` and `LoginRegistrySheetSynchronizer` with shared `LoginRegistrySyncHealthEvaluator` (`AwaitingFirstSync`, `Healthy`, `Stale`), honored `GoogleSheetsOptions.LoginRegistryTabName`, deduplicated sheet emails, refreshed `LastObservedAtUtc` on unchanged `FullReconcile`, and detected removed rows to revoke access.
+- **Google Sheets, Reporting Export & Cutover Fidelity (`EduQuest.Infrastructure`)**: Enabled live header fingerprint validation in `SchemaContractDetector`, preserved 1-based sheet row numbers in `ReadOnlySheetGateway`, switched `BatchedReportingSheetExporter` to `ValueInputOption = "RAW"` (blocking formula injection) with fail-closed live export validation, and upgraded `CanonicalMigrationCutoverService` / `CanonicalAccessBillingCutoverApplier` with two-pass parent-department linking, `Employees.Status`, `OnLeave` standing parity, `BillingMonitor.VerifiedNextDueDate`, and real `DataQualityException` quarantining.
+- **Regression Coverage**: Added `V180RegressionTests.cs` and `v180-ui-surfaces.unit.test.tsx`.
+
+### Migration & Rollback Notes
+- **Database Migrations**: Apply additive EF Core migration `AddPerformanceIndexesAndSchemaHardening` **after taking a verified PostgreSQL backup** and **before** rolling out `v1.8.0` API containers.
+- **Rollback Target**: Verified `v1.7.1` (`075e67c`). Note that `AddPerformanceIndexesAndSchemaHardening` is additive; if rolling back API binaries to `v1.7.1`, keep the widened column and indexes in place rather than running destructive `Down()` drops.
+
 ## [1.7.1] - 2026-12-05
 
 ### Fixed

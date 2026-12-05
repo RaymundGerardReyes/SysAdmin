@@ -9,6 +9,7 @@ public sealed class PostgresIdempotencyStore(
     : IIdempotencyStore
 {
     public async Task<IdempotencyBeginResult> TryBeginAsync(
+        string actorId,
         string idempotencyKey,
         string commandName,
         string requestHash,
@@ -21,18 +22,18 @@ public sealed class PostgresIdempotencyStore(
         await using var connection = await dataSource.OpenConnectionAsync(ct);
         await using var tx = await connection.BeginTransactionAsync(ct);
 
-        // Atomic insert attempt; unique index (idempotency_key, command_name) guarantees single winner.
         const string insertSql = """
             INSERT INTO outbox.idempotency_records
-                (id, idempotency_key, command_name, request_hash, status, created_at_utc, lease_expires_at_utc)
+                (id, actor_id, idempotency_key, command_name, request_hash, status, created_at_utc, lease_expires_at_utc)
             VALUES
-                (@id, @key, @command, @hash, @status, @createdAt, @leaseExpiresAt)
-            ON CONFLICT (idempotency_key, command_name) DO NOTHING;
+                (@id, @actorId, @key, @command, @hash, @status, @createdAt, @leaseExpiresAt)
+            ON CONFLICT (actor_id, idempotency_key, command_name) DO NOTHING;
             """;
 
         await using (var insertCmd = new NpgsqlCommand(insertSql, connection, tx))
         {
             insertCmd.Parameters.AddWithValue("id", Guid.CreateVersion7());
+            insertCmd.Parameters.AddWithValue("actorId", actorId);
             insertCmd.Parameters.AddWithValue("key", idempotencyKey);
             insertCmd.Parameters.AddWithValue("command", commandName);
             insertCmd.Parameters.AddWithValue("hash", requestHash);
@@ -40,19 +41,17 @@ public sealed class PostgresIdempotencyStore(
             insertCmd.Parameters.AddWithValue("createdAt", utcNow);
             insertCmd.Parameters.AddWithValue("leaseExpiresAt", leaseExpiresAtUtc);
 
-            var inserted = await insertCmd.ExecuteNonQueryAsync(ct);
-            if (inserted == 1)
+            if (await insertCmd.ExecuteNonQueryAsync(ct) == 1)
             {
                 await tx.CommitAsync(ct);
                 return new IdempotencyBeginResult(IdempotencyBeginStatus.Acquired);
             }
         }
 
-        // Row already exists: lock row for deterministic state check + stale-lease takeover.
         const string selectSql = """
             SELECT request_hash, status, response_json, lease_expires_at_utc
             FROM outbox.idempotency_records
-            WHERE idempotency_key = @key AND command_name = @command
+            WHERE actor_id = @actorId AND idempotency_key = @key AND command_name = @command
             FOR UPDATE;
             """;
 
@@ -63,6 +62,7 @@ public sealed class PostgresIdempotencyStore(
 
         await using (var selectCmd = new NpgsqlCommand(selectSql, connection, tx))
         {
+            selectCmd.Parameters.AddWithValue("actorId", actorId);
             selectCmd.Parameters.AddWithValue("key", idempotencyKey);
             selectCmd.Parameters.AddWithValue("command", commandName);
 
@@ -91,17 +91,17 @@ public sealed class PostgresIdempotencyStore(
             return new IdempotencyBeginResult(IdempotencyBeginStatus.CompletedReplay, cachedResponseJson);
         }
 
-        // Take over expired in-progress lease (e.g., process crashed before releasing).
         if (existingLeaseExpiry <= utcNow)
         {
             const string renewSql = """
                 UPDATE outbox.idempotency_records
                 SET lease_expires_at_utc = @newExpiry
-                WHERE idempotency_key = @key AND command_name = @command AND status = @inProgress;
+                WHERE actor_id = @actorId AND idempotency_key = @key AND command_name = @command AND status = @inProgress;
                 """;
 
             await using var renewCmd = new NpgsqlCommand(renewSql, connection, tx);
             renewCmd.Parameters.AddWithValue("newExpiry", leaseExpiresAtUtc);
+            renewCmd.Parameters.AddWithValue("actorId", actorId);
             renewCmd.Parameters.AddWithValue("key", idempotencyKey);
             renewCmd.Parameters.AddWithValue("command", commandName);
             renewCmd.Parameters.AddWithValue("inProgress", (int)IdempotencyRecordStatus.InProgress);
@@ -116,6 +116,7 @@ public sealed class PostgresIdempotencyStore(
     }
 
     public async Task MarkCompletedAsync(
+        string actorId,
         string idempotencyKey,
         string commandName,
         string responseJson,
@@ -126,13 +127,14 @@ public sealed class PostgresIdempotencyStore(
             SET status = @completed,
                 response_json = CAST(@responseJson AS jsonb),
                 completed_at_utc = @completedAt
-            WHERE idempotency_key = @key AND command_name = @command;
+            WHERE actor_id = @actorId AND idempotency_key = @key AND command_name = @command;
             """;
 
         await using var cmd = dataSource.CreateCommand(sql);
         cmd.Parameters.AddWithValue("completed", (int)IdempotencyRecordStatus.Completed);
         cmd.Parameters.AddWithValue("responseJson", responseJson);
         cmd.Parameters.AddWithValue("completedAt", timeProvider.GetUtcNow());
+        cmd.Parameters.AddWithValue("actorId", actorId);
         cmd.Parameters.AddWithValue("key", idempotencyKey);
         cmd.Parameters.AddWithValue("command", commandName);
 
@@ -140,18 +142,21 @@ public sealed class PostgresIdempotencyStore(
     }
 
     public async Task ReleaseAsync(
+        string actorId,
         string idempotencyKey,
         string commandName,
         CancellationToken ct)
     {
         const string sql = """
             DELETE FROM outbox.idempotency_records
-            WHERE idempotency_key = @key
+            WHERE actor_id = @actorId
+              AND idempotency_key = @key
               AND command_name = @command
               AND status = @inProgress;
             """;
 
         await using var cmd = dataSource.CreateCommand(sql);
+        cmd.Parameters.AddWithValue("actorId", actorId);
         cmd.Parameters.AddWithValue("key", idempotencyKey);
         cmd.Parameters.AddWithValue("command", commandName);
         cmd.Parameters.AddWithValue("inProgress", (int)IdempotencyRecordStatus.InProgress);

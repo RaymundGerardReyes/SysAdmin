@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { serverApiFetch } from '@/lib/api/server-fetch';
 import { ContractRegistryStatus } from '@/features/migration/contracts/components/contract-registry-status';
+import { WorkbookDiagnosticsPanel } from '@/features/migration/contracts/components/workbook-diagnostics-panel';
 import { ControlledSheetImportWizard } from '@/features/migration/rehearsals/components/controlled-sheet-import-wizard';
 import { ReconciliationScorecard } from '@/features/migration/rehearsals/components/reconciliation-scorecard';
 import type { ApiSchema } from '@/types/openapi.generated';
@@ -28,6 +29,7 @@ export default async function MigrationControlPlanePage() {
       </div>
 
       <ControlledSheetImportWizard />
+      <WorkbookDiagnosticsPanel />
 
       <section aria-labelledby="contracts-heading" style={{ marginBlockEnd: '1.5rem' }}>
         <h2 id="contracts-heading">Schema Contract Registry</h2>

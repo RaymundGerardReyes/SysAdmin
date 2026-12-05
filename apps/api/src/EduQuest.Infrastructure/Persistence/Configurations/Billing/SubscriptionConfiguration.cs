@@ -45,5 +45,6 @@ public sealed class SubscriptionConfiguration : IEntityTypeConfiguration<Subscri
 
         builder.HasIndex(x => x.BusinessId).IsUnique().HasDatabaseName("ux_subscriptions_business_id");
         builder.HasIndex(x => new { x.ServiceId, x.Status }).HasDatabaseName("ix_subscriptions_service_status");
+        builder.HasIndex(x => new { x.Status, x.VerifiedNextDueDate }).HasDatabaseName("ix_subscriptions_status_verified_due");
     }
 }

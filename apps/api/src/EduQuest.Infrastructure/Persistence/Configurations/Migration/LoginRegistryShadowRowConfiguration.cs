@@ -24,5 +24,6 @@ public sealed class LoginRegistryShadowRowConfiguration : IEntityTypeConfigurati
         builder.Property(x => x.UpdatedByActorId).HasColumnName("updated_by_actor_id").HasMaxLength(128);
 
         builder.HasIndex(x => x.NormalizedEmail).IsUnique().HasDatabaseName("ux_login_registry_shadow_rows_email");
+        builder.HasIndex(x => x.LastObservedAtUtc).IsDescending().HasDatabaseName("ix_login_registry_shadow_rows_last_observed");
     }
 }

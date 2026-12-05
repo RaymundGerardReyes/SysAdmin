@@ -5,6 +5,7 @@ using EduQuest.Domain.Access.Services;
 using EduQuest.Domain.Billing.Subscriptions;
 using EduQuest.Domain.Core.Departments;
 using EduQuest.Domain.Core.Employees;
+using EduQuest.Infrastructure.GoogleSheets.Synchronization;
 using Microsoft.EntityFrameworkCore;
 
 namespace EduQuest.Infrastructure.Persistence.Queries.Reporting;
@@ -53,6 +54,13 @@ public sealed partial class PostgresRankedSearchService
             .Take(10)
             .ToArray();
 
+        var shadowCount = await dbContext.LoginRegistryShadowRows.AsNoTracking().CountAsync(ct);
+        var lastObservedSync = await dbContext.LoginRegistryShadowRows.AsNoTracking()
+            .OrderByDescending(x => x.LastObservedAtUtc)
+            .Select(x => (DateTimeOffset?)x.LastObservedAtUtc)
+            .FirstOrDefaultAsync(ct);
+        var syncStatus = LoginRegistrySyncHealthEvaluator.Evaluate(shadowCount, lastObservedSync, utcNow);
+
         return new OverviewDashboardDto(
             ActiveDepartmentCount: activeDeptCount,
             ActiveEmployeeCount: activeEmpCount,
@@ -63,8 +71,8 @@ public sealed partial class PostgresRankedSearchService
             OffboardedEmployeesWithPendingAccessCount: offboardedPendingCount,
             UnverifiedServiceAccountCount: unverifiedAccCount,
             UnreadNotificationCount: unreadNotifications,
-            LoginRegistrySyncStatus: "Healthy",
-            LastLoginRegistrySyncAtUtc: utcNow,
+            LoginRegistrySyncStatus: syncStatus,
+            LastLoginRegistrySyncAtUtc: lastObservedSync,
             UrgentSubscriptions: urgentSubs);
     }
 }

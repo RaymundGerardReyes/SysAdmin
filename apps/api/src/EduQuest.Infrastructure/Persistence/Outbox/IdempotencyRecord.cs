@@ -9,6 +9,7 @@ public enum IdempotencyRecordStatus
 public sealed class IdempotencyRecord
 {
     public Guid Id { get; init; } = Guid.CreateVersion7();
+    public string ActorId { get; init; } = "anonymous";
     public required string IdempotencyKey { get; init; }
     public required string CommandName { get; init; }
     public required string RequestHash { get; init; }

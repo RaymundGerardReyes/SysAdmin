@@ -13,6 +13,7 @@ public sealed class IdempotencyRecordConfiguration : IEntityTypeConfiguration<Id
         builder.HasKey(x => x.Id);
 
         builder.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
+        builder.Property(x => x.ActorId).HasColumnName("actor_id").HasMaxLength(128).HasDefaultValue("anonymous").IsRequired();
         builder.Property(x => x.IdempotencyKey).HasColumnName("idempotency_key").HasMaxLength(128).IsRequired();
         builder.Property(x => x.CommandName).HasColumnName("command_name").HasMaxLength(128).IsRequired();
         builder.Property(x => x.RequestHash).HasColumnName("request_hash").HasMaxLength(64).IsRequired();
@@ -22,8 +23,8 @@ public sealed class IdempotencyRecordConfiguration : IEntityTypeConfiguration<Id
         builder.Property(x => x.LeaseExpiresAtUtc).HasColumnName("lease_expires_at_utc").IsRequired();
         builder.Property(x => x.CompletedAtUtc).HasColumnName("completed_at_utc");
 
-        builder.HasIndex(x => new { x.IdempotencyKey, x.CommandName })
+        builder.HasIndex(x => new { x.ActorId, x.IdempotencyKey, x.CommandName })
             .IsUnique()
-            .HasDatabaseName("ux_idempotency_records_key_command");
+            .HasDatabaseName("ux_idempotency_records_actor_key_command");
     }
 }
