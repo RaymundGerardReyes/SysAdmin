@@ -6,6 +6,15 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [1.10.1] - 2026-12-06
+
+### Fixed
+- **EF Core Migration Dollar-Quoting (`EduQuest.Migrations`)**: Fixed `DO $ ... $;` typo to valid PostgreSQL `DO $$ ... $$;` block in `20261206000730_AddCredentialReleasesAndGoogleChatDeliveries` so role-guarded `eduquest_app` grants apply cleanly on PostgreSQL.
+
+### Migration & Rollback Notes
+- **Database Migrations**: Supersedes `v1.10.0` migration SQL; apply `20261206000730_AddCredentialReleasesAndGoogleChatDeliveries` from `v1.10.1` and run `--seed-permissions` + `--seed-bootstrap`.
+- **Rollback Target**: Verified `v1.9.0` (`a9a83f8`).
+
 ## [1.10.0] - 2026-12-06
 
 ### Added

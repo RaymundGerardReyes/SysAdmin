@@ -138,7 +138,7 @@ namespace EduQuest.Migrations.Migrations
                 unique: true);
 
             migrationBuilder.Sql("""
-                DO $
+                DO $$
                 BEGIN
                   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'eduquest_app') THEN
                     GRANT SELECT, INSERT, UPDATE ON access.credential_releases TO eduquest_app;
@@ -147,7 +147,7 @@ namespace EduQuest.Migrations.Migrations
                     REVOKE DELETE, TRUNCATE ON notifications.employee_chat_identities FROM eduquest_app;
                   END IF;
                 END
-                $;
+                $$;
                 """);
         }
 
