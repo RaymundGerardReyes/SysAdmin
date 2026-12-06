@@ -5,12 +5,12 @@ using EduQuest.Domain.Common;
 
 namespace EduQuest.Application.Features.Access.Accounts.Queries.ListServiceAccounts;
 
-public sealed record ListServiceAccountsQuery(Guid ServiceId)
+public sealed record ListServiceAccountsQuery(Guid? ServiceId)
     : IQuery<IReadOnlyList<ServiceAccountDto>>
 {
     public string QueryName => "Access.ListServiceAccounts";
     public string? TargetEntityType => nameof(ServiceAccount);
-    public string? TargetEntityId => ServiceId.ToString();
+    public string? TargetEntityId => ServiceId?.ToString();
 }
 
 public sealed class ListServiceAccountsHandler(IServiceAccountRepository accountRepository)

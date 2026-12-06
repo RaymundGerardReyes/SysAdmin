@@ -1,3 +1,7 @@
+using EduQuest.Application.Abstractions.Reporting;
+using EduQuest.Infrastructure.Reporting;
+using EduQuest.Infrastructure.Reporting.Renderers;
+using EduQuest.Application.Abstractions.Integrations;
 using EduQuest.Application.Abstractions.Notifications;
 using EduQuest.Application.Abstractions.Persistence;
 using EduQuest.Application.Abstractions.Security;
@@ -21,6 +25,7 @@ using EduQuest.Infrastructure.Persistence.Repositories.Billing;
 using EduQuest.Infrastructure.Persistence.Repositories.Core;
 using EduQuest.Infrastructure.Persistence.Repositories.Governance;
 using EduQuest.Infrastructure.Persistence.Repositories.Identity;
+using EduQuest.Infrastructure.Persistence.Repositories.Integrations;
 using EduQuest.Infrastructure.Persistence.Repositories.Migration;
 using EduQuest.Infrastructure.Persistence.Repositories.Notifications;
 using EduQuest.Infrastructure.Persistence.Repositories.Outbox;
@@ -66,6 +71,28 @@ public static class DependencyInjection
         services.AddSingleton<IGoogleChatAccessTokenProvider, GoogleChatBotAccessTokenProvider>();
         services.Configure<GoogleChatOptions>(
             configuration.GetSection(GoogleChatOptions.SectionName));
+        services.Configure<GoogleChatInboxOptions>(
+            configuration.GetSection(GoogleChatInboxOptions.SectionName));
+        services.AddHttpClient("GoogleChatOAuth", client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(10);
+        });
+        services.AddHttpClient("GoogleChatUserApi", (sp, client) =>
+        {
+            var inboxOpt = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<GoogleChatInboxOptions>>().Value;
+            var baseUrl = string.IsNullOrWhiteSpace(inboxOpt.ChatApiBaseUrl) ? "https://chat.googleapis.com/v1/" : inboxOpt.ChatApiBaseUrl;
+            client.BaseAddress = new Uri(baseUrl.EndsWith('/') ? baseUrl : $"{baseUrl}/");
+            client.Timeout = TimeSpan.FromSeconds(10);
+        });
+        services.AddSingleton<IGoogleChatTokenProtector, AesGcmGoogleChatTokenProtector>();
+        services.AddScoped<IGoogleChatOAuthService, GoogleChatOAuthService>();
+        services.AddScoped<IGoogleChatConnectionRepository, GoogleChatConnectionRepository>();
+        services.AddScoped<IGoogleChatUserApiClient, GoogleChatUserApiClient>();
+        services.AddSingleton<IReportFormatRenderer, CsvReportRenderer>();
+        services.AddSingleton<IReportFormatRenderer, XlsxReportRenderer>();
+        services.AddSingleton<IReportFormatRenderer, PdfReportRenderer>();
+        services.AddSingleton<IReportFormatRenderer, DocxReportRenderer>();
+        services.AddScoped<IReportExportService, ReportExportService>();
         services.AddHttpClient<IGoogleChatNotificationClient, GoogleChatNotificationClient>((sp, client) =>
         {
             var chatOptions = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<GoogleChatOptions>>().Value;

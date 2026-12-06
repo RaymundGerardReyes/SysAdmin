@@ -23,7 +23,14 @@ public sealed class ServerAuthorizationService(
         "Identity.GetCurrentSession",
         "Identity.SignOutCurrentSession",
         "Access.GetCredentialReleaseStatus",
-        "Access.RedeemCredentialRelease"
+        "Access.RedeemCredentialRelease",
+        "Integrations.GetGoogleChatConnectionStatus",
+        "Integrations.ConnectGoogleChatInbox",
+        "Integrations.DisconnectGoogleChatInbox",
+        "Integrations.ListGoogleChatSpaces",
+        "Integrations.ListGoogleChatMessages",
+        "Integrations.SendGoogleChatMessage",
+        "Integrations.MarkGoogleChatSpaceRead"
     };
 
     public async Task<AuthorizationDecision> AuthorizeAsync(AuthorizationRequest request, CancellationToken ct)

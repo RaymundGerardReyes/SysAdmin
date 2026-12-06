@@ -15,12 +15,12 @@ public sealed class ServiceAccountRepository(EduQuestDbContext dbContext) : ISer
         dbContext.ServiceAccounts.AsNoTracking()
             .AnyAsync(a => a.ServiceId == serviceId && a.AccountIdentifier == accountIdentifier, ct);
 
-    public async Task<IReadOnlyList<ServiceAccountDto>> ListByServiceAsync(Guid serviceId, CancellationToken ct) =>
+    public async Task<IReadOnlyList<ServiceAccountDto>> ListByServiceAsync(Guid? serviceId, CancellationToken ct) =>
         await (
             from a in dbContext.ServiceAccounts.AsNoTracking()
             join s in dbContext.Services.AsNoTracking() on a.ServiceId equals s.Id
-            where a.ServiceId == serviceId
-            orderby a.DisplayLabel, a.Id
+            where !serviceId.HasValue || a.ServiceId == serviceId.Value
+            orderby s.Name, a.DisplayLabel, a.Id
             select new ServiceAccountDto(
                 a.Id,
                 a.ServiceId,

@@ -44,6 +44,7 @@ git checkout -- apps/web/tsconfig.tsbuildinfo 2>/dev/null || true
 ## 4. Secret Guard, Integration Tests, SemVer Sync & Tagging
 ```bash
 set -euo pipefail
+bash scripts/enforce-max-lines-guard.sh
 bash security/scanners/dotenvx-precommit-guard.sh --ci
 bash infra/scripts/run-integration-tests.sh
 git ls-files --error-unmatch Runtime.md >/dev/null 2>&1 || rm -f Runtime.md

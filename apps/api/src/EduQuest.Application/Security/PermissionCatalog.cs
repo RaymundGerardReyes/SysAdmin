@@ -117,6 +117,7 @@ public static class PermissionCatalog
         new("Reporting.ExecuteAuthorizedRankedSearch", "Reporting", "Execute authorized ranked search across workspace entities."),
         new("Reporting.GetWorkspaceOverview", "Reporting", "View workspace overview KPI dashboard."),
         new("Reporting.ExportSummarySheet", "Reporting", "Export a reporting summary dataset to Google Sheets."),
+        new("Reporting.ExportReportFiles", "Reporting", "Preview and download operational reports in XLSX, CSV, PDF, and DOCX formats."),
 
         // Migration — Existing v1.2.0 + Wave C
         new("Migration.ListContractStatuses", "Migration", "List workbook schema contract statuses."),
@@ -129,7 +130,16 @@ public static class PermissionCatalog
         new("Migration.ExecuteMigrationRehearsal", "Migration", "Execute a contract-guarded migration rehearsal."),
         new("Migration.ExecuteControlledCutover", "Migration", "Execute a gated live migration cutover from Google Sheets."),
         new("Migration.GetLoginRegistrySyncHealth", "Migration", "View Login Registry sync health."),
-        new("Migration.SyncLoginRegistrySheet", "Migration", "Run Login Registry sheet synchronization.")
+        new("Migration.SyncLoginRegistrySheet", "Migration", "Run Login Registry sheet synchronization."),
+
+        // Integrations — Personal Google Chat Inbox (v1.12.0)
+        new("Integrations.GetGoogleChatConnectionStatus", "Integrations", "Inspect the current user's personal Google Chat OAuth connection status."),
+        new("Integrations.ConnectGoogleChatInbox", "Integrations", "Connect the current user's personal Google Chat inbox via OAuth."),
+        new("Integrations.DisconnectGoogleChatInbox", "Integrations", "Disconnect and revoke the current user's personal Google Chat inbox."),
+        new("Integrations.ListGoogleChatSpaces", "Integrations", "List the current user's personal Google Chat spaces and direct messages."),
+        new("Integrations.ListGoogleChatMessages", "Integrations", "List messages in a Google Chat space for the current user."),
+        new("Integrations.SendGoogleChatMessage", "Integrations", "Send a message in a Google Chat space as the current user."),
+        new("Integrations.MarkGoogleChatSpaceRead", "Integrations", "Update the current user's read state in a Google Chat space.")
     ];
 
     public static readonly IReadOnlySet<string> KnownCodes =

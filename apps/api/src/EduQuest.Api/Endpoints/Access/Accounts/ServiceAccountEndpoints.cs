@@ -37,7 +37,7 @@ public static class ServiceAccountEndpoints
             .WithTags("Access.ServiceAccounts");
 
         group.MapGet("/", async (
-            Guid serviceId,
+            Guid? serviceId,
             IQueryDispatcher queryDispatcher,
             ICurrentActorContext actorContext,
             CancellationToken ct) =>

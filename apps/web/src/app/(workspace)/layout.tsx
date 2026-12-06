@@ -19,7 +19,10 @@ export default async function WorkspaceLayout({ children }: { readonly children:
         <main id="main-content" style={{ padding: '1.5rem 1.5rem 5rem', flex: 1 }}>
           {children}
         </main>
-        <FloatingGoogleChatWidget userDisplayName={session.displayName} />
+        <FloatingGoogleChatWidget
+          userDisplayName={session.displayName}
+          googleClientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? ''}
+        />
       </div>
     </div>
   );

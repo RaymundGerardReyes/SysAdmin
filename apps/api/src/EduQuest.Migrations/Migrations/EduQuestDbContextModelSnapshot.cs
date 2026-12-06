@@ -1505,6 +1505,119 @@ namespace EduQuest.Migrations.Migrations
                     b.ToTable("application_users", "identity");
                 });
 
+            modelBuilder.Entity("EduQuest.Domain.Integrations.GoogleChat.GoogleChatConnection", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("AccessTokenExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("access_token_expires_at_utc");
+
+                    b.Property<byte[]>("AccessTokenNonce")
+                        .HasMaxLength(12)
+                        .HasColumnType("bytea")
+                        .HasColumnName("access_token_nonce");
+
+                    b.Property<byte[]>("AccessTokenTag")
+                        .HasMaxLength(16)
+                        .HasColumnType("bytea")
+                        .HasColumnName("access_token_tag");
+
+                    b.Property<Guid>("ApplicationUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("application_user_id");
+
+                    b.Property<DateTimeOffset>("ConnectedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("connected_at_utc");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("CreatedByActorId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("created_by_actor_id");
+
+                    b.Property<DateTimeOffset?>("DisconnectedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("disconnected_at_utc");
+
+                    b.Property<byte[]>("EncryptedAccessToken")
+                        .HasColumnType("bytea")
+                        .HasColumnName("encrypted_access_token");
+
+                    b.Property<byte[]>("EncryptedRefreshToken")
+                        .HasColumnType("bytea")
+                        .HasColumnName("encrypted_refresh_token");
+
+                    b.Property<string>("GoogleEmail")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("google_email");
+
+                    b.Property<string>("GoogleSubject")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("google_subject");
+
+                    b.Property<string>("GrantedScopes")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("granted_scopes");
+
+                    b.Property<int>("KeyVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("key_version");
+
+                    b.Property<DateTimeOffset?>("LastRefreshedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_refreshed_at_utc");
+
+                    b.Property<byte[]>("RefreshTokenNonce")
+                        .HasMaxLength(12)
+                        .HasColumnType("bytea")
+                        .HasColumnName("refresh_token_nonce");
+
+                    b.Property<byte[]>("RefreshTokenTag")
+                        .HasMaxLength(16)
+                        .HasColumnType("bytea")
+                        .HasColumnName("refresh_token_tag");
+
+                    b.Property<long>("RowVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("row_version");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<string>("UpdatedByActorId")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("updated_by_actor_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApplicationUserId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_google_chat_connections_user_id");
+
+                    b.ToTable("google_chat_connections", "integrations");
+                });
+
             modelBuilder.Entity("EduQuest.Domain.Migration.Contracts.ContractRegistrySnapshot", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2465,6 +2578,15 @@ namespace EduQuest.Migrations.Migrations
                 {
                     b.HasOne("EduQuest.Domain.Identity.Users.ApplicationUser", null)
                         .WithMany("Sessions")
+                        .HasForeignKey("ApplicationUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("EduQuest.Domain.Integrations.GoogleChat.GoogleChatConnection", b =>
+                {
+                    b.HasOne("EduQuest.Domain.Identity.Users.ApplicationUser", null)
+                        .WithMany()
                         .HasForeignKey("ApplicationUserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();

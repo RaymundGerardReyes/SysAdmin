@@ -1,6 +1,7 @@
 import { serverApiFetch } from '@/lib/api/server-fetch';
 import { RankedSearchResults } from '@/features/reporting/search/components/ranked-search-results';
 import { SheetExportCard } from '@/features/reporting/exports/components/sheet-export-card';
+import { ReportFileExportCard } from '@/features/reporting/exports/components/report-file-export-card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { ApiSchema } from '@/types/openapi.generated';
@@ -47,6 +48,8 @@ export default async function ReportingPage({
       </search>
 
       <RankedSearchResults queryText={trimmed} hits={data?.hits ?? []} />
+
+      <ReportFileExportCard />
 
       <SheetExportCard />
     </div>

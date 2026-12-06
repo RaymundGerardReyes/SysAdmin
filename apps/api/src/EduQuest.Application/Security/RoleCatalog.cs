@@ -23,7 +23,7 @@ public static class RoleCatalog
             "HR Administrator",
             "Manages departments, employee profiles, offboarding, and access visibility.",
             [
-                "Reporting.GetWorkspaceOverview", "Reporting.ExecuteAuthorizedRankedSearch", "Reporting.ExportSummarySheet",
+                "Reporting.GetWorkspaceOverview", "Reporting.ExecuteAuthorizedRankedSearch", "Reporting.ExportSummarySheet", "Reporting.ExportReportFiles",
                 "Notifications.ListUserNotifications", "Notifications.MarkNotificationRead", "Notifications.DismissNotification", "Notifications.MarkAllNotificationsRead",
                 "Core.ListDepartments", "Core.GetDepartmentById", "Core.CreateDepartment", "Core.UpdateDepartment", "Core.AssignDepartmentHead", "Core.ClearDepartmentHead",
                 "Core.ListEmployees", "Core.GetEmployee360Profile", "Core.CreateEmployee", "Core.UpdateEmployeeDepartment", "Core.UpdateEmployeeStatus", "Core.ResolveDuplicatePerson", "Core.UpdateEmployeeProfile",
@@ -49,7 +49,7 @@ public static class RoleCatalog
             "Finance Controller",
             "Manages subscriptions, verified due dates, and the append-only payment ledger.",
             [
-                "Reporting.GetWorkspaceOverview", "Reporting.ExecuteAuthorizedRankedSearch", "Reporting.ExportSummarySheet",
+                "Reporting.GetWorkspaceOverview", "Reporting.ExecuteAuthorizedRankedSearch", "Reporting.ExportSummarySheet", "Reporting.ExportReportFiles",
                 "Notifications.ListUserNotifications", "Notifications.MarkNotificationRead", "Notifications.DismissNotification", "Notifications.MarkAllNotificationsRead",
                 "Billing.GetSubscriptionDueSummary", "Billing.CreateSubscription", "Billing.UpdateVerifiedNextDue", "Billing.GetSubscriptionById",
                 "Billing.UpdateSubscription", "Billing.ChangeSubscriptionStatus", "Billing.ListPaymentHistory", "Billing.RecordPaymentTransaction", "Billing.VoidPaymentTransaction"

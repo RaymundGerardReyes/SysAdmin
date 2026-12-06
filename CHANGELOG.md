@@ -6,6 +6,19 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-06
+
+### Added
+- **Personal Google Chat Live Inbox (`Integrations.GoogleChat`)**: Added per-user `GoogleChatConnection` (`integrations.google_chat_connections`), AES-256-GCM token encryption bound to `ApplicationUserId` AAD, Google Identity Services OAuth popup flow, spaces/messages/read-state endpoints, and live floating inbox drawer.
+- **Multi-Format Downloadable Reports (`.xlsx`, `.csv`, `.pdf`, `.docx`)**: Added `Reporting.ExportReportFiles` permission, server-authorized `users-access-summary` and `monthly-system-purchases` PostgreSQL report builders, pluggable ClosedXML / OpenXML / QuestPDF / UTF-8 BOM CSV renderers with formula-injection protection, BFF `Content-Disposition` header forwarding, and the `/reporting` Export Studio card.
+
+### Fixed
+- **Grant Access Service Account Lookup**: Made `serviceId` optional (`Guid?`) on `GET /api/v1/access/service-accounts` so the Grant Access modal loads accounts across all services cleanly (`200 OK`).
+
+### Migration & Rollback Notes
+- **Database Migrations**: Applies `20261206033432_AddGoogleChatInboxConnections` (`integrations.google_chat_connections` with `eduquest_app` role grants). Run `--seed-bootstrap` to attach `Reporting.ExportReportFiles` to `HRADMIN` and `FINANCE` roles.
+- **Rollback Target**: Verified `v1.11.1` (`0de82cc`).
+
 ## [1.11.1] - 2026-12-06
 
 ### Fixed

@@ -9,6 +9,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="ClosedXML" />
+    <PackageReference Include="DocumentFormat.OpenXml" />
     <PackageReference Include="Google.Apis.Auth" />
     <PackageReference Include="Google.Apis.Sheets.v4" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" />
@@ -22,5 +24,6 @@
     <PackageReference Include="OpenTelemetry.Instrumentation.Http" />
     <PackageReference Include="OpenTelemetry.Instrumentation.EntityFrameworkCore" />
     <PackageReference Include="Npgsql.OpenTelemetry" />
+    <PackageReference Include="QuestPDF" />
   </ItemGroup>
 </Project>

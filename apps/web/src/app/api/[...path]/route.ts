@@ -5,7 +5,7 @@ async function proxyToBackend(request: NextRequest, pathSegments: string[]): Pro
   const upstreamUrl = new URL(`/api/${pathSegments.join('/')}${request.nextUrl.search}`, baseUrl);
 
   const outboundHeaders = new Headers();
-  const copyHeaderNames = ['accept', 'content-type', 'idempotency-key', 'if-match', 'x-correlation-id', 'cf-connecting-ip', 'user-agent'];
+  const copyHeaderNames = ['accept', 'content-type', 'idempotency-key', 'if-match', 'x-correlation-id', 'x-requested-with', 'cf-connecting-ip', 'user-agent'];
   for (const name of copyHeaderNames) {
     const val = request.headers.get(name);
     if (val) outboundHeaders.set(name, val);
@@ -37,11 +37,16 @@ async function proxyToBackend(request: NextRequest, pathSegments: string[]): Pro
   if (contentType) responseHeaders.set('content-type', contentType);
   const correlationId = upstreamResponse.headers.get('x-correlation-id');
   if (correlationId) responseHeaders.set('x-correlation-id', correlationId);
+  const contentDisposition = upstreamResponse.headers.get('content-disposition');
+  if (contentDisposition) responseHeaders.set('content-disposition', contentDisposition);
+  const contentLength = upstreamResponse.headers.get('content-length');
+  if (contentLength) responseHeaders.set('content-length', contentLength);
 
   const routeKeyPreview = pathSegments.join('/');
   if (
     routeKeyPreview.startsWith('v1/access/credential-releases/') &&
-    routeKeyPreview.endsWith('/redeem')
+    routeKeyPreview.endsWith('/redeem') ||
+    routeKeyPreview.startsWith('v1/reporting/exports/files/')
   ) {
     responseHeaders.set('cache-control', 'no-store, no-cache, must-revalidate');
     responseHeaders.set('pragma', 'no-cache');

@@ -3155,7 +3155,6 @@
           {
             "name": "serviceId",
             "in": "query",
-            "required": true,
             "schema": {
               "type": "string",
               "format": "uuid"
@@ -5290,6 +5289,189 @@
         }
       }
     },
+    "/api/v1/reporting/exports/files/{reportKey}/preview": {
+      "get": {
+        "tags": [
+          "Reporting.Exports"
+        ],
+        "operationId": "PreviewReportExport",
+        "parameters": [
+          {
+            "name": "reportKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "includeInactive",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "includeVoided",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportPreviewDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized (ProblemDetails)"
+          }
+        }
+      }
+    },
+    "/api/v1/reporting/exports/files/{reportKey}": {
+      "get": {
+        "tags": [
+          "Reporting.Exports"
+        ],
+        "operationId": "DownloadReportFile",
+        "parameters": [
+          {
+            "name": "reportKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "includeInactive",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "includeVoided",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized (ProblemDetails)"
+          }
+        }
+      }
+    },
     "/api/v1/migration/contracts": {
       "get": {
         "tags": [
@@ -5883,6 +6065,439 @@
           }
         }
       }
+    },
+    "/api/v1/integrations/google-chat/status": {
+      "get": {
+        "tags": [
+          "Integrations.GoogleChat"
+        ],
+        "operationId": "GetGoogleChatConnectionStatus",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoogleChatConnectionStatusDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (ProblemDetails)"
+          },
+          "403": {
+            "description": "Forbidden (ProblemDetails)"
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/google-chat/connect": {
+      "post": {
+        "tags": [
+          "Integrations.GoogleChat"
+        ],
+        "operationId": "ConnectGoogleChatInbox",
+        "parameters": [
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectGoogleChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoogleChatConnectionStatusDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden (ProblemDetails)"
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/google-chat/connection": {
+      "delete": {
+        "tags": [
+          "Integrations.GoogleChat"
+        ],
+        "operationId": "DisconnectGoogleChatInbox",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoogleChatDisconnectedDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (ProblemDetails)"
+          },
+          "403": {
+            "description": "Forbidden (ProblemDetails)"
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/google-chat/spaces": {
+      "get": {
+        "tags": [
+          "Integrations.GoogleChat"
+        ],
+        "operationId": "ListGoogleChatSpaces",
+        "parameters": [
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageToken",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoogleChatSpacesPageDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition Failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (ProblemDetails)"
+          },
+          "403": {
+            "description": "Forbidden (ProblemDetails)"
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/google-chat/spaces/{spaceId}/messages": {
+      "get": {
+        "tags": [
+          "Integrations.GoogleChat"
+        ],
+        "operationId": "ListGoogleChatMessages",
+        "parameters": [
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageToken",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoogleChatMessagesPageDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition Failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (ProblemDetails)"
+          },
+          "403": {
+            "description": "Forbidden (ProblemDetails)"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Integrations.GoogleChat"
+        ],
+        "operationId": "SendGoogleChatMessage",
+        "parameters": [
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendGoogleChatMessageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoogleChatMessageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden (ProblemDetails)"
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/google-chat/spaces/{spaceId}/read-state": {
+      "post": {
+        "tags": [
+          "Integrations.GoogleChat"
+        ],
+        "operationId": "MarkGoogleChatSpaceRead",
+        "parameters": [
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MarkGoogleChatSpaceReadRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoogleChatReadStateDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (ProblemDetails)"
+          },
+          "403": {
+            "description": "Forbidden (ProblemDetails)"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -6424,6 +7039,17 @@
             "format": "int64"
           },
           "auditReason": {
+            "type": "string"
+          }
+        }
+      },
+      "ConnectGoogleChatRequest": {
+        "required": [
+          "authorizationCode"
+        ],
+        "type": "object",
+        "properties": {
+          "authorizationCode": {
             "type": "string"
           }
         }
@@ -8657,6 +9283,220 @@
           }
         }
       },
+      "GoogleChatConnectionStatusDto": {
+        "required": [
+          "isEnabled",
+          "isConnected",
+          "status",
+          "googleEmail",
+          "grantedScopes",
+          "connectedAtUtc",
+          "accessTokenExpiresAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "isEnabled": {
+            "type": "boolean"
+          },
+          "isConnected": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "googleEmail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "grantedScopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "connectedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "accessTokenExpiresAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "GoogleChatDisconnectedDto": {
+        "required": [
+          "wasConnected",
+          "processedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "wasConnected": {
+            "type": "boolean"
+          },
+          "processedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "GoogleChatMessageDto": {
+        "required": [
+          "messageName",
+          "senderName",
+          "senderDisplayName",
+          "text",
+          "createTimeUtc",
+          "threadName"
+        ],
+        "type": "object",
+        "properties": {
+          "messageName": {
+            "type": "string"
+          },
+          "senderName": {
+            "type": "string"
+          },
+          "senderDisplayName": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "createTimeUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "threadName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "GoogleChatMessagesPageDto": {
+        "required": [
+          "spaceId",
+          "messages",
+          "nextPageToken"
+        ],
+        "type": "object",
+        "properties": {
+          "spaceId": {
+            "type": "string"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GoogleChatMessageDto"
+            }
+          },
+          "nextPageToken": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "GoogleChatReadStateDto": {
+        "required": [
+          "spaceId",
+          "lastReadTimeUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "spaceId": {
+            "type": "string"
+          },
+          "lastReadTimeUtc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "GoogleChatSpaceDto": {
+        "required": [
+          "spaceId",
+          "spaceName",
+          "displayName",
+          "spaceType",
+          "hasUnread",
+          "lastActiveTimeUtc",
+          "lastReadTimeUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "spaceId": {
+            "type": "string"
+          },
+          "spaceName": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "spaceType": {
+            "type": "string"
+          },
+          "hasUnread": {
+            "type": "boolean"
+          },
+          "lastActiveTimeUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "lastReadTimeUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "GoogleChatSpacesPageDto": {
+        "required": [
+          "spaces",
+          "unreadSpaceCount",
+          "nextPageToken"
+        ],
+        "type": "object",
+        "properties": {
+          "spaces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GoogleChatSpaceDto"
+            }
+          },
+          "unreadSpaceCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "nextPageToken": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "GoogleLoginSessionDto": {
         "required": [
           "sessionId",
@@ -9022,6 +9862,18 @@
           },
           "markedAtUtc": {
             "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "MarkGoogleChatSpaceReadRequest": {
+        "type": "object",
+        "properties": {
+          "readTimeUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
             "format": "date-time"
           }
         }
@@ -10345,6 +11197,80 @@
           }
         }
       },
+      "ReportKpiItem": {
+        "required": [
+          "label",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ReportPreviewDto": {
+        "required": [
+          "reportKey",
+          "title",
+          "subtitle",
+          "periodLabel",
+          "primaryRowCount",
+          "sectionCount",
+          "kpis",
+          "generatedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "reportKey": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "subtitle": {
+            "type": "string"
+          },
+          "periodLabel": {
+            "type": "string"
+          },
+          "primaryRowCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "sectionCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "kpis": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportKpiItem"
+            }
+          },
+          "generatedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "ResolveDuplicatePersonRequest": {
         "required": [
           "mergeIntoPrimary",
@@ -10660,6 +11586,23 @@
             "items": {
               "type": "string"
             }
+          }
+        }
+      },
+      "SendGoogleChatMessageRequest": {
+        "required": [
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "threadName": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -12195,6 +13138,9 @@
       "name": "Reporting"
     },
     {
+      "name": "Reporting.Exports"
+    },
+    {
       "name": "Migration.ContractsAndQuality"
     },
     {
@@ -12202,6 +13148,9 @@
     },
     {
       "name": "Migration.LoginRegistrySync"
+    },
+    {
+      "name": "Integrations.GoogleChat"
     }
   ]
 }

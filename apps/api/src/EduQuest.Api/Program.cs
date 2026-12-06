@@ -1,3 +1,4 @@
+using EduQuest.Api.Endpoints.Reporting.Exports;
 using System.Net;
 using EduQuest.Api.Endpoints.Access;
 using EduQuest.Api.Endpoints.Billing;
@@ -5,6 +6,7 @@ using EduQuest.Api.Endpoints.Core;
 using EduQuest.Api.Endpoints.Governance;
 using EduQuest.Api.Endpoints.Health;
 using EduQuest.Api.Endpoints.Identity;
+using EduQuest.Api.Endpoints.Integrations;
 using EduQuest.Api.Endpoints.Migration;
 using EduQuest.Api.Endpoints.Notifications;
 using EduQuest.Api.Endpoints.Reporting;
@@ -103,9 +105,11 @@ app.MapPaymentEndpoints();
 app.MapNotificationEndpoints();
 app.MapEmployeeChatIdentityEndpoints();
 app.MapReportingEndpoints();
+app.MapReportingFileExportEndpoints();
 app.MapMigrationContractEndpoints();
 app.MapMigrationRehearsalEndpoints();
 app.MapLoginRegistrySyncEndpoints();
+app.MapGoogleChatInboxEndpoints();
 
 var exportIdx = Array.IndexOf(args, "--export-openapi");
 if (exportIdx >= 0 && exportIdx + 1 < args.Length)

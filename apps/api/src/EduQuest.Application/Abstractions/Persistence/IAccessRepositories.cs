@@ -81,7 +81,7 @@ public interface IServiceAccountRepository
 {
     Task<ServiceAccount?> GetByIdAsync(Guid id, CancellationToken ct);
     Task<bool> ExistsAsync(Guid serviceId, AccountIdentifier accountIdentifier, CancellationToken ct);
-    Task<IReadOnlyList<ServiceAccountDto>> ListByServiceAsync(Guid serviceId, CancellationToken ct);
+    Task<IReadOnlyList<ServiceAccountDto>> ListByServiceAsync(Guid? serviceId, CancellationToken ct);
     Task AddAsync(ServiceAccount account, CancellationToken ct);
 }
 

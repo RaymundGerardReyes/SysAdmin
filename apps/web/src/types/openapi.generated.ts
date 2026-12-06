@@ -110,6 +110,9 @@ export interface components {
       readonly "expectedRowVersion": unknown;
       readonly "auditReason": string;
     };
+    readonly "ConnectGoogleChatRequest": {
+      readonly "authorizationCode": string;
+    };
     readonly "ContractRegistryStatusDto": {
       readonly "contractKey": string;
       readonly "sheetTabName": string;
@@ -562,6 +565,50 @@ export interface components {
       readonly "notificationsCreated": unknown;
       readonly "deduplicatedSkips": unknown;
     };
+    readonly "GoogleChatConnectionStatusDto": {
+      readonly "isEnabled": boolean;
+      readonly "isConnected": boolean;
+      readonly "status": string;
+      readonly "googleEmail": string | null;
+      readonly "grantedScopes": ReadonlyArray<string>;
+      readonly "connectedAtUtc": string | null;
+      readonly "accessTokenExpiresAtUtc": string | null;
+    };
+    readonly "GoogleChatDisconnectedDto": {
+      readonly "wasConnected": boolean;
+      readonly "processedAtUtc": string;
+    };
+    readonly "GoogleChatMessageDto": {
+      readonly "messageName": string;
+      readonly "senderName": string;
+      readonly "senderDisplayName": string;
+      readonly "text": string;
+      readonly "createTimeUtc": string;
+      readonly "threadName": string | null;
+    };
+    readonly "GoogleChatMessagesPageDto": {
+      readonly "spaceId": string;
+      readonly "messages": ReadonlyArray<components['schemas']["GoogleChatMessageDto"]>;
+      readonly "nextPageToken": string | null;
+    };
+    readonly "GoogleChatReadStateDto": {
+      readonly "spaceId": string;
+      readonly "lastReadTimeUtc": string;
+    };
+    readonly "GoogleChatSpaceDto": {
+      readonly "spaceId": string;
+      readonly "spaceName": string;
+      readonly "displayName": string;
+      readonly "spaceType": string;
+      readonly "hasUnread": boolean;
+      readonly "lastActiveTimeUtc": string | null;
+      readonly "lastReadTimeUtc": string | null;
+    };
+    readonly "GoogleChatSpacesPageDto": {
+      readonly "spaces": ReadonlyArray<components['schemas']["GoogleChatSpaceDto"]>;
+      readonly "unreadSpaceCount": unknown;
+      readonly "nextPageToken": string | null;
+    };
     readonly "GoogleLoginSessionDto": {
       readonly "sessionId": string;
       readonly "userId": string;
@@ -638,6 +685,9 @@ export interface components {
     readonly "MarkAllNotificationsReadDto": {
       readonly "updatedCount": unknown;
       readonly "markedAtUtc": string;
+    };
+    readonly "MarkGoogleChatSpaceReadRequest": {
+      readonly "readTimeUtc"?: string | null;
     };
     readonly "MarkReadRequest": {
       readonly "dismiss": boolean;
@@ -893,6 +943,21 @@ export interface components {
     readonly "ReplayOutboxRequest": {
       readonly "auditReason": string;
     };
+    readonly "ReportKpiItem": {
+      readonly "label": string;
+      readonly "value": string;
+      readonly "detail"?: string | null;
+    };
+    readonly "ReportPreviewDto": {
+      readonly "reportKey": string;
+      readonly "title": string;
+      readonly "subtitle": string;
+      readonly "periodLabel": string;
+      readonly "primaryRowCount": unknown;
+      readonly "sectionCount": unknown;
+      readonly "kpis": ReadonlyArray<components['schemas']["ReportKpiItem"]>;
+      readonly "generatedAtUtc": string;
+    };
     readonly "ReportingExportDispatchDto": {
       readonly "reportKey": string;
       readonly "isDryRun": boolean;
@@ -966,6 +1031,10 @@ export interface components {
       readonly "contractKey": string;
       readonly "sheetTabName": string;
       readonly "observedHeaders": ReadonlyArray<string>;
+    };
+    readonly "SendGoogleChatMessageRequest": {
+      readonly "text": string;
+      readonly "threadName"?: string | null;
     };
     readonly "ServiceAccountCreatedDto": {
       readonly "id": string;
@@ -1748,6 +1817,53 @@ export interface paths {
       readonly response: components['schemas']["ApplicationUserSuspendedDto"];
     };
   };
+  readonly "/api/v1/integrations/google-chat/connect": {
+    readonly post: {
+      readonly operationId: "ConnectGoogleChatInbox";
+      readonly requestBody: components['schemas']["ConnectGoogleChatRequest"];
+      readonly response: components['schemas']["GoogleChatConnectionStatusDto"];
+    };
+  };
+  readonly "/api/v1/integrations/google-chat/connection": {
+    readonly delete: {
+      readonly operationId: "DisconnectGoogleChatInbox";
+      readonly requestBody: never;
+      readonly response: components['schemas']["GoogleChatDisconnectedDto"];
+    };
+  };
+  readonly "/api/v1/integrations/google-chat/spaces": {
+    readonly get: {
+      readonly operationId: "ListGoogleChatSpaces";
+      readonly requestBody: never;
+      readonly response: components['schemas']["GoogleChatSpacesPageDto"];
+    };
+  };
+  readonly "/api/v1/integrations/google-chat/spaces/{spaceId}/messages": {
+    readonly get: {
+      readonly operationId: "ListGoogleChatMessages";
+      readonly requestBody: never;
+      readonly response: components['schemas']["GoogleChatMessagesPageDto"];
+    };
+    readonly post: {
+      readonly operationId: "SendGoogleChatMessage";
+      readonly requestBody: components['schemas']["SendGoogleChatMessageRequest"];
+      readonly response: components['schemas']["GoogleChatMessageDto"];
+    };
+  };
+  readonly "/api/v1/integrations/google-chat/spaces/{spaceId}/read-state": {
+    readonly post: {
+      readonly operationId: "MarkGoogleChatSpaceRead";
+      readonly requestBody: null | components['schemas']["MarkGoogleChatSpaceReadRequest"];
+      readonly response: components['schemas']["GoogleChatReadStateDto"];
+    };
+  };
+  readonly "/api/v1/integrations/google-chat/status": {
+    readonly get: {
+      readonly operationId: "GetGoogleChatConnectionStatus";
+      readonly requestBody: never;
+      readonly response: components['schemas']["GoogleChatConnectionStatusDto"];
+    };
+  };
   readonly "/api/v1/migration/contracts": {
     readonly get: {
       readonly operationId: "ListContractStatuses";
@@ -1894,6 +2010,20 @@ export interface paths {
       readonly operationId: "MarkNotificationRead";
       readonly requestBody: components['schemas']["MarkReadRequest"];
       readonly response: components['schemas']["NotificationReadDto"];
+    };
+  };
+  readonly "/api/v1/reporting/exports/files/{reportKey}": {
+    readonly get: {
+      readonly operationId: "DownloadReportFile";
+      readonly requestBody: never;
+      readonly response: unknown;
+    };
+  };
+  readonly "/api/v1/reporting/exports/files/{reportKey}/preview": {
+    readonly get: {
+      readonly operationId: "PreviewReportExport";
+      readonly requestBody: never;
+      readonly response: components['schemas']["ReportPreviewDto"];
     };
   };
   readonly "/api/v1/reporting/exports/sheet": {
