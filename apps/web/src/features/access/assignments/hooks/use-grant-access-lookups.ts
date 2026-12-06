@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ApiClientError } from '@/lib/api/browser-client';
 import type { TranslatedUiError } from '@/lib/api/error-translator';
+import { normalizeComboboxQueryTokens } from '@/components/ui/entity-combobox-listbox';
 import {
   listServiceAccounts,
   type ServiceAccountDto
@@ -12,12 +13,8 @@ import {
   type EmployeeListItemDto
 } from '@/features/core/employees/api/employees.client';
 
-/**
- * Safety ceiling when draining cursor-paginated employee lists client-side.
- * Easily covers ~40-500 active employees today; if the org grows larger,
- * swap only this hook to query `/api/v1/reporting/search` without touching UI components.
- */
 const MAX_EMPLOYEE_LOOKUP_PAGES = 10;
+const REMOTE_SEARCH_DEBOUNCE_MS = 250;
 
 export interface ServiceFilterOption {
   readonly serviceId: string;
@@ -30,8 +27,10 @@ export interface UseGrantAccessLookupsResult {
   readonly employees: ReadonlyArray<EmployeeListItemDto>;
   readonly services: ReadonlyArray<ServiceFilterOption>;
   readonly isLoading: boolean;
+  readonly isSearchingEmployees: boolean;
   readonly isEmployeeListTruncated: boolean;
   readonly loadError: TranslatedUiError | null;
+  readonly setEmployeeSearchQuery: (rawQuery: string) => void;
   readonly reload: () => void;
 }
 
@@ -76,8 +75,11 @@ export function useGrantAccessLookups(
   scopedServiceId?: string
 ): UseGrantAccessLookupsResult {
   const [serviceAccounts, setServiceAccounts] = useState<ReadonlyArray<ServiceAccountDto>>([]);
-  const [employees, setEmployees] = useState<ReadonlyArray<EmployeeListItemDto>>([]);
+  const [baseEmployees, setBaseEmployees] = useState<ReadonlyArray<EmployeeListItemDto>>([]);
+  const [remoteMatchedEmployees, setRemoteMatchedEmployees] = useState<ReadonlyArray<EmployeeListItemDto>>([]);
+  const [employeeSearchQuery, setEmployeeSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [isSearchingEmployees, setIsSearchingEmployees] = useState(false);
   const [isEmployeeListTruncated, setIsEmployeeListTruncated] = useState(false);
   const [loadError, setLoadError] = useState<TranslatedUiError | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
@@ -92,12 +94,14 @@ export function useGrantAccessLookups(
     let cancelled = false;
     setIsLoading(true);
     setLoadError(null);
+    setRemoteMatchedEmployees([]);
+    setEmployeeSearchQuery('');
 
     Promise.all([listServiceAccounts(scopedServiceId), fetchAllEmployeesCapped()])
       .then(([accountsResult, employeesResult]) => {
         if (cancelled) return;
         setServiceAccounts(accountsResult);
-        setEmployees(employeesResult.items);
+        setBaseEmployees(employeesResult.items);
         setIsEmployeeListTruncated(employeesResult.isTruncated);
       })
       .catch((err: unknown) => {
@@ -122,6 +126,45 @@ export function useGrantAccessLookups(
     };
   }, [open, scopedServiceId, reloadToken]);
 
+  // Remote fallback ONLY when MAX_EMPLOYEE_LOOKUP_PAGES truncated the initial directory load
+  useEffect(() => {
+    if (!open || !isEmployeeListTruncated) return;
+    const normalized = normalizeComboboxQueryTokens(employeeSearchQuery, '@').join(' ').trim();
+    if (normalized.length < 2) {
+      setRemoteMatchedEmployees([]);
+      setIsSearchingEmployees(false);
+      return;
+    }
+
+    let cancelled = false;
+    setIsSearchingEmployees(true);
+    const timer = setTimeout(() => {
+      listEmployees({ search: normalized, limit: 50 })
+        .then((page) => {
+          if (!cancelled) setRemoteMatchedEmployees(page.items);
+        })
+        .catch(() => {
+          // Keep locally cached results available if transient remote lookup fails
+        })
+        .finally(() => {
+          if (!cancelled) setIsSearchingEmployees(false);
+        });
+    }, REMOTE_SEARCH_DEBOUNCE_MS);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [open, isEmployeeListTruncated, employeeSearchQuery]);
+
+  const employees = useMemo<ReadonlyArray<EmployeeListItemDto>>(() => {
+    if (remoteMatchedEmployees.length === 0) return baseEmployees;
+    const merged = new Map<string, EmployeeListItemDto>();
+    for (const emp of baseEmployees) merged.set(emp.id, emp);
+    for (const emp of remoteMatchedEmployees) merged.set(emp.id, emp);
+    return Array.from(merged.values());
+  }, [baseEmployees, remoteMatchedEmployees]);
+
   const services = useMemo<ReadonlyArray<ServiceFilterOption>>(() => {
     const byId = new Map<string, ServiceFilterOption>();
     for (const account of serviceAccounts) {
@@ -141,8 +184,10 @@ export function useGrantAccessLookups(
     employees,
     services,
     isLoading,
+    isSearchingEmployees,
     isEmployeeListTruncated,
     loadError,
+    setEmployeeSearchQuery,
     reload
   };
 }

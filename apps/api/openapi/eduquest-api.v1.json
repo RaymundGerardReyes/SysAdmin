@@ -3724,6 +3724,311 @@
         }
       }
     },
+    "/api/v1/access/assignments/{assignmentId}/credential-releases": {
+      "get": {
+        "tags": [
+          "Access.CredentialReleases"
+        ],
+        "operationId": "ListAssignmentCredentialReleases",
+        "parameters": [
+          {
+            "name": "assignmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CredentialReleaseStatusDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (ProblemDetails)"
+          },
+          "401": {
+            "description": "Unauthorized (ProblemDetails)"
+          },
+          "403": {
+            "description": "Forbidden (ProblemDetails)"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Access.CredentialReleases"
+        ],
+        "operationId": "IssueCredentialRelease",
+        "parameters": [
+          {
+            "name": "assignmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/IssueCredentialReleaseRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CredentialReleaseIssuedDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (ProblemDetails)"
+          },
+          "401": {
+            "description": "Unauthorized (ProblemDetails)"
+          },
+          "403": {
+            "description": "Forbidden (ProblemDetails)"
+          }
+        }
+      }
+    },
+    "/api/v1/access/credential-releases/{releaseId}": {
+      "get": {
+        "tags": [
+          "Access.CredentialReleases"
+        ],
+        "operationId": "GetCredentialReleaseStatus",
+        "parameters": [
+          {
+            "name": "releaseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CredentialReleaseStatusDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (ProblemDetails)"
+          },
+          "401": {
+            "description": "Unauthorized (ProblemDetails)"
+          }
+        }
+      }
+    },
+    "/api/v1/access/credential-releases/{releaseId}/redeem": {
+      "post": {
+        "tags": [
+          "Access.CredentialReleases"
+        ],
+        "operationId": "RedeemCredentialRelease",
+        "parameters": [
+          {
+            "name": "releaseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CredentialReleaseRedeemedResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (ProblemDetails)"
+          },
+          "401": {
+            "description": "Unauthorized (ProblemDetails)"
+          }
+        }
+      }
+    },
+    "/api/v1/access/credential-releases/{releaseId}/revoke": {
+      "post": {
+        "tags": [
+          "Access.CredentialReleases"
+        ],
+        "operationId": "RevokeCredentialRelease",
+        "parameters": [
+          {
+            "name": "releaseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevokeCredentialReleaseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CredentialReleaseRevokedDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (ProblemDetails)"
+          },
+          "401": {
+            "description": "Unauthorized (ProblemDetails)"
+          },
+          "403": {
+            "description": "Forbidden (ProblemDetails)"
+          }
+        }
+      }
+    },
     "/api/v1/billing/subscriptions/due-summary": {
       "get": {
         "tags": [
@@ -4668,6 +4973,161 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FutureDueSweepResultDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (ProblemDetails)"
+          },
+          "401": {
+            "description": "Unauthorized (ProblemDetails)"
+          },
+          "403": {
+            "description": "Forbidden (ProblemDetails)"
+          }
+        }
+      }
+    },
+    "/api/v1/notifications/chat-identities/{employeeId}": {
+      "get": {
+        "tags": [
+          "Notifications.ChatIdentities"
+        ],
+        "operationId": "GetEmployeeChatIdentity",
+        "parameters": [
+          {
+            "name": "employeeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeChatIdentityDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (ProblemDetails)"
+          },
+          "401": {
+            "description": "Unauthorized (ProblemDetails)"
+          },
+          "403": {
+            "description": "Forbidden (ProblemDetails)"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Notifications.ChatIdentities"
+        ],
+        "operationId": "UpsertEmployeeChatIdentity",
+        "parameters": [
+          {
+            "name": "employeeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertEmployeeChatIdentityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeChatIdentityDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (ProblemDetails)"
+          },
+          "401": {
+            "description": "Unauthorized (ProblemDetails)"
+          },
+          "403": {
+            "description": "Forbidden (ProblemDetails)"
+          }
+        }
+      }
+    },
+    "/api/v1/notifications/chat-identities/onboard-event": {
+      "post": {
+        "tags": [
+          "Notifications.ChatIdentities"
+        ],
+        "operationId": "RecordGoogleChatOnboardingEvent",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordGoogleChatOnboardingEventRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeChatIdentityDto"
                 }
               }
             }
@@ -6326,6 +6786,296 @@
           }
         }
       },
+      "CredentialReleaseIssuedDto": {
+        "required": [
+          "releaseId",
+          "accessAssignmentId",
+          "serviceAccountId",
+          "recipientEmployeeId",
+          "lifecycleStatus",
+          "expiresAtUtc",
+          "portalPath"
+        ],
+        "type": "object",
+        "properties": {
+          "releaseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accessAssignmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "serviceAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "recipientEmployeeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lifecycleStatus": {
+            "type": "string"
+          },
+          "expiresAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "portalPath": {
+            "type": "string"
+          }
+        }
+      },
+      "CredentialReleaseNotificationSummaryDto": {
+        "required": [
+          "channel",
+          "status",
+          "attemptNumber",
+          "errorCode",
+          "safeErrorMessage",
+          "externalMessageId",
+          "attemptedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "attemptNumber": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "errorCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "safeErrorMessage": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "externalMessageId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "attemptedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CredentialReleaseRedeemedResponse": {
+        "required": [
+          "releaseId",
+          "accessAssignmentId",
+          "serviceId",
+          "serviceName",
+          "serviceAccountId",
+          "accountIdentifier",
+          "serviceAccountDisplayLabel",
+          "accessRole",
+          "recipientEmployeeFullName",
+          "secretValue",
+          "consumedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "releaseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accessAssignmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "serviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "serviceName": {
+            "type": "string"
+          },
+          "serviceAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accountIdentifier": {
+            "type": "string"
+          },
+          "serviceAccountDisplayLabel": {
+            "type": "string"
+          },
+          "accessRole": {
+            "type": "string"
+          },
+          "recipientEmployeeFullName": {
+            "type": "string"
+          },
+          "secretValue": {
+            "type": "string"
+          },
+          "consumedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CredentialReleaseRevokedDto": {
+        "required": [
+          "releaseId",
+          "lifecycleStatus",
+          "revokedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "releaseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lifecycleStatus": {
+            "type": "string"
+          },
+          "revokedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "CredentialReleaseStatusDto": {
+        "required": [
+          "releaseId",
+          "accessAssignmentId",
+          "serviceId",
+          "serviceName",
+          "serviceAccountId",
+          "accountIdentifier",
+          "serviceAccountDisplayLabel",
+          "isSharedAccount",
+          "hasCredentialVaultRef",
+          "recipientEmployeeId",
+          "recipientEmployeeBusinessId",
+          "recipientEmployeeFullName",
+          "accessRole",
+          "lifecycleStatus",
+          "issuedByActorId",
+          "createdAtUtc",
+          "expiresAtUtc",
+          "consumedAtUtc",
+          "revokedAtUtc",
+          "revocationReason",
+          "canCurrentActorRedeem",
+          "latestChatDelivery"
+        ],
+        "type": "object",
+        "properties": {
+          "releaseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accessAssignmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "serviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "serviceName": {
+            "type": "string"
+          },
+          "serviceAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accountIdentifier": {
+            "type": "string"
+          },
+          "serviceAccountDisplayLabel": {
+            "type": "string"
+          },
+          "isSharedAccount": {
+            "type": "boolean"
+          },
+          "hasCredentialVaultRef": {
+            "type": "boolean"
+          },
+          "recipientEmployeeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "recipientEmployeeBusinessId": {
+            "type": "string"
+          },
+          "recipientEmployeeFullName": {
+            "type": "string"
+          },
+          "accessRole": {
+            "type": "string"
+          },
+          "lifecycleStatus": {
+            "type": "string"
+          },
+          "issuedByActorId": {
+            "type": "string"
+          },
+          "createdAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "consumedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "revokedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "revocationReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "canCurrentActorRedeem": {
+            "type": "boolean"
+          },
+          "latestChatDelivery": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CredentialReleaseNotificationSummaryDto"
+              }
+            ]
+          }
+        }
+      },
       "CurrentSessionDetails": {
         "required": [
           "sessionId",
@@ -7373,6 +8123,56 @@
       "EmployeeAccessStatus": {
         "type": "integer"
       },
+      "EmployeeChatIdentityDto": {
+        "required": [
+          "id",
+          "employeeId",
+          "googleChatUserResourceName",
+          "directMessageSpaceName",
+          "resolutionSource",
+          "verifiedAtUtc",
+          "createdAtUtc",
+          "updatedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "employeeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "googleChatUserResourceName": {
+            "type": "string"
+          },
+          "directMessageSpaceName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "resolutionSource": {
+            "type": "string"
+          },
+          "verifiedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
       "EmployeeCreatedDto": {
         "required": [
           "id",
@@ -8077,6 +8877,26 @@
             "items": {
               "$ref": "#/components/schemas/WorkbookTabInventoryInput"
             }
+          }
+        }
+      },
+      "IssueCredentialReleaseRequest": {
+        "type": "object",
+        "properties": {
+          "expiresInMinutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "secretVersionReference": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -9245,6 +10065,25 @@
           }
         }
       },
+      "RecordGoogleChatOnboardingEventRequest": {
+        "required": [
+          "employeeWorkEmail",
+          "googleChatUserResourceName",
+          "directMessageSpaceName"
+        ],
+        "type": "object",
+        "properties": {
+          "employeeWorkEmail": {
+            "type": "string"
+          },
+          "googleChatUserResourceName": {
+            "type": "string"
+          },
+          "directMessageSpaceName": {
+            "type": "string"
+          }
+        }
+      },
       "RecordPaymentRequest": {
         "required": [
           "businessId",
@@ -9613,6 +10452,17 @@
           "sectionPath": {
             "type": "string"
           },
+          "auditReason": {
+            "type": "string"
+          }
+        }
+      },
+      "RevokeCredentialReleaseRequest": {
+        "required": [
+          "auditReason"
+        ],
+        "type": "object",
+        "properties": {
           "auditReason": {
             "type": "string"
           }
@@ -10938,6 +11788,28 @@
           }
         }
       },
+      "UpsertEmployeeChatIdentityRequest": {
+        "required": [
+          "googleChatUserResourceName",
+          "directMessageSpaceName",
+          "resolutionSource"
+        ],
+        "type": "object",
+        "properties": {
+          "googleChatUserResourceName": {
+            "type": "string"
+          },
+          "directMessageSpaceName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "resolutionSource": {
+            "type": "string"
+          }
+        }
+      },
       "UpsertRuleRequest": {
         "required": [
           "code",
@@ -11239,6 +12111,9 @@
       "name": "Access.Assignments"
     },
     {
+      "name": "Access.CredentialReleases"
+    },
+    {
       "name": "Billing.Subscriptions"
     },
     {
@@ -11246,6 +12121,9 @@
     },
     {
       "name": "Notifications"
+    },
+    {
+      "name": "Notifications.ChatIdentities"
     },
     {
       "name": "Reporting"

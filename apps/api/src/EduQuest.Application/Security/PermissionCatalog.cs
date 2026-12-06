@@ -72,6 +72,11 @@ public static class PermissionCatalog
         new("Access.GetServicesByEmployee", "Access", "List services assigned to an employee."),
         new("Access.GrantEmployeeAccess", "Access", "Grant an employee access to a service account."),
         new("Access.RemoveEmployeeAccess", "Access", "Remove an employee's access assignment."),
+        new("Access.IssueCredentialRelease", "Access", "Issue a protected one-time credential release for an active assignment."),
+        new("Access.RevokeCredentialRelease", "Access", "Revoke a pending credential release before redemption."),
+        new("Access.GetCredentialReleaseStatus", "Access", "Inspect non-secret metadata and delivery status of a credential release."),
+        new("Access.RedeemCredentialRelease", "Access", "Redeem a recipient-bound one-time credential release."),
+        new("Access.ListAssignmentCredentialReleases", "Access", "List credential releases issued for an access assignment."),
 
         // Billing — Existing v1.2.0 + Wave A
         new("Billing.GetSubscriptionDueSummary", "Billing", "View subscription due summaries."),
@@ -105,6 +110,8 @@ public static class PermissionCatalog
         new("Notifications.UpsertNotificationRule", "Notifications", "Create or update a notification trigger rule."),
         new("Notifications.DispatchEventNotification", "Notifications", "Dispatch a deduplicated event notification."),
         new("Notifications.EvaluateFutureDueNotifications", "Notifications", "Evaluate and dispatch future-due billing notifications."),
+        new("Notifications.GetEmployeeChatIdentity", "Notifications", "Inspect verified Google Chat identity mapping for an employee."),
+        new("Notifications.UpsertEmployeeChatIdentity", "Notifications", "Register or update verified Google Chat identity mapping for an employee."),
 
         // Reporting — Existing v1.2.0 + Wave B
         new("Reporting.ExecuteAuthorizedRankedSearch", "Reporting", "Execute authorized ranked search across workspace entities."),

@@ -210,6 +210,109 @@ namespace EduQuest.Migrations.Migrations
                     b.ToTable("access_assignments", "access");
                 });
 
+            modelBuilder.Entity("EduQuest.Domain.Access.Credentials.CredentialRelease", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccessAssignmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("access_assignment_id");
+
+                    b.Property<DateTimeOffset?>("ConsumedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("consumed_at_utc");
+
+                    b.Property<string>("ConsumedByActorId")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("consumed_by_actor_id");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("CreatedByActorId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("created_by_actor_id");
+
+                    b.Property<string>("CredentialVaultReferenceSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("credential_vault_ref_snapshot");
+
+                    b.Property<DateTimeOffset>("ExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at_utc");
+
+                    b.Property<string>("IssuedByActorId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("issued_by_actor_id");
+
+                    b.Property<Guid>("RecipientEmployeeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recipient_employee_id");
+
+                    b.Property<string>("RevocationReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("revocation_reason");
+
+                    b.Property<DateTimeOffset?>("RevokedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revoked_at_utc");
+
+                    b.Property<string>("RevokedByActorId")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("revoked_by_actor_id");
+
+                    b.Property<long>("RowVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("row_version");
+
+                    b.Property<string>("SecretVersionReference")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("secret_version_ref");
+
+                    b.Property<Guid>("ServiceAccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("service_account_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<string>("UpdatedByActorId")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("updated_by_actor_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccessAssignmentId")
+                        .HasDatabaseName("ix_credential_releases_assignment_pending")
+                        .HasFilter("consumed_at_utc IS NULL AND revoked_at_utc IS NULL");
+
+                    b.HasIndex("ServiceAccountId")
+                        .HasDatabaseName("ix_credential_releases_account_pending")
+                        .HasFilter("consumed_at_utc IS NULL AND revoked_at_utc IS NULL");
+
+                    b.HasIndex("RecipientEmployeeId", "ExpiresAtUtc")
+                        .HasDatabaseName("ix_credential_releases_recipient_pending")
+                        .HasFilter("consumed_at_utc IS NULL AND revoked_at_utc IS NULL");
+
+                    b.ToTable("credential_releases", "access");
+                });
+
             modelBuilder.Entity("EduQuest.Domain.Access.Services.Service", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1791,6 +1894,58 @@ namespace EduQuest.Migrations.Migrations
                     b.ToTable("login_registry_shadow_rows", "migration");
                 });
 
+            modelBuilder.Entity("EduQuest.Domain.Notifications.Deliveries.EmployeeChatIdentity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("DirectMessageSpaceName")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("direct_message_space_name");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("employee_id");
+
+                    b.Property<string>("GoogleChatUserResourceName")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("google_chat_user_resource_name");
+
+                    b.Property<string>("ResolutionSource")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("resolution_source");
+
+                    b.Property<DateTimeOffset?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<DateTimeOffset>("VerifiedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("verified_at_utc");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmployeeId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_employee_chat_identities_employee_id");
+
+                    b.HasIndex("GoogleChatUserResourceName")
+                        .IsUnique()
+                        .HasDatabaseName("ux_employee_chat_identities_chat_user");
+
+                    b.ToTable("employee_chat_identities", "notifications");
+                });
+
             modelBuilder.Entity("EduQuest.Domain.Notifications.Deliveries.Notification", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1939,6 +2094,20 @@ namespace EduQuest.Migrations.Migrations
                         .HasColumnType("character varying(500)")
                         .HasColumnName("error_message");
 
+                    b.Property<string>("ExternalMessageId")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("external_message_id");
+
+                    b.Property<Guid?>("ExternalRequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("external_request_id");
+
+                    b.Property<string>("ExternalSpaceName")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("external_space_name");
+
                     b.Property<Guid>("NotificationId")
                         .HasColumnType("uuid")
                         .HasColumnName("notification_id");
@@ -1951,6 +2120,9 @@ namespace EduQuest.Migrations.Migrations
 
                     b.HasIndex("NotificationId", "AttemptNumber")
                         .HasDatabaseName("ix_notification_deliveries_notification_attempt");
+
+                    b.HasIndex("NotificationId", "Channel", "ExternalRequestId")
+                        .HasDatabaseName("ix_notification_deliveries_notification_channel_request");
 
                     b.ToTable("notification_deliveries", "notifications");
                 });
@@ -2182,6 +2354,21 @@ namespace EduQuest.Migrations.Migrations
                     b.HasOne("EduQuest.Domain.Access.Services.Service", null)
                         .WithMany()
                         .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("EduQuest.Domain.Access.Credentials.CredentialRelease", b =>
+                {
+                    b.HasOne("EduQuest.Domain.Access.Assignments.AccessAssignment", null)
+                        .WithMany()
+                        .HasForeignKey("AccessAssignmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EduQuest.Domain.Access.Accounts.ServiceAccount", null)
+                        .WithMany()
+                        .HasForeignKey("ServiceAccountId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

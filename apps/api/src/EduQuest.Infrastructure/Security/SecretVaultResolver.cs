@@ -14,12 +14,12 @@ public sealed class SecretVaultOptions
 
 public sealed class SecretVaultResolver(IConfiguration configuration) : ISecretVaultResolver
 {
+    // Aligned with CredentialVaultReference, Application validators, Frontend Zod schema, and SecretRedactionSanitizer.
+    // Do not add external provider schemes (e.g., gcp-sm, aws-sm) until their concrete provider adapter is implemented and approved.
     private static readonly HashSet<string> AllowedSchemes = new(StringComparer.OrdinalIgnoreCase)
     {
         "vault",
         "dotenvx",
-        "gcp-sm",
-        "aws-sm",
         "env"
     };
 

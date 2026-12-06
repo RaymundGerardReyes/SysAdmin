@@ -40,7 +40,9 @@ public static class RoleCatalog
                 "Access.ListServices", "Access.CreateService", "Access.GetServiceById", "Access.UpdateService",
                 "Access.ListServiceAccounts", "Access.CreateServiceAccount", "Access.GetServiceAccountById", "Access.UpdateServiceAccount",
                 "Access.RecordProviderVerification", "Access.UpdateExternalAccountStatus",
-                "Access.GetEmployeesByService", "Access.GetServicesByEmployee", "Access.GrantEmployeeAccess", "Access.RemoveEmployeeAccess"
+                "Access.GetEmployeesByService", "Access.GetServicesByEmployee", "Access.GrantEmployeeAccess", "Access.RemoveEmployeeAccess",
+                "Access.IssueCredentialRelease", "Access.RevokeCredentialRelease", "Access.GetCredentialReleaseStatus", "Access.ListAssignmentCredentialReleases",
+                "Notifications.GetEmployeeChatIdentity", "Notifications.UpsertEmployeeChatIdentity"
             ]),
         new(
             "FINANCE",
@@ -63,6 +65,7 @@ public static class RoleCatalog
                 "Access.ListServices", "Access.GetServiceById", "Access.ListServiceAccounts", "Access.GetServiceAccountById",
                 "Access.GetEmployeesByService", "Access.GetServicesByEmployee",
                 "Billing.GetSubscriptionDueSummary", "Billing.GetSubscriptionById", "Billing.ListPaymentHistory",
+                "Access.GetCredentialReleaseStatus", "Access.ListAssignmentCredentialReleases",
                 "Governance.SearchAuditEvents", "Governance.GetAuditEventById", "Governance.CompareRecordVersionDiff", "Governance.ListRecordVersions"
             ]),
         new(
@@ -93,7 +96,9 @@ public static class RoleCatalog
                 "Identity.SuspendApplicationUser", "Identity.ReactivateApplicationUser", "Identity.ListUserSessions",
                 "Identity.ListRoles", "Identity.ListPermissions", "Identity.CreateRole", "Identity.SetRolePermissions",
                 "Identity.AssignUserRole", "Identity.RevokeUserRole",
-                "Identity.ListResourcePolicies", "Identity.CreateResourcePolicy", "Identity.DeleteResourcePolicy"
+                "Identity.ListResourcePolicies", "Identity.CreateResourcePolicy", "Identity.DeleteResourcePolicy",
+                "Access.RevokeCredentialRelease", "Access.GetCredentialReleaseStatus", "Access.ListAssignmentCredentialReleases",
+                "Notifications.GetEmployeeChatIdentity", "Notifications.UpsertEmployeeChatIdentity"
             ]),
         new(
             "STAFF",

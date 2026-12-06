@@ -6,6 +6,24 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-06
+
+### Added
+- **Employee `@mention` Autocomplete & Remote Fallback (`apps/web`)**: Added optional `mentionTrigger` (`"@"`) normalization to `EntityCombobox` and `matchesMultiTokenQuery` (preserving mid-token email `@` and immutable UUID hidden inputs), enabled `@mention` on `GrantAccessModal`, and wired debounced `/api/v1/core/employees?search=` fallback in `useGrantAccessLookups` when `MAX_EMPLOYEE_LOOKUP_PAGES` is reached.
+- **Protected One-Time Credential Releases (`EduQuest.Domain` + `EduQuest.Application` + `EduQuest.Infrastructure` + `EduQuest.Api`)**: Added `CredentialRelease` aggregate (`access.credential_releases`), `IssueCredentialReleaseCommand`, `RevokeCredentialReleaseCommand`, atomic recipient-bound `RedeemCredentialReleaseCommand`, status/history queries, synchronous revocation on `RemoveEmployeeAccessHandler`, vault-pointer rotation invalidation on `UpdateServiceAccountHandler`, offboarding revocation in `EmployeeOffboardingAccessFlagHandler`, 7 RBAC permissions (`PermissionCatalog` / `RoleCatalog`), and OpenAPI contract sync (`eduquest-api.v1.json` + `openapi.generated.ts`).
+- **Google Chat API v1 Outbox Channel & Identity Mapping (`EduQuest.Infrastructure` + `EduQuest.Api`)**: Added `notifications.employee_chat_identities` (`users/{numeric_id}` + `spaces/{space_id}`), `IGoogleChatNotificationClient` / `GoogleChatNotificationClient` (typed `HttpClient` + `Google.Apis.Auth` with `chat.bot` scope, `MARKUP_SYNTAX_MARKDOWN` & `MARKUP_SYNTAX_CHAT` mention formatting, `requestId` retry idempotency, and `404 -> Suppressed` fallback), append-only external delivery tracking columns on `notifications.notification_deliveries`, and `CredentialReleaseChatOutboxHandler`.
+- **Protected Masked Credential Portal & Existing-Seat Management (`apps/web`)**: Added `/access/credential-releases/[releaseId]` (`CredentialRevealPanel` with masked-by-default display, Show/Hide/Copy/Clear controls, 60s auto-clear, unmount cleanup, zero browser storage), explicit opt-in Google Chat checkbox on `GrantAccessModal`, and `CredentialReleasesModal` on `AccessAssignmentMatrix` active rows.
+- **Verification Coverage**: Added `CredentialDistributionUnitTests.cs`, `CredentialLifecycleHandlerUnitTests.cs`, `employee-mention-combobox.unit.test.tsx`, `credential-reveal-panel.unit.test.tsx`, `grant-and-issue-release.integration.test.tsx`, and `assignment-credential-releases-modal.integration.test.tsx`.
+
+### Security
+- **Zero-Secret-In-Persistence & No-Cache Redemption**: Kept resolved secrets strictly in request-scoped memory (`ICredentialRedemptionSecretBuffer`) so plaintext credentials never enter PostgreSQL, `outbox.idempotency_records`, audit snapshots, logs, or Google Chat messages, and forced `Cache-Control: no-store, no-cache, must-revalidate` + `Pragma: no-cache` on redemption responses in both `EduQuest.Api` and the Next.js BFF proxy.
+- **Security Drift Remediation**: Removed forbidden `CredentialVaultRef` from `ServiceAccountSafeRestoreApplier.Supported` (matching `FieldRestoreMask`), scrubbed `OutboxProcessor` failure messages via `SecretRedactionSanitizer.Scrub`, and aligned `SecretVaultResolver` allowed schemes strictly to `vault://`, `dotenvx://`, and `env://`.
+
+### Migration & Rollback Notes
+- **Database Migrations**: Apply additive EF Core migration `20261206000730_AddCredentialReleasesAndGoogleChatDeliveries` (includes role-guarded `eduquest_app` `GRANT SELECT, INSERT, UPDATE` and `REVOKE DELETE, TRUNCATE` on `access.credential_releases` and `notifications.employee_chat_identities`) as `eduquest_migrator` after a verified PostgreSQL backup, then run `--seed-permissions` and `--seed-bootstrap`.
+- **Feature Flag Safety**: Keep `Integrations__GoogleChat__Enabled=false` until Workspace Admin Install and the approved production external vault adapter behind `ISecretVaultResolver` are verified.
+- **Rollback Target**: Verified `v1.9.0` (`a9a83f8`). Because `20261206000730_AddCredentialReleasesAndGoogleChatDeliveries` is strictly additive, roll back API/Web binaries to `v1.9.0` while keeping the additive schema in place rather than executing destructive `Down()` drops.
+
 ## [1.9.0] - 2026-12-05
 
 ### Added

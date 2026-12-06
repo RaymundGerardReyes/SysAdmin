@@ -4,6 +4,7 @@ using EduQuest.Application.Abstractions.Security;
 using EduQuest.Domain.Core.Employees;
 using EduQuest.Domain.Identity.Users;
 using EduQuest.Infrastructure.Persistence.Context;
+using EduQuest.Infrastructure.Persistence.Interceptors;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -108,7 +109,7 @@ public sealed class OutboxProcessor(
                 await outboxRepository.MarkRetryOrDeadLetterAsync(
                     item.Id,
                     item.AttemptCount,
-                    ex.Message,
+                    SecretRedactionSanitizer.Scrub($"{ex.GetType().Name}: {ex.Message}") ?? ex.GetType().Name,
                     nextAttempt,
                     deadLetteredAtUtc: isDeadLetter ? now : null,
                     CancellationToken.None);

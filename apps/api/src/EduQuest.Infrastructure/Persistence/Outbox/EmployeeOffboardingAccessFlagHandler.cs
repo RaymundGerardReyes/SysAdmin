@@ -13,6 +13,7 @@ namespace EduQuest.Infrastructure.Persistence.Outbox;
 /// </summary>
 public sealed class EmployeeOffboardingAccessFlagHandler(
     EduQuestDbContext dbContext,
+    TimeProvider timeProvider,
     ILogger<EmployeeOffboardingAccessFlagHandler> logger)
     : IOutboxEventHandler
 {
@@ -34,7 +35,11 @@ public sealed class EmployeeOffboardingAccessFlagHandler(
             .Where(a => a.EmployeeId == evt.EmployeeId && a.Status == EmployeeAccessStatus.Active)
             .ToListAsync(ct);
 
-        if (activeAssignments.Count == 0)
+        var pendingReleases = await dbContext.CredentialReleases
+            .Where(r => r.RecipientEmployeeId == evt.EmployeeId && r.ConsumedAtUtc == null && r.RevokedAtUtc == null)
+            .ToListAsync(ct);
+
+        if (activeAssignments.Count == 0 && pendingReleases.Count == 0)
         {
             return;
         }
@@ -43,6 +48,12 @@ public sealed class EmployeeOffboardingAccessFlagHandler(
         foreach (var assignment in activeAssignments)
         {
             assignment.FlagPendingOffboarding(note);
+        }
+
+        var utcNow = timeProvider.GetUtcNow();
+        foreach (var release in pendingReleases)
+        {
+            release.Revoke(note, "system:outbox-offboarding", utcNow);
         }
 
         await dbContext.SaveChangesAsync(ct);

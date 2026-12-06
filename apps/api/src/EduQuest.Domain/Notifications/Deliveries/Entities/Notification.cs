@@ -137,4 +137,16 @@ public sealed class Notification : AggregateRoot<Guid>
         MarkRead(actorId, utcNow);
         IsDismissed = true;
     }
+
+    public NotificationDelivery RecordDeliveryAttempt(NotificationDelivery delivery)
+    {
+        ArgumentNullException.ThrowIfNull(delivery);
+        if (delivery.NotificationId != Id)
+        {
+            throw new DomainException("NOTIFICATION_DELIVERY_MISMATCH", "Delivery attempt does not belong to this notification.");
+        }
+
+        _deliveries.Add(delivery);
+        return delivery;
+    }
 }

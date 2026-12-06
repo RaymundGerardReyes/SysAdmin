@@ -82,7 +82,7 @@ public sealed class ServiceAccountSafeRestoreApplier(EduQuestDbContext dbContext
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
-    private static readonly HashSet<string> Supported = new(StringComparer.OrdinalIgnoreCase) { nameof(ServiceAccount.DisplayLabel), nameof(ServiceAccount.IsSharedAccount), nameof(ServiceAccount.CredentialVaultRef) };
+    private static readonly HashSet<string> Supported = new(StringComparer.OrdinalIgnoreCase) { nameof(ServiceAccount.DisplayLabel), nameof(ServiceAccount.IsSharedAccount) };
     public string EntityType => nameof(ServiceAccount);
 
     public async Task<LiveRecordSnapshot?> GetLiveSnapshotAsync(string entityId, CancellationToken ct)
@@ -123,14 +123,8 @@ public sealed class ServiceAccountSafeRestoreApplier(EduQuestDbContext dbContext
         var isShared = fieldValuesJson.TryGetValue(nameof(ServiceAccount.IsSharedAccount), out var sharedJson) && !string.IsNullOrWhiteSpace(sharedJson)
             ? JsonSerializer.Deserialize<bool>(sharedJson, JsonOptions)
             : acc.IsSharedAccount;
-        var vaultRef = acc.CredentialVaultRef;
-        if (fieldValuesJson.TryGetValue(nameof(ServiceAccount.CredentialVaultRef), out var refJson))
-        {
-            var raw = string.IsNullOrWhiteSpace(refJson) ? null : JsonSerializer.Deserialize<string>(refJson, JsonOptions);
-            vaultRef = string.IsNullOrWhiteSpace(raw) ? null : CredentialVaultReference.Create(raw);
-        }
-
-        acc.RestoreDetails(label, isShared, vaultRef);
+        // CredentialVaultRef is permanently forbidden by FieldRestoreMask and preserved untouched.
+        acc.RestoreDetails(label, isShared, acc.CredentialVaultRef);
         return true;
     }
 }

@@ -1,7 +1,10 @@
+using EduQuest.Application.Abstractions.Notifications;
 using EduQuest.Application.Abstractions.Persistence;
 using EduQuest.Application.Abstractions.Security;
 using EduQuest.Application.Abstractions.Sheets;
+using EduQuest.Application.Features.Access.Credentials.Commands;
 using EduQuest.Infrastructure.BackgroundWorkers;
+using EduQuest.Infrastructure.GoogleChat;
 using EduQuest.Infrastructure.GoogleSheets;
 using EduQuest.Infrastructure.GoogleSheets.Contracts;
 using EduQuest.Infrastructure.GoogleSheets.Reporting;
@@ -52,10 +55,24 @@ public static class DependencyInjection
             configuration.GetSection(CloudflareAccessOptions.SectionName));
         services.Configure<GoogleOidcOptions>(
             configuration.GetSection(GoogleOidcOptions.SectionName));
+        services.Configure<CredentialReleaseOptions>(
+            configuration.GetSection(CredentialReleaseOptions.SectionName));
+        services.AddSingleton(sp =>
+            sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<CredentialReleaseOptions>>().Value);
         services.Configure<SecretVaultOptions>(
             configuration.GetSection(SecretVaultOptions.SectionName));
         services.Configure<GoogleSheetsOptions>(
             configuration.GetSection(GoogleSheetsOptions.SectionName));
+        services.AddSingleton<IGoogleChatAccessTokenProvider, GoogleChatBotAccessTokenProvider>();
+        services.Configure<GoogleChatOptions>(
+            configuration.GetSection(GoogleChatOptions.SectionName));
+        services.AddHttpClient<IGoogleChatNotificationClient, GoogleChatNotificationClient>((sp, client) =>
+        {
+            var chatOptions = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<GoogleChatOptions>>().Value;
+            var baseUrl = string.IsNullOrWhiteSpace(chatOptions.ApiBaseUrl) ? "https://chat.googleapis.com/v1/" : chatOptions.ApiBaseUrl;
+            client.BaseAddress = new Uri(baseUrl.EndsWith('/') ? baseUrl : $"{baseUrl}/");
+            client.Timeout = TimeSpan.FromSeconds(15);
+        });
         services.AddHttpClient("CloudflareAccessJwks", client =>
         {
             client.Timeout = TimeSpan.FromSeconds(10);
@@ -111,6 +128,9 @@ public static class DependencyInjection
         services.AddScoped<IServiceRepository, ServiceRepository>();
         services.AddScoped<IServiceAccountRepository, ServiceAccountRepository>();
         services.AddScoped<IAccessAssignmentRepository, AccessAssignmentRepository>();
+        services.AddScoped<ICredentialReleaseRepository, CredentialReleaseRepository>();
+        services.AddScoped<IEmployeeChatIdentityRepository, EmployeeChatIdentityRepository>();
+        services.AddScoped<ICredentialRedemptionSecretBuffer, CredentialRedemptionSecretBuffer>();
         services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
         services.AddScoped<IPaymentRepository, PaymentRepository>();
         services.AddScoped<INotificationRepository, NotificationRepository>();
@@ -148,6 +168,8 @@ public static class DependencyInjection
         services.AddScoped<IOutboxEventHandler, OffboardingNotificationOutboxHandler>();
         services.AddScoped<IOutboxEventHandler, AccessGrantedNotificationOutboxHandler>();
         services.AddScoped<IOutboxEventHandler, AccessRemovedNotificationOutboxHandler>();
+        services.AddScoped<IOutboxEventHandler, CredentialReleaseChatOutboxHandler>();
+        services.AddScoped<IOutboxEventHandler, ServiceAccountCredentialRotatedOutboxHandler>();
         services.AddScoped<IOutboxEventHandler, SubscriptionDueVerifiedNotificationOutboxHandler>();
         services.AddScoped<IOutboxEventHandler, PaymentRecordedNotificationOutboxHandler>();
         services.AddScoped<IOutboxEventHandler, PaymentVoidedNotificationOutboxHandler>();

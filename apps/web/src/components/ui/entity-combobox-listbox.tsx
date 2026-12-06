@@ -2,8 +2,32 @@
 
 import type { EntityComboboxOption } from './entity-combobox';
 
-export function matchesMultiTokenQuery(option: EntityComboboxOption, rawQuery: string): boolean {
-  const tokens = rawQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
+export type ComboboxMentionTrigger = '@' | false;
+
+export interface MatchQueryOptions {
+  readonly mentionTrigger?: ComboboxMentionTrigger;
+}
+
+export function normalizeComboboxQueryTokens(
+  rawQuery: string,
+  mentionTrigger: ComboboxMentionTrigger = false
+): string[] {
+  const rawTokens = rawQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (mentionTrigger !== '@') {
+    return rawTokens;
+  }
+
+  return rawTokens
+    .map((token) => (token.startsWith('@') ? token.replace(/^@+/, '') : token))
+    .filter(Boolean);
+}
+
+export function matchesMultiTokenQuery(
+  option: EntityComboboxOption,
+  rawQuery: string,
+  options?: MatchQueryOptions
+): boolean {
+  const tokens = normalizeComboboxQueryTokens(rawQuery, options?.mentionTrigger ?? false);
   if (tokens.length === 0) return true;
 
   const haystack = [

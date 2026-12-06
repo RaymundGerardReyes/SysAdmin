@@ -21,7 +21,9 @@ public sealed class ServerAuthorizationService(
     private static readonly HashSet<string> SelfAuthenticatedOperations = new(StringComparer.Ordinal)
     {
         "Identity.GetCurrentSession",
-        "Identity.SignOutCurrentSession"
+        "Identity.SignOutCurrentSession",
+        "Access.GetCredentialReleaseStatus",
+        "Access.RedeemCredentialRelease"
     };
 
     public async Task<AuthorizationDecision> AuthorizeAsync(AuthorizationRequest request, CancellationToken ct)

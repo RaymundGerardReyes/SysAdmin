@@ -6,7 +6,8 @@ import { Input } from './input';
 import {
   EntityComboboxListbox,
   findNextEnabledOptionIndex,
-  matchesMultiTokenQuery
+  matchesMultiTokenQuery,
+  type ComboboxMentionTrigger
 } from './entity-combobox-listbox';
 
 export interface EntityComboboxOption {
@@ -26,6 +27,8 @@ export interface EntityComboboxProps {
   readonly value: string;
   readonly onChange: (value: string) => void;
   readonly options: ReadonlyArray<EntityComboboxOption>;
+  readonly mentionTrigger?: ComboboxMentionTrigger;
+  readonly onQueryChange?: (query: string) => void;
   readonly placeholder?: string;
   readonly loading?: boolean;
   readonly loadingLabel?: string;
@@ -43,6 +46,8 @@ export function EntityCombobox({
   value,
   onChange,
   options,
+  mentionTrigger = false,
+  onQueryChange,
   placeholder = 'Type to search...',
   loading = false,
   loadingLabel = 'Loading options...',
@@ -66,7 +71,6 @@ export function EntityCombobox({
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState<number>(-1);
 
-  // Keep visible input synchronized when value changes externally (reset, parent filter change, or options finish loading)
   useEffect(() => {
     if (!value) {
       setQuery('');
@@ -76,14 +80,12 @@ export function EntityCombobox({
   }, [value, selectedOption]);
 
   const filteredOptions = useMemo(() => {
-    // If the input text matches the currently selected option verbatim, show all options so the user can easily switch
     if (selectedOption && query === selectedOption.label) {
       return options;
     }
-    return options.filter((opt) => matchesMultiTokenQuery(opt, query));
-  }, [options, query, selectedOption]);
+    return options.filter((opt) => matchesMultiTokenQuery(opt, query, { mentionTrigger }));
+  }, [options, query, selectedOption, mentionTrigger]);
 
-  // Reset highlighted index whenever filtered list changes
   useEffect(() => {
     if (!isOpen) {
       setActiveIndex(-1);
@@ -93,7 +95,6 @@ export function EntityCombobox({
     setActiveIndex(firstEnabled);
   }, [filteredOptions, isOpen]);
 
-  // Close dropdown on outside pointer interaction
   useEffect(() => {
     if (!isOpen) return;
     const handlePointerDown = (event: MouseEvent) => {
@@ -137,7 +138,6 @@ export function EntityCombobox({
         selectOption(candidate);
       }
     } else if (e.key === 'Escape' && isOpen) {
-      // Stop native <dialog> from closing when Escape is intended to dismiss only the combobox listbox
       e.preventDefault();
       e.stopPropagation();
       setIsOpen(false);
@@ -153,7 +153,6 @@ export function EntityCombobox({
 
   return (
     <div ref={containerRef} className={cn('eq-combobox', className)} style={{ position: 'relative' }}>
-      {/* Hidden input preserves form serialization of the immutable UUID */}
       <input type="hidden" name={name} value={value} />
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
@@ -181,7 +180,7 @@ export function EntityCombobox({
             const nextQuery = e.target.value;
             setQuery(nextQuery);
             setIsOpen(true);
-            // Prevent stale UUID submission if user edits text away from the selected label
+            onQueryChange?.(nextQuery);
             if (value && nextQuery !== selectedOption?.label) {
               onChange('');
             }
@@ -197,6 +196,7 @@ export function EntityCombobox({
             onClick={() => {
               onChange('');
               setQuery('');
+              onQueryChange?.('');
               setIsOpen(true);
               inputRef.current?.focus();
             }}
@@ -216,7 +216,7 @@ export function EntityCombobox({
           }}
         >
           {selectedOption.code ? <strong>{selectedOption.code}</strong> : null}
-          {selectedOption.code && selectedOption.subtitle ? ' · ' : null}
+          {selectedOption.code && selectedOption.subtitle ? ' \u00b7 ' : null}
           {selectedOption.subtitle}
         </div>
       ) : null}

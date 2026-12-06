@@ -139,4 +139,19 @@ public sealed class ServiceAccount : AggregateRoot<Guid>
         IsSharedAccount = isSharedAccount;
         CredentialVaultRef = credentialVaultRef;
     }
+
+    public void RecordCredentialVaultRotation(
+        string? previousVaultRefUri,
+        string rotatedByActorId,
+        DateTimeOffset utcNow)
+    {
+        RaiseDomainEvent(new ServiceAccountCredentialRefRotatedDomainEvent(
+            Id,
+            ServiceId,
+            AccountIdentifier.Value,
+            previousVaultRefUri,
+            CredentialVaultRef?.ReferenceUri,
+            string.IsNullOrWhiteSpace(rotatedByActorId) ? "system" : rotatedByActorId.Trim(),
+            utcNow));
+    }
 }

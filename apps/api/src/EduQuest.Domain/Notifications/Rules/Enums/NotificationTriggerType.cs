@@ -14,5 +14,7 @@ public enum NotificationTriggerType
     RecordFieldsRestored = 10,
     HeadingSectionVisibilityChanged = 11,
     UserSessionsRevoked = 12,
-    MigrationRehearsalCompleted = 13
+    MigrationRehearsalCompleted = 13,
+    CredentialReleaseIssued = 14,
+    ServiceAccountCredentialRotated = 15
 }

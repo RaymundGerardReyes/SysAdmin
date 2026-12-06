@@ -9,9 +9,25 @@ export type UpdateEmployeeProfileRequest = ApiSchema<'UpdateEmployeeProfileReque
 export type EmployeeProfileUpdatedDto = ApiSchema<'EmployeeProfileUpdatedDto'>;
 export type CursorPageOfEmployeeListItemDto = ApiSchema<'CursorPageOfEmployeeListItemDto'>;
 
-export function listEmployees(cursor?: string) {
-  const qs = cursor ? `?cursor=${encodeURIComponent(cursor)}` : '';
-  return browserApiFetch<CursorPageOfEmployeeListItemDto>(`/api/v1/core/employees${qs}`);
+export interface ListEmployeesParams {
+  readonly cursor?: string;
+  readonly search?: string;
+  readonly limit?: number;
+  readonly status?: string;
+}
+
+export function listEmployees(cursorOrParams?: string | ListEmployeesParams) {
+  const params: ListEmployeesParams =
+    typeof cursorOrParams === 'string' ? { cursor: cursorOrParams } : (cursorOrParams ?? {});
+  const qs = new URLSearchParams();
+  if (params.cursor) qs.set('cursor', params.cursor);
+  if (params.search) qs.set('search', params.search);
+  if (params.limit) qs.set('limit', String(params.limit));
+  if (params.status) qs.set('status', params.status);
+  const queryString = qs.toString();
+  return browserApiFetch<CursorPageOfEmployeeListItemDto>(
+    `/api/v1/core/employees${queryString ? `?${queryString}` : ''}`
+  );
 }
 
 export function getEmployee360Profile(employeeId: string) {

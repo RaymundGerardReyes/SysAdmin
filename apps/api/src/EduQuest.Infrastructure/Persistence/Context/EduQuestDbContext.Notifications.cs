@@ -9,4 +9,5 @@ public sealed partial class EduQuestDbContext
     public DbSet<NotificationRule> NotificationRules => Set<NotificationRule>();
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<NotificationDelivery> NotificationDeliveries => Set<NotificationDelivery>();
+    public DbSet<EmployeeChatIdentity> EmployeeChatIdentities => Set<EmployeeChatIdentity>();
 }

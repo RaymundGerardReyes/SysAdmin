@@ -190,6 +190,66 @@ export interface components {
       readonly "linkedEmployeeId": string | null;
       readonly "credentialVaultUri": string | null;
     };
+    readonly "CredentialReleaseIssuedDto": {
+      readonly "releaseId": string;
+      readonly "accessAssignmentId": string;
+      readonly "serviceAccountId": string;
+      readonly "recipientEmployeeId": string;
+      readonly "lifecycleStatus": string;
+      readonly "expiresAtUtc": string;
+      readonly "portalPath": string;
+    };
+    readonly "CredentialReleaseNotificationSummaryDto": {
+      readonly "channel": string;
+      readonly "status": string;
+      readonly "attemptNumber": unknown;
+      readonly "errorCode": string | null;
+      readonly "safeErrorMessage": string | null;
+      readonly "externalMessageId": string | null;
+      readonly "attemptedAtUtc": string;
+    };
+    readonly "CredentialReleaseRedeemedResponse": {
+      readonly "releaseId": string;
+      readonly "accessAssignmentId": string;
+      readonly "serviceId": string;
+      readonly "serviceName": string;
+      readonly "serviceAccountId": string;
+      readonly "accountIdentifier": string;
+      readonly "serviceAccountDisplayLabel": string;
+      readonly "accessRole": string;
+      readonly "recipientEmployeeFullName": string;
+      readonly "secretValue": string;
+      readonly "consumedAtUtc": string;
+    };
+    readonly "CredentialReleaseRevokedDto": {
+      readonly "releaseId": string;
+      readonly "lifecycleStatus": string;
+      readonly "revokedAtUtc": string | null;
+    };
+    readonly "CredentialReleaseStatusDto": {
+      readonly "releaseId": string;
+      readonly "accessAssignmentId": string;
+      readonly "serviceId": string;
+      readonly "serviceName": string;
+      readonly "serviceAccountId": string;
+      readonly "accountIdentifier": string;
+      readonly "serviceAccountDisplayLabel": string;
+      readonly "isSharedAccount": boolean;
+      readonly "hasCredentialVaultRef": boolean;
+      readonly "recipientEmployeeId": string;
+      readonly "recipientEmployeeBusinessId": string;
+      readonly "recipientEmployeeFullName": string;
+      readonly "accessRole": string;
+      readonly "lifecycleStatus": string;
+      readonly "issuedByActorId": string;
+      readonly "createdAtUtc": string;
+      readonly "expiresAtUtc": string;
+      readonly "consumedAtUtc": string | null;
+      readonly "revokedAtUtc": string | null;
+      readonly "revocationReason": string | null;
+      readonly "canCurrentActorRedeem": boolean;
+      readonly "latestChatDelivery": null | components['schemas']["CredentialReleaseNotificationSummaryDto"];
+    };
     readonly "CurrentSessionDetails": {
       readonly "sessionId": string;
       readonly "userId": string;
@@ -396,6 +456,16 @@ export interface components {
       readonly "rowVersion": unknown;
     };
     readonly "EmployeeAccessStatus": number;
+    readonly "EmployeeChatIdentityDto": {
+      readonly "id": string;
+      readonly "employeeId": string;
+      readonly "googleChatUserResourceName": string;
+      readonly "directMessageSpaceName": string | null;
+      readonly "resolutionSource": string;
+      readonly "verifiedAtUtc": string;
+      readonly "createdAtUtc": string;
+      readonly "updatedAtUtc": string | null;
+    };
     readonly "EmployeeCreatedDto": {
       readonly "id": string;
       readonly "businessId": string;
@@ -542,6 +612,10 @@ export interface components {
     readonly "InventoryRequest": {
       readonly "workbookId": string;
       readonly "tabs": ReadonlyArray<components['schemas']["WorkbookTabInventoryInput"]>;
+    };
+    readonly "IssueCredentialReleaseRequest": {
+      readonly "expiresInMinutes"?: unknown | null;
+      readonly "secretVersionReference"?: string | null;
     };
     readonly "LoginRegistrySheetEntry": {
       readonly "userBusinessId": string;
@@ -771,6 +845,11 @@ export interface components {
       readonly "verifiedEmail": string;
       readonly "auditReason": string;
     };
+    readonly "RecordGoogleChatOnboardingEventRequest": {
+      readonly "employeeWorkEmail": string;
+      readonly "googleChatUserResourceName": string;
+      readonly "directMessageSpaceName": string;
+    };
     readonly "RecordPaymentRequest": {
       readonly "businessId": string;
       readonly "subscriptionId": string;
@@ -845,6 +924,9 @@ export interface components {
     readonly "RestoreSectionRequest": {
       readonly "documentKey": string;
       readonly "sectionPath": string;
+      readonly "auditReason": string;
+    };
+    readonly "RevokeCredentialReleaseRequest": {
       readonly "auditReason": string;
     };
     readonly "RoleCreatedDto": {
@@ -1108,6 +1190,11 @@ export interface components {
       readonly "verificationNotes": string | null;
       readonly "expectedRowVersion": unknown;
     };
+    readonly "UpsertEmployeeChatIdentityRequest": {
+      readonly "googleChatUserResourceName": string;
+      readonly "directMessageSpaceName": string | null;
+      readonly "resolutionSource": string;
+    };
     readonly "UpsertRuleRequest": {
       readonly "code": string;
       readonly "name": string;
@@ -1184,11 +1271,44 @@ export interface paths {
       readonly response: components['schemas']["EmployeeAccessGrantedDto"];
     };
   };
+  readonly "/api/v1/access/assignments/{assignmentId}/credential-releases": {
+    readonly get: {
+      readonly operationId: "ListAssignmentCredentialReleases";
+      readonly requestBody: never;
+      readonly response: ReadonlyArray<components['schemas']["CredentialReleaseStatusDto"]>;
+    };
+    readonly post: {
+      readonly operationId: "IssueCredentialRelease";
+      readonly requestBody: null | components['schemas']["IssueCredentialReleaseRequest"];
+      readonly response: components['schemas']["CredentialReleaseIssuedDto"];
+    };
+  };
   readonly "/api/v1/access/assignments/{assignmentId}/remove": {
     readonly post: {
       readonly operationId: "RemoveEmployeeAccess";
       readonly requestBody: components['schemas']["RemoveEmployeeAccessRequest"];
       readonly response: components['schemas']["EmployeeAccessRemovedDto"];
+    };
+  };
+  readonly "/api/v1/access/credential-releases/{releaseId}": {
+    readonly get: {
+      readonly operationId: "GetCredentialReleaseStatus";
+      readonly requestBody: never;
+      readonly response: components['schemas']["CredentialReleaseStatusDto"];
+    };
+  };
+  readonly "/api/v1/access/credential-releases/{releaseId}/redeem": {
+    readonly post: {
+      readonly operationId: "RedeemCredentialRelease";
+      readonly requestBody: never;
+      readonly response: components['schemas']["CredentialReleaseRedeemedResponse"];
+    };
+  };
+  readonly "/api/v1/access/credential-releases/{releaseId}/revoke": {
+    readonly post: {
+      readonly operationId: "RevokeCredentialRelease";
+      readonly requestBody: components['schemas']["RevokeCredentialReleaseRequest"];
+      readonly response: components['schemas']["CredentialReleaseRevokedDto"];
     };
   };
   readonly "/api/v1/access/service-accounts": {
@@ -1696,6 +1816,25 @@ export interface paths {
       readonly operationId: "ListUserNotifications";
       readonly requestBody: never;
       readonly response: components['schemas']["NotificationInboxPageDto"];
+    };
+  };
+  readonly "/api/v1/notifications/chat-identities/onboard-event": {
+    readonly post: {
+      readonly operationId: "RecordGoogleChatOnboardingEvent";
+      readonly requestBody: components['schemas']["RecordGoogleChatOnboardingEventRequest"];
+      readonly response: components['schemas']["EmployeeChatIdentityDto"];
+    };
+  };
+  readonly "/api/v1/notifications/chat-identities/{employeeId}": {
+    readonly get: {
+      readonly operationId: "GetEmployeeChatIdentity";
+      readonly requestBody: never;
+      readonly response: components['schemas']["EmployeeChatIdentityDto"];
+    };
+    readonly put: {
+      readonly operationId: "UpsertEmployeeChatIdentity";
+      readonly requestBody: components['schemas']["UpsertEmployeeChatIdentityRequest"];
+      readonly response: components['schemas']["EmployeeChatIdentityDto"];
     };
   };
   readonly "/api/v1/notifications/dispatch": {

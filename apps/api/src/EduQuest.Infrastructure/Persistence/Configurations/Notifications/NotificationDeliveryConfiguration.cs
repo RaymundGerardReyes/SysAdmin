@@ -19,8 +19,15 @@ public sealed class NotificationDeliveryConfiguration : IEntityTypeConfiguration
         builder.Property(x => x.ErrorCode).HasColumnName("error_code").HasMaxLength(64);
         builder.Property(x => x.ErrorMessage).HasColumnName("error_message").HasMaxLength(500);
         builder.Property(x => x.AttemptedAtUtc).HasColumnName("attempted_at_utc").IsRequired();
+        builder.Property(x => x.ExternalRequestId).HasColumnName("external_request_id");
+        builder.Property(x => x.ExternalMessageId).HasColumnName("external_message_id").HasMaxLength(256);
+        builder.Property(x => x.ExternalSpaceName).HasColumnName("external_space_name").HasMaxLength(128);
 
         builder.HasIndex(x => new { x.NotificationId, x.AttemptNumber })
             .HasDatabaseName("ix_notification_deliveries_notification_attempt");
+
+        // Non-unique lookup index: preserves strictly append-only multi-attempt delivery history
+        builder.HasIndex(x => new { x.NotificationId, x.Channel, x.ExternalRequestId })
+            .HasDatabaseName("ix_notification_deliveries_notification_channel_request");
     }
 }

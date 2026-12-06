@@ -5,6 +5,7 @@ import { DataTable } from '@/components/tables/data-table';
 import { AccountVsAccessBadge } from '@/components/status/account-vs-access-badge';
 import { Button } from '@/components/ui/button';
 import { formatIsoDate } from '@/lib/utils/dates';
+import { CredentialReleasesModal } from '@/features/access/credentials/components/credential-releases-modal';
 import type { ServiceEmployeeAccessItemDto } from '../api/assignments.client';
 import { GrantAccessModal } from './grant-access-modal';
 import { RemoveAccessModal } from './remove-access-modal';
@@ -18,6 +19,7 @@ export function AccessAssignmentMatrix({ initialAssignments }: AccessAssignmentM
     useState<ReadonlyArray<ServiceEmployeeAccessItemDto>>(initialAssignments);
   const [isGrantOpen, setIsGrantOpen] = useState(false);
   const [removeTarget, setRemoveTarget] = useState<ServiceEmployeeAccessItemDto | null>(null);
+  const [credentialTarget, setCredentialTarget] = useState<ServiceEmployeeAccessItemDto | null>(null);
 
   return (
     <div>
@@ -57,14 +59,25 @@ export function AccessAssignmentMatrix({ initialAssignments }: AccessAssignmentM
             header: 'Actions',
             render: (a) =>
               a.status !== 'Removed' ? (
-                <Button
-                  type="button"
-                  variant="danger"
-                  aria-label={`Remove seat for ${a.employeeFullName}`}
-                  onClick={() => setRemoveTarget(a)}
-                >
-                  Remove Seat
-                </Button>
+                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                  {a.status === 'Active' ? (
+                    <Button
+                      type="button"
+                      aria-label={`Manage credential releases for ${a.employeeFullName}`}
+                      onClick={() => setCredentialTarget(a)}
+                    >
+                      Credentials
+                    </Button>
+                  ) : null}
+                  <Button
+                    type="button"
+                    variant="danger"
+                    aria-label={`Remove seat for ${a.employeeFullName}`}
+                    onClick={() => setRemoveTarget(a)}
+                  >
+                    Remove Seat
+                  </Button>
+                </div>
               ) : (
                 <span style={{ color: 'var(--text-muted)' }}>Revoked</span>
               )
@@ -106,6 +119,11 @@ export function AccessAssignmentMatrix({ initialAssignments }: AccessAssignmentM
             prev.map((a) => (a.assignmentId === assignmentId ? { ...a, status: 'Removed' } : a))
           )
         }
+      />
+
+      <CredentialReleasesModal
+        assignment={credentialTarget}
+        onClose={() => setCredentialTarget(null)}
       />
     </div>
   );

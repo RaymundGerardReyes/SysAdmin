@@ -38,6 +38,15 @@ async function proxyToBackend(request: NextRequest, pathSegments: string[]): Pro
   const correlationId = upstreamResponse.headers.get('x-correlation-id');
   if (correlationId) responseHeaders.set('x-correlation-id', correlationId);
 
+  const routeKeyPreview = pathSegments.join('/');
+  if (
+    routeKeyPreview.startsWith('v1/access/credential-releases/') &&
+    routeKeyPreview.endsWith('/redeem')
+  ) {
+    responseHeaders.set('cache-control', 'no-store, no-cache, must-revalidate');
+    responseHeaders.set('pragma', 'no-cache');
+  }
+
   const nextResp = new NextResponse(
     upstreamResponse.status === 204 ? null : responseBody,
     { status: upstreamResponse.status, headers: responseHeaders }

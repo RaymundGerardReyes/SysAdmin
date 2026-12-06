@@ -1,5 +1,6 @@
 using EduQuest.Application.Abstractions.Messaging;
 using EduQuest.Application.Abstractions.Persistence;
+using EduQuest.Application.Abstractions.Security;
 using EduQuest.Domain.Access.Accounts;
 using EduQuest.Domain.Common;
 using EduQuest.Domain.Identity.Users;
@@ -41,7 +42,11 @@ public sealed class UpdateServiceAccountValidator : AbstractValidator<UpdateServ
     }
 }
 
-public sealed class UpdateServiceAccountHandler(IServiceAccountRepository serviceAccountRepository)
+public sealed class UpdateServiceAccountHandler(
+    IServiceAccountRepository serviceAccountRepository,
+    ICredentialReleaseRepository credentialReleaseRepository,
+    ICurrentActorContext actorContext,
+    TimeProvider timeProvider)
     : IControlledCommandHandler<UpdateServiceAccountCommand, ServiceAccountUpdatedDto>
 {
     public async Task<Result<ServiceAccountUpdatedDto>> HandleAsync(
@@ -69,6 +74,20 @@ public sealed class UpdateServiceAccountHandler(IServiceAccountRepository servic
         var prevVaultUri = account.CredentialVaultRef?.ReferenceUri;
 
         account.UpdateDetails(command.DisplayLabel, vaultRef);
+
+        var vaultRefChanged = !string.Equals(prevVaultUri, account.CredentialVaultRef?.ReferenceUri, StringComparison.Ordinal);
+        if (vaultRefChanged)
+        {
+            var utcNow = timeProvider.GetUtcNow();
+            await credentialReleaseRepository.RevokePendingByServiceAccountAsync(
+                account.Id,
+                account.CredentialVaultRef?.ReferenceUri,
+                "Service account credential vault reference rotated.",
+                actorContext.ActorId,
+                utcNow,
+                ct);
+            account.RecordCredentialVaultRotation(prevVaultUri, actorContext.ActorId, utcNow);
+        }
 
         var hasChanges =
             !string.Equals(prevDisplayLabel, account.DisplayLabel, StringComparison.Ordinal) ||

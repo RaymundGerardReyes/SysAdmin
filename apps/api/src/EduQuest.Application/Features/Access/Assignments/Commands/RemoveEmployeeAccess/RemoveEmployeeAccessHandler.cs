@@ -7,6 +7,7 @@ namespace EduQuest.Application.Features.Access.Assignments.Commands.RemoveEmploy
 
 public sealed class RemoveEmployeeAccessHandler(
     IAccessAssignmentRepository assignmentRepository,
+    ICredentialReleaseRepository credentialReleaseRepository,
     ICurrentActorContext actorContext,
     TimeProvider timeProvider)
     : IControlledCommandHandler<RemoveEmployeeAccessCommand, EmployeeAccessRemovedDto>
@@ -26,7 +27,14 @@ public sealed class RemoveEmployeeAccessHandler(
             return Error.Conflict("OPTIMISTIC_CONCURRENCY_CONFLICT", "Access assignment modified by another actor. Reload and retry.");
         }
 
-        assignment.Remove(command.AuditReason, actorContext.ActorId, timeProvider.GetUtcNow());
+        var utcNow = timeProvider.GetUtcNow();
+        assignment.Remove(command.AuditReason, actorContext.ActorId, utcNow);
+        await credentialReleaseRepository.RevokePendingByAssignmentAsync(
+            assignment.Id,
+            $"Access assignment removed: {command.AuditReason}",
+            actorContext.ActorId,
+            utcNow,
+            ct);
 
         return new EmployeeAccessRemovedDto(
             assignment.Id,

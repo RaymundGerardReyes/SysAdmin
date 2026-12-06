@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import type { EntityComboboxOption } from '@/components/ui/entity-combobox';
 import { ApiClientError } from '@/lib/api/browser-client';
 import type { TranslatedUiError } from '@/lib/api/error-translator';
 import {
@@ -11,6 +10,11 @@ import {
 import { useGrantAccessLookups } from './use-grant-access-lookups';
 import { grantAccessSchema } from '../schemas/access-assignment.schema';
 import type { GrantedAssignmentPayload } from '../components/grant-access-modal';
+import {
+  buildEmployeeOptions,
+  buildServiceAccountOptions,
+  tryIssueOptionalCredentialRelease
+} from './grant-access-form.helpers';
 
 export interface GrantFieldErrors {
   readonly serviceAccountId?: string;
@@ -37,6 +41,8 @@ export function useGrantAccessForm({
   const [serviceAccountId, setServiceAccountId] = useState('');
   const [employeeId, setEmployeeId] = useState('');
   const [accessRole, setAccessRole] = useState('Member');
+  const [sendCredentialViaChat, setSendCredentialViaChat] = useState(false);
+  const [releaseTtlMinutes, setReleaseTtlMinutes] = useState('15');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<GrantFieldErrors>({});
   const [apiError, setApiError] = useState<TranslatedUiError | null>(null);
@@ -49,6 +55,8 @@ export function useGrantAccessForm({
     setServiceAccountId('');
     setEmployeeId('');
     setAccessRole('Member');
+    setSendCredentialViaChat(false);
+    setReleaseTtlMinutes('15');
     setFieldErrors({});
     setApiError(null);
     setIsSubmitting(false);
@@ -65,31 +73,10 @@ export function useGrantAccessForm({
     [lookups.services]
   );
 
-  const serviceAccountOptions = useMemo<ReadonlyArray<EntityComboboxOption>>(() => {
-    const visibleAccounts = selectedServiceFilter
-      ? lookups.serviceAccounts.filter((sa) => sa.serviceId === selectedServiceFilter)
-      : lookups.serviceAccounts;
-
-    return visibleAccounts.map((sa) => {
-      const isExternalActive = sa.externalStatus.toLowerCase() === 'active';
-      const accountMode = sa.isSharedAccount ? 'Shared' : 'Individual';
-      const primaryLabel =
-        sa.displayLabel && sa.displayLabel !== sa.accountIdentifier
-          ? `${sa.displayLabel} — ${sa.accountIdentifier}`
-          : sa.accountIdentifier;
-
-      return {
-        value: sa.id,
-        label: primaryLabel,
-        code: sa.serviceBusinessId,
-        subtitle: `${sa.serviceName} · ${accountMode} · Verification: ${sa.verificationStatus}`,
-        badge: accountMode,
-        searchKeywords: `${sa.serviceName} ${sa.serviceBusinessId} ${sa.accountIdentifier} ${sa.displayLabel} ${accountMode} ${sa.verificationStatus}`,
-        disabled: !isExternalActive,
-        disabledReason: !isExternalActive ? `Account ${sa.externalStatus}` : undefined
-      };
-    });
-  }, [lookups.serviceAccounts, selectedServiceFilter]);
+  const serviceAccountOptions = useMemo(
+    () => buildServiceAccountOptions(lookups.serviceAccounts, selectedServiceFilter),
+    [lookups.serviceAccounts, selectedServiceFilter]
+  );
 
   const activeAssignedEmployeeIdsForAccount = useMemo(() => {
     if (!serviceAccountId) return new Set<string>();
@@ -100,35 +87,10 @@ export function useGrantAccessForm({
     );
   }, [existingAssignments, serviceAccountId]);
 
-  const employeeOptions = useMemo<ReadonlyArray<EntityComboboxOption>>(() => {
-    const sorted = [...lookups.employees].sort((a, b) => {
-      const aActive = a.status.toLowerCase() === 'active' ? 0 : 1;
-      const bActive = b.status.toLowerCase() === 'active' ? 0 : 1;
-      if (aActive !== bActive) return aActive - bActive;
-      return a.derivedFullName.localeCompare(b.derivedFullName);
-    });
-
-    return sorted.map((emp) => {
-      const isActive = emp.status.toLowerCase() === 'active';
-      const isAlreadyAssigned = activeAssignedEmployeeIdsForAccount.has(emp.id);
-      const disabledReason = !isActive
-        ? `Status: ${emp.status}`
-        : isAlreadyAssigned
-          ? 'Already assigned'
-          : undefined;
-
-      return {
-        value: emp.id,
-        label: emp.derivedFullName,
-        code: emp.businessId,
-        subtitle: `${emp.workEmail} · ${emp.departmentName} · ${emp.jobTitle}`,
-        badge: isActive ? emp.departmentName : emp.status,
-        searchKeywords: `${emp.businessId} ${emp.derivedFullName} ${emp.workEmail} ${emp.departmentName} ${emp.jobTitle}`,
-        disabled: !isActive || isAlreadyAssigned,
-        disabledReason
-      };
-    });
-  }, [lookups.employees, activeAssignedEmployeeIdsForAccount]);
+  const employeeOptions = useMemo(
+    () => buildEmployeeOptions(lookups.employees, activeAssignedEmployeeIdsForAccount),
+    [lookups.employees, activeAssignedEmployeeIdsForAccount]
+  );
 
   const selectedServiceAccount = useMemo(
     () => lookups.serviceAccounts.find((sa) => sa.id === serviceAccountId) ?? null,
@@ -161,6 +123,11 @@ export function useGrantAccessForm({
     setIsSubmitting(true);
     try {
       const res = await grantEmployeeAccess(parsed.data);
+      const releaseResult =
+        sendCredentialViaChat && selectedServiceAccount?.credentialVaultRef
+          ? await tryIssueOptionalCredentialRelease(res.assignmentId, releaseTtlMinutes)
+          : { warning: null };
+
       onGranted({
         assignmentId: res.assignmentId,
         serviceId: res.serviceId,
@@ -172,9 +139,16 @@ export function useGrantAccessForm({
         accountIdentifier: selectedServiceAccount?.accountIdentifier,
         isSharedAccount: selectedServiceAccount?.isSharedAccount,
         employeeBusinessId: selectedEmployee?.businessId,
-        employeeFullName: selectedEmployee?.derivedFullName
+        employeeFullName: selectedEmployee?.derivedFullName,
+        credentialReleaseId: releaseResult.releaseId,
+        credentialReleasePortalPath: releaseResult.portalPath
       });
-      onClose();
+
+      if (releaseResult.warning) {
+        setApiError(releaseResult.warning);
+      } else {
+        onClose();
+      }
     } catch (err) {
       if (err instanceof ApiClientError) {
         setApiError(err.translated);
@@ -201,6 +175,11 @@ export function useGrantAccessForm({
     setEmployeeId,
     accessRole,
     setAccessRole,
+    sendCredentialViaChat,
+    setSendCredentialViaChat,
+    releaseTtlMinutes,
+    setReleaseTtlMinutes,
+    canIssueCredentialRelease: Boolean(selectedServiceAccount?.credentialVaultRef),
     isSubmitting,
     fieldErrors,
     setFieldErrors,
