@@ -7,6 +7,7 @@ import { Select } from '@/components/ui/select';
 import { EntityCombobox } from '@/components/ui/entity-combobox';
 import { AccessibleField } from '@/components/forms/accessible-field';
 import { UnderstandableErrorSummary } from '@/components/forms/understandable-error-summary';
+import type { ServiceAccountDto } from '@/features/access/accounts/api/service-accounts.client';
 import type { ServiceEmployeeAccessItemDto } from '../api/assignments.client';
 import { useGrantAccessForm } from '../hooks/use-grant-access-form';
 
@@ -32,6 +33,7 @@ export interface GrantAccessModalProps {
   readonly onGranted: (assignment: GrantedAssignmentPayload) => void;
   readonly scopedServiceId?: string;
   readonly existingAssignments?: ReadonlyArray<ServiceEmployeeAccessItemDto>;
+  readonly initialServiceAccounts?: ReadonlyArray<ServiceAccountDto>;
 }
 
 export function GrantAccessModal({
@@ -39,12 +41,14 @@ export function GrantAccessModal({
   onClose,
   onGranted,
   scopedServiceId,
-  existingAssignments = []
+  existingAssignments = [],
+  initialServiceAccounts = []
 }: GrantAccessModalProps) {
   const form = useGrantAccessForm({
     open,
     scopedServiceId,
     existingAssignments,
+    initialServiceAccounts,
     onGranted,
     onClose
   });

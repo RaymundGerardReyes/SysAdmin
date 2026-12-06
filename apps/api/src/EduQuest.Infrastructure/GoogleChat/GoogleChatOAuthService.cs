@@ -74,8 +74,19 @@ public sealed class GoogleChatOAuthService(
             var body = await tokenResp.Content.ReadAsStringAsync(ct);
             if (!tokenResp.IsSuccessStatusCode)
             {
-                logger.LogWarning("Google OAuth code exchange rejected ({StatusCode}).", (int)tokenResp.StatusCode);
-                return Error.Validation("GCHAT_OAUTH_CODE_INVALID", "Google rejected the authorization code. Please retry connecting.");
+                var oauthError = TryExtractOAuthErrorCode(body);
+                logger.LogWarning(
+                    "Google OAuth code exchange rejected ({StatusCode}, oauthError={OAuthError}).",
+                    (int)tokenResp.StatusCode,
+                    oauthError ?? "unknown");
+
+                return string.Equals(oauthError, "invalid_client", StringComparison.OrdinalIgnoreCase)
+                    ? Error.Unexpected(
+                        "GCHAT_OAUTH_INVALID_CLIENT",
+                        "Google rejected the OAuth client credentials (invalid_client). Verify GOOGLE_CHAT_OAUTH_CLIENT_SECRET matches your Web OAuth Client ID in .env.")
+                    : Error.Validation(
+                        "GCHAT_OAUTH_CODE_INVALID",
+                        $"Google rejected the authorization code ({oauthError ?? $"HTTP {(int)tokenResp.StatusCode}"}). Please retry connecting.");
             }
 
             using var doc = JsonDocument.Parse(body);
@@ -180,4 +191,17 @@ public sealed class GoogleChatOAuthService(
 
     private string ResolveClientId() =>
         !string.IsNullOrWhiteSpace(_options.ClientId) ? _options.ClientId.Trim() : _oidcOptions.ClientId.Trim();
+
+    private static string? TryExtractOAuthErrorCode(string body)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(body);
+            return doc.RootElement.TryGetProperty("error", out var err) ? err.GetString() : null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
 }

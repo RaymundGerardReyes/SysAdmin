@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { resolveServerSession } from '@/lib/auth/session.server';
 import { sanitizeReturnToPath } from '@/features/identity/auth/api/auth.client';
 import { GoogleLoginCard } from '@/features/identity/auth/components/google-login-card';
+import { PageEntrance } from '@/components/motion/page-entrance';
 
 export default async function LoginPage({
   searchParams
@@ -11,36 +12,29 @@ export default async function LoginPage({
   const params = await searchParams;
   const safeReturnTo = sanitizeReturnToPath(params.returnTo);
 
-  // Immediately skip login screen if a verified active session already exists
   const existingSession = await resolveServerSession();
   if (existingSession?.isAuthenticated) {
     redirect(safeReturnTo);
   }
 
   return (
-    <main
-      style={{
-        minBlockSize: '100dvh',
-        display: 'grid',
-        placeItems: 'center',
-        padding: '2rem 1.25rem'
-      }}
-    >
-      <div style={{ inlineSize: '100%', maxInlineSize: '26rem' }}>
-        <header style={{ textAlign: 'center', marginBlockEnd: '1.5rem' }}>
+    <main className="grid min-h-dvh place-items-center bg-surface-canvas px-5 py-8">
+      <PageEntrance className="w-full max-w-[26rem]">
+        <header className="mb-6 text-center">
+          <span
+            aria-hidden="true"
+            className="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-xl bg-brand-accent text-sm font-bold tracking-tight text-white shadow-sm"
+          >
+            EQ
+          </span>
           <h1
             id="main-heading"
             tabIndex={-1}
-            style={{
-              margin: 0,
-              fontSize: '1.5rem',
-              fontWeight: 600,
-              letterSpacing: '-0.02em'
-            }}
+            className="m-0 text-2xl font-semibold tracking-tight text-text-primary"
           >
             Sign in to EduQuest
           </h1>
-          <p style={{ margin: '0.5rem 0 0', color: 'var(--text-muted)', fontSize: '0.9375rem' }}>
+          <p className="mt-2 mb-0 text-sm text-text-muted">
             Use your authorized organization Google Workspace account.
           </p>
         </header>
@@ -50,7 +44,7 @@ export default async function LoginPage({
           reason={params.reason}
           googleClientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? ''}
         />
-      </div>
+      </PageEntrance>
     </main>
   );
 }

@@ -174,14 +174,15 @@ public static class GoogleChatInboxEndpoints
             if (!userId.HasValue)
                 return Error.Unauthorized("AUTHZ_ACTOR_UNKNOWN", "Authenticated user could not be resolved.").ToProblemResult(actorContext.CorrelationId);
 
-            var sent = await chatApiClient.SendMessageAsync(userId.Value, spaceId.Trim(), body.Text.Trim(), body.ThreadName, ct);
+            var effectiveIdempotencyKey = string.IsNullOrWhiteSpace(idempotencyKey) ? Guid.CreateVersion7().ToString("N") : idempotencyKey.Trim();
+            var sent = await chatApiClient.SendMessageAsync(userId.Value, spaceId.Trim(), body.Text.Trim(), body.ThreadName, ct, effectiveIdempotencyKey);
             if (sent.IsFailure)
                 return sent.Error.ToProblemResult(actorContext.CorrelationId);
 
             var result = await dispatcher.SendAsync(new SendGoogleChatMessageCommand(
                 spaceId.Trim(),
                 sent.Value,
-                string.IsNullOrWhiteSpace(idempotencyKey) ? Guid.CreateVersion7().ToString("N") : idempotencyKey), ct);
+                effectiveIdempotencyKey), ct);
 
             return result.ToHttpResult(actorContext.CorrelationId);
         })

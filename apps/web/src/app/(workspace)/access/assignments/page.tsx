@@ -59,7 +59,11 @@ export default async function AccessAssignmentsPage({
           })}
         </nav>
       ) : null}
-      <AccessAssignmentMatrix key={selectedServiceId ?? 'none'} initialAssignments={assignmentsRes.data ?? []} />
+      <AccessAssignmentMatrix
+        key={selectedServiceId ?? 'none'}
+        initialAssignments={assignmentsRes.data ?? []}
+        initialServiceAccounts={accountsRes.data ?? []}
+      />
       <section aria-labelledby="all-sa-heading" style={{ marginBlockStart: '2rem' }}>
         <h2 id="all-sa-heading">Registered Service Accounts</h2>
         <ServiceAccountTable

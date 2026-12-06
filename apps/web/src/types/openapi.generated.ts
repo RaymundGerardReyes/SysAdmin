@@ -603,6 +603,7 @@ export interface components {
       readonly "hasUnread": boolean;
       readonly "lastActiveTimeUtc": string | null;
       readonly "lastReadTimeUtc": string | null;
+      readonly "counterpartyUserResourceName"?: string | null;
     };
     readonly "GoogleChatSpacesPageDto": {
       readonly "spaces": ReadonlyArray<components['schemas']["GoogleChatSpaceDto"]>;

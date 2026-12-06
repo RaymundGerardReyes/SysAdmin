@@ -35,6 +35,28 @@ public static class GoogleChatMessageBuilder
         GoogleChatMarkupSyntax markupSyntax)
     {
         var mention = FormatUserMention(request.RecipientChatUserResourceName, markupSyntax);
+        return BuildMessageBody(mention, request, portalBaseUrl);
+    }
+
+    public static string BuildUserAuthCredentialReleaseText(
+        GoogleChatCredentialNoticeRequest request,
+        string portalBaseUrl)
+    {
+        var salutation = EmployeeChatIdentity.IsValidUserResourceName(request.RecipientChatUserResourceName)
+            ? FormatUserMention(request.RecipientChatUserResourceName, GoogleChatMarkupSyntax.Chat)
+            : SanitizeInline(request.RecipientDisplayName);
+
+        if (string.IsNullOrWhiteSpace(salutation))
+            salutation = "there";
+
+        return BuildMessageBody(salutation, request, portalBaseUrl);
+    }
+
+    private static string BuildMessageBody(
+        string salutation,
+        GoogleChatCredentialNoticeRequest request,
+        string portalBaseUrl)
+    {
         var normalizedBase = (portalBaseUrl ?? string.Empty).Trim().TrimEnd('/');
         var normalizedPath = request.PortalReleasePath.StartsWith('/')
             ? request.PortalReleasePath
@@ -46,7 +68,7 @@ public static class GoogleChatMessageBuilder
         var expiresText = request.ExpiresAtUtc.ToUniversalTime().ToString("yyyy-MM-dd HH:mm 'UTC'");
 
         return
-            $"Hi {mention}, you have been granted access to *{SanitizeInline(request.ServiceName)}* " +
+            $"Hi {salutation}, you have been granted access to *{SanitizeInline(request.ServiceName)}* " +
             $"(Role: {SanitizeInline(request.AccessRole)}, Account: `{SanitizeInline(request.AccountIdentifier)}`).\n" +
             $"Retrieve your one-time protected credential in EduQuest before {expiresText}: {link}\n" +
             "For your security, passwords are never sent in Google Chat. Sign in to EduQuest to view your authorized credential.";

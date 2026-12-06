@@ -3,6 +3,7 @@ using EduQuest.Application.Abstractions.Messaging;
 using EduQuest.Application.Abstractions.Persistence;
 using EduQuest.Domain.Common;
 using EduQuest.Domain.Integrations.GoogleChat;
+using EduQuest.Domain.Notifications.Deliveries;
 using FluentValidation;
 
 namespace EduQuest.Application.Features.Integrations.GoogleChat;
@@ -39,6 +40,8 @@ public sealed class ConnectGoogleChatInboxValidator : AbstractValidator<ConnectG
 public sealed class ConnectGoogleChatInboxHandler(
     IGoogleChatConnectionRepository connectionRepository,
     IGoogleChatOAuthService oauthService,
+    IApplicationUserRepository userRepository,
+    IEmployeeChatIdentityRepository chatIdentityRepository,
     TimeProvider timeProvider)
     : IControlledCommandHandler<ConnectGoogleChatInboxCommand, GoogleChatConnectionStatusDto>
 {
@@ -81,6 +84,8 @@ public sealed class ConnectGoogleChatInboxHandler(
                 utcNow);
         }
 
+        await SyncEmployeeChatIdentityBestEffortAsync(command, utcNow, ct);
+
         var scopes = existing.GrantedScopes.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         return new GoogleChatConnectionStatusDto(
             IsEnabled: oauthService.IsEnabled,
@@ -90,5 +95,28 @@ public sealed class ConnectGoogleChatInboxHandler(
             GrantedScopes: scopes,
             ConnectedAtUtc: existing.ConnectedAtUtc,
             AccessTokenExpiresAtUtc: existing.AccessTokenExpiresAtUtc);
+    }
+
+    private async Task SyncEmployeeChatIdentityBestEffortAsync(
+        ConnectGoogleChatInboxCommand command,
+        DateTimeOffset utcNow,
+        CancellationToken ct)
+    {
+        var userResource = $"users/{command.GoogleSubject.Trim()}";
+        if (!EmployeeChatIdentity.IsValidUserResourceName(userResource)) return;
+
+        var appUser = await userRepository.GetByIdAsync(command.ApplicationUserId, ct);
+        var employeeId = appUser?.LinkedEmployeeId
+            ?? await chatIdentityRepository.FindEmployeeIdByWorkEmailAsync(command.GoogleEmail, ct);
+
+        if (!employeeId.HasValue) return;
+
+        var existingIdentity = await chatIdentityRepository.GetByEmployeeIdAsync(employeeId.Value, ct);
+        if (existingIdentity is null)
+        {
+            await chatIdentityRepository.AddAsync(
+                EmployeeChatIdentity.Create(employeeId.Value, userResource, null, "GoogleChatOAuth", utcNow),
+                ct);
+        }
     }
 }

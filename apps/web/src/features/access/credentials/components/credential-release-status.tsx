@@ -104,16 +104,39 @@ export function CredentialReleaseStatus({ release }: CredentialReleaseStatusProp
 
         <div>
           <dt style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Google Chat Notification</dt>
-          <dd style={{ margin: '0.125rem 0 0' }} data-testid="chat-delivery-status">
+          <dd
+            style={{
+              margin: '0.125rem 0 0',
+              fontWeight: 600,
+              color:
+                chat?.status === 'Delivered'
+                  ? 'var(--status-success, #15803d)'
+                  : chat?.status === 'Failed'
+                    ? 'var(--status-danger, #b91c1c)'
+                    : 'var(--status-warning, #b45309)'
+            }}
+            data-testid="chat-delivery-status"
+          >
             {chat
               ? `${chat.status} (Attempt #${chat.attemptNumber})${chat.errorCode ? ` — ${chat.errorCode}` : ''}`
-              : 'Queued / In-App Notification Active'}
+              : 'Queued / Checking Google Chat delivery...'}
           </dd>
         </div>
       </dl>
 
       {chat?.safeErrorMessage ? (
-        <p style={{ margin: 0, fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
+        <p
+          role={chat.status === 'Failed' ? 'alert' : 'status'}
+          style={{
+            margin: 0,
+            padding: '0.5rem 0.625rem',
+            borderRadius: '0.375rem',
+            fontSize: '0.8125rem',
+            border: '1px solid var(--border-subtle, #cbd5e1)',
+            backgroundColor: 'var(--surface-muted, #f8fafc)',
+            color: chat.status === 'Failed' ? 'var(--status-danger, #b91c1c)' : 'var(--text-primary)'
+          }}
+        >
           Delivery note: {chat.safeErrorMessage}
         </p>
       ) : null}

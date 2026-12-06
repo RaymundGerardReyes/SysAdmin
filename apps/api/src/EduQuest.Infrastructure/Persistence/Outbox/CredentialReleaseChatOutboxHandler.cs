@@ -1,24 +1,28 @@
 using System.Text.Json;
+using EduQuest.Application.Abstractions.Integrations;
 using EduQuest.Application.Abstractions.Notifications;
-using EduQuest.Domain.Access.Accounts;
 using EduQuest.Domain.Access.Credentials;
 using EduQuest.Domain.Notifications.Deliveries;
 using EduQuest.Domain.Notifications.Rules;
+using EduQuest.Infrastructure.GoogleChat;
 using EduQuest.Infrastructure.Persistence.Context;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace EduQuest.Infrastructure.Persistence.Outbox;
 
 /// <summary>
 /// Outbox consumer for CredentialReleaseIssuedDomainEvent:
 /// 1) Creates the deduplicated in-app notification (never containing passwords).
-/// 2) Attempts external Google Chat DM delivery using a stable RequestId across retries.
-/// 3) Appends immutable NotificationDelivery attempt records (preserving InApp even when Chat is unavailable or suppressed).
+/// 2) Attempts Google Chat DM delivery via Workspace Bot (when enabled) or the issuing admin's connected Personal Google Chat OAuth.
+/// 3) Auto-caches discovered EmployeeChatIdentity mappings and appends immutable NotificationDelivery attempt records.
 /// </summary>
 public sealed class CredentialReleaseChatOutboxHandler(
     EduQuestDbContext dbContext,
     IGoogleChatNotificationClient googleChatClient,
+    IGoogleChatUserCredentialNoticeSender userCredentialNoticeSender,
+    IOptions<GoogleChatOptions> googleChatOptions,
     TimeProvider timeProvider,
     ILogger<CredentialReleaseChatOutboxHandler> logger)
     : IOutboxEventHandler
@@ -39,14 +43,7 @@ public sealed class CredentialReleaseChatOutboxHandler(
             join svc in dbContext.Services.AsNoTracking() on sa.ServiceId equals svc.Id
             join emp in dbContext.Employees.AsNoTracking() on r.RecipientEmployeeId equals emp.Id
             where r.Id == evt.CredentialReleaseId
-            select new
-            {
-                Release = r,
-                Assignment = a,
-                Account = sa,
-                ServiceName = svc.Name,
-                Employee = emp
-            }
+            select new { Release = r, Assignment = a, Account = sa, ServiceName = svc.Name, Employee = emp }
         ).FirstOrDefaultAsync(ct);
 
         if (row is null) return;
@@ -54,10 +51,7 @@ public sealed class CredentialReleaseChatOutboxHandler(
         var utcNow = timeProvider.GetUtcNow();
         var portalPath = $"/access/credential-releases/{evt.CredentialReleaseId}";
         var dedup = NotificationDeduplicationPolicy.ForDomainEvent(
-            NotificationTriggerType.CredentialReleaseIssued,
-            nameof(CredentialRelease),
-            evt.CredentialReleaseId.ToString(),
-            evt.EventId);
+            NotificationTriggerType.CredentialReleaseIssued, nameof(CredentialRelease), evt.CredentialReleaseId.ToString(), evt.EventId);
 
         var notification = await dbContext.Notifications
             .Include(n => n.Deliveries)
@@ -66,89 +60,74 @@ public sealed class CredentialReleaseChatOutboxHandler(
         if (notification is null)
         {
             notification = Notification.Create(
-                dedup,
-                ruleCode: "RULE-CREDENTIAL-RELEASE",
-                NotificationTriggerType.CredentialReleaseIssued,
-                NotificationSeverity.Info,
-                recipientScope: "*",
-                title: $"Protected Credential Ready: {row.ServiceName}",
-                message: $"One-time credential release issued for {row.Employee.Name.DerivedFullName} ({row.Account.AccountIdentifier.Value}). Retrieve in EduQuest before {evt.ExpiresAtUtc:yyyy-MM-dd HH:mm} UTC.",
-                subjectEntityType: nameof(CredentialRelease),
-                subjectEntityId: evt.CredentialReleaseId.ToString(),
-                actionRoute: portalPath,
-                utcNow: evt.OccurredAtUtc);
+                dedup, "RULE-CREDENTIAL-RELEASE", NotificationTriggerType.CredentialReleaseIssued, NotificationSeverity.Info,
+                "*", $"Protected Credential Ready: {row.ServiceName}",
+                $"One-time credential release issued for {row.Employee.Name.DerivedFullName} ({row.Account.AccountIdentifier.Value}). Retrieve in EduQuest before {evt.ExpiresAtUtc:yyyy-MM-dd HH:mm} UTC.",
+                nameof(CredentialRelease), evt.CredentialReleaseId.ToString(), portalPath, evt.OccurredAtUtc);
 
             dbContext.Notifications.Add(notification);
             await dbContext.SaveChangesAsync(ct);
         }
 
-        // Idempotency guard: if Google Chat already delivered for this notification, never send again.
         var existingChatAttempts = notification.Deliveries
             .Where(d => string.Equals(d.Channel, NotificationDelivery.GoogleChatChannel, StringComparison.Ordinal))
             .OrderBy(d => d.AttemptNumber)
             .ToList();
 
-        if (existingChatAttempts.Any(d => d.Status == DeliveryChannelStatus.Delivered))
-        {
-            return;
-        }
+        if (existingChatAttempts.Any(d => d.Status == DeliveryChannelStatus.Delivered)) return;
 
-        // Reuse the same stable RequestId across every retry/DLQ replay for Google Chat requestId idempotency.
         var stableRequestId = existingChatAttempts
             .Select(d => d.ExternalRequestId)
-            .FirstOrDefault(id => id.HasValue && id.Value != Guid.Empty)
-            ?? evt.CredentialReleaseId;
+            .FirstOrDefault(id => id.HasValue && id.Value != Guid.Empty) ?? evt.CredentialReleaseId;
 
         var nextAttempt = existingChatAttempts.Count + 1;
+        var chatIdentity = await ResolveOrAutoPopulateChatIdentityAsync(
+            evt.RecipientEmployeeId, row.Employee.WorkEmail.Value, utcNow, ct);
 
-        var chatIdentity = await dbContext.EmployeeChatIdentities
-            .FirstOrDefaultAsync(x => x.EmployeeId == evt.RecipientEmployeeId, ct);
+        var clientMsgId = $"client-eq-{evt.CredentialReleaseId:N}";
+        GoogleChatSendResult? sendResult = null;
+        string? discoveredUserResource = null;
 
-        if (chatIdentity is null)
+        if (googleChatOptions.Value.Enabled && chatIdentity is not null)
         {
-            notification.RecordDeliveryAttempt(NotificationDelivery.CreateSuppressedExternal(
-                notification.Id,
-                NotificationDelivery.GoogleChatChannel,
-                nextAttempt,
-                stableRequestId,
-                errorCode: "CHAT_IDENTITY_NOT_MAPPED",
-                errorMessage: "No verified Google Chat user resource mapping exists for this employee. In-app notification remains available.",
-                externalSpaceName: null,
-                utcNow: utcNow));
-            await dbContext.SaveChangesAsync(ct);
-            return;
+            sendResult = await googleChatClient.SendCredentialReleaseNoticeAsync(
+                new GoogleChatCredentialNoticeRequest(
+                    stableRequestId, chatIdentity.GoogleChatUserResourceName, chatIdentity.DirectMessageSpaceName,
+                    row.Employee.Name.DerivedFullName, row.ServiceName, row.Account.AccountIdentifier.Value,
+                    row.Assignment.AccessRole, evt.ExpiresAtUtc, portalPath, clientMsgId),
+                ct);
         }
 
-        var sendResult = await googleChatClient.SendCredentialReleaseNoticeAsync(
-            new GoogleChatCredentialNoticeRequest(
-                RequestId: stableRequestId,
-                RecipientChatUserResourceName: chatIdentity.GoogleChatUserResourceName,
-                KnownDirectMessageSpaceName: chatIdentity.DirectMessageSpaceName,
-                RecipientDisplayName: row.Employee.Name.DerivedFullName,
-                ServiceName: row.ServiceName,
-                AccountIdentifier: row.Account.AccountIdentifier.Value,
-                AccessRole: row.Assignment.AccessRole,
-                ExpiresAtUtc: evt.ExpiresAtUtc,
-                PortalReleasePath: portalPath,
-                ClientAssignedMessageId: $"client-eq-{evt.CredentialReleaseId:N}"),
-            ct);
+        if (sendResult is null || sendResult.Outcome == GoogleChatDeliveryOutcome.NotConfigured)
+        {
+            var issuerUserId = await ResolveIssuerUserIdAsync(evt.IssuedByActorId, ct);
+            if (issuerUserId.HasValue)
+            {
+                var userSend = await userCredentialNoticeSender.SendCredentialReleaseNoticeAsUserAsync(
+                    new GoogleChatUserCredentialNoticeRequest(
+                        issuerUserId.Value, stableRequestId, row.Employee.WorkEmail.Value,
+                        chatIdentity?.GoogleChatUserResourceName, chatIdentity?.DirectMessageSpaceName,
+                        row.Employee.Name.DerivedFullName, row.ServiceName, row.Account.AccountIdentifier.Value,
+                        row.Assignment.AccessRole, evt.ExpiresAtUtc, portalPath, clientMsgId),
+                    ct);
+                sendResult = userSend.Delivery;
+                discoveredUserResource = userSend.DiscoveredUserResourceName;
+            }
+            else if (sendResult is null)
+            {
+                sendResult = new GoogleChatSendResult(
+                    GoogleChatDeliveryOutcome.NotConfigured, false, chatIdentity?.DirectMessageSpaceName, null,
+                    "GOOGLE_CHAT_SENDER_NOT_CONNECTED",
+                    "Neither the Workspace Chat Bot nor the issuing admin's Personal Google Chat Inbox is connected.");
+            }
+        }
 
         if (sendResult.Outcome == GoogleChatDeliveryOutcome.Delivered)
         {
-            if (!string.IsNullOrWhiteSpace(sendResult.SpaceName) &&
-                !string.Equals(chatIdentity.DirectMessageSpaceName, sendResult.SpaceName, StringComparison.Ordinal))
-            {
-                chatIdentity.CacheDirectMessageSpace(sendResult.SpaceName, utcNow);
-            }
-
+            CacheChatIdentityIfPossible(evt.RecipientEmployeeId, chatIdentity, discoveredUserResource, sendResult.SpaceName, utcNow);
             notification.RecordDeliveryAttempt(NotificationDelivery.CreateDeliveredExternal(
-                notification.Id,
-                NotificationDelivery.GoogleChatChannel,
-                nextAttempt,
-                stableRequestId,
-                externalMessageId: sendResult.MessageResourceName ?? $"spaces/delivered/{stableRequestId:N}",
-                externalSpaceName: sendResult.SpaceName,
-                utcNow: utcNow));
+                notification.Id, NotificationDelivery.GoogleChatChannel, nextAttempt, stableRequestId,
+                sendResult.MessageResourceName ?? $"spaces/delivered/{stableRequestId:N}", sendResult.SpaceName, utcNow));
             await dbContext.SaveChangesAsync(ct);
             return;
         }
@@ -156,63 +135,97 @@ public sealed class CredentialReleaseChatOutboxHandler(
         if (!sendResult.IsRetryable)
         {
             notification.RecordDeliveryAttempt(NotificationDelivery.CreateSuppressedExternal(
-                notification.Id,
-                NotificationDelivery.GoogleChatChannel,
-                nextAttempt,
-                stableRequestId,
-                errorCode: sendResult.ErrorCode ?? "GOOGLE_CHAT_SUPPRESSED",
-                errorMessage: sendResult.SafeErrorMessage ?? "Google Chat delivery suppressed; in-app notification preserved.",
-                externalSpaceName: sendResult.SpaceName,
-                utcNow: utcNow));
+                notification.Id, NotificationDelivery.GoogleChatChannel, nextAttempt, stableRequestId,
+                sendResult.ErrorCode ?? "GOOGLE_CHAT_SUPPRESSED",
+                sendResult.SafeErrorMessage ?? "Google Chat delivery suppressed; in-app notification preserved.",
+                sendResult.SpaceName, utcNow));
             await dbContext.SaveChangesAsync(ct);
             logger.LogWarning(
-                "Google Chat delivery suppressed for CredentialRelease {ReleaseId}: {ErrorCode} (CorrelationId={CorrelationId})",
-                evt.CredentialReleaseId,
-                sendResult.ErrorCode,
-                correlationId);
+                "Google Chat delivery suppressed for CredentialRelease {ReleaseId}: {ErrorCode} - {Message} (CorrelationId={CorrelationId})",
+                evt.CredentialReleaseId, sendResult.ErrorCode, sendResult.SafeErrorMessage, correlationId);
             return;
         }
 
         notification.RecordDeliveryAttempt(NotificationDelivery.CreateFailedExternal(
-            notification.Id,
-            NotificationDelivery.GoogleChatChannel,
-            nextAttempt,
-            stableRequestId,
-            errorCode: sendResult.ErrorCode ?? "GOOGLE_CHAT_TRANSIENT_FAILURE",
-            errorMessage: sendResult.SafeErrorMessage ?? "Transient Google Chat API error.",
-            externalSpaceName: sendResult.SpaceName,
-            utcNow: utcNow));
+            notification.Id, NotificationDelivery.GoogleChatChannel, nextAttempt, stableRequestId,
+            sendResult.ErrorCode ?? "GOOGLE_CHAT_TRANSIENT_FAILURE",
+            sendResult.SafeErrorMessage ?? "Transient Google Chat API error.", sendResult.SpaceName, utcNow));
         await dbContext.SaveChangesAsync(ct);
 
         throw new InvalidOperationException(
             $"Google Chat transient delivery failure ({sendResult.ErrorCode}): {sendResult.SafeErrorMessage}");
     }
-}
 
-public sealed class ServiceAccountCredentialRotatedOutboxHandler(EduQuestDbContext dbContext) : IOutboxEventHandler
-{
-    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
-
-    public string EventTypeFullName => typeof(ServiceAccountCredentialRefRotatedDomainEvent).FullName!;
-
-    public async Task HandleAsync(string payloadJson, string correlationId, CancellationToken ct)
+    private async Task<EmployeeChatIdentity?> ResolveOrAutoPopulateChatIdentityAsync(
+        Guid employeeId, string workEmail, DateTimeOffset utcNow, CancellationToken ct)
     {
-        var evt = JsonSerializer.Deserialize<ServiceAccountCredentialRefRotatedDomainEvent>(payloadJson, JsonOptions);
-        if (evt is null) return;
+        var existing = await dbContext.EmployeeChatIdentities.FirstOrDefaultAsync(x => x.EmployeeId == employeeId, ct);
+        if (existing is not null) return existing;
 
-        await OutboxNotificationDispatcher.DispatchAsync(
-            dbContext,
-            NotificationTriggerType.ServiceAccountCredentialRotated,
-            "RULE-SA-VAULT-ROTATED",
-            NotificationSeverity.Warning,
-            "*",
-            nameof(ServiceAccount),
-            evt.ServiceAccountId.ToString(),
-            evt.EventId,
-            $"Service Account Vault Reference Updated: {evt.AccountIdentifier}",
-            $"Vault reference for '{evt.AccountIdentifier}' was updated by {evt.RotatedByActorId}. Pending releases referencing the prior pointer were invalidated; re-issue credential releases for affected staff if the underlying vault secret rotated.",
-            $"/access/services/{evt.ServiceId}/accounts",
-            evt.OccurredAtUtc,
-            ct);
+        var normalizedEmail = workEmail.Trim().ToLowerInvariant();
+        var userId = await dbContext.ApplicationUsers.AsNoTracking()
+            .Where(u => u.LinkedEmployeeId == employeeId || u.NormalizedEmail == normalizedEmail)
+            .Select(u => (Guid?)u.Id)
+            .FirstOrDefaultAsync(ct);
+        if (!userId.HasValue) return null;
+
+        var subject = await dbContext.GoogleChatConnections.AsNoTracking()
+            .Where(c => c.ApplicationUserId == userId.Value)
+            .Select(c => c.GoogleSubject)
+            .FirstOrDefaultAsync(ct)
+            ?? await dbContext.ExternalIdentities.AsNoTracking()
+                .Where(e => e.ApplicationUserId == userId.Value)
+                .Select(e => e.SubjectId.Value)
+                .FirstOrDefaultAsync(ct);
+
+        var candidate = string.IsNullOrWhiteSpace(subject) ? null : $"users/{subject.Trim()}";
+        if (!EmployeeChatIdentity.IsValidUserResourceName(candidate)) return null;
+
+        var created = EmployeeChatIdentity.Create(employeeId, candidate!, null, "AutoIdentitySync", utcNow);
+        dbContext.EmployeeChatIdentities.Add(created);
+        await dbContext.SaveChangesAsync(ct);
+        return created;
+    }
+
+    private void CacheChatIdentityIfPossible(
+        Guid employeeId, EmployeeChatIdentity? existing, string? discoveredUserResource, string? spaceName, DateTimeOffset utcNow)
+    {
+        if (existing is not null)
+        {
+            if (EmployeeChatIdentity.IsValidSpaceName(spaceName) &&
+                !string.Equals(existing.DirectMessageSpaceName, spaceName, StringComparison.Ordinal))
+            {
+                existing.CacheDirectMessageSpace(spaceName!, utcNow);
+            }
+            return;
+        }
+
+        if (EmployeeChatIdentity.IsValidUserResourceName(discoveredUserResource))
+        {
+            var validSpace = EmployeeChatIdentity.IsValidSpaceName(spaceName) ? spaceName!.Trim() : null;
+            dbContext.EmployeeChatIdentities.Add(
+                EmployeeChatIdentity.Create(employeeId, discoveredUserResource!, validSpace, "UserOAuthDelivery", utcNow));
+        }
+    }
+
+    private async Task<Guid?> ResolveIssuerUserIdAsync(string issuedByActorId, CancellationToken ct)
+    {
+        var trimmed = issuedByActorId?.Trim();
+        if (string.IsNullOrWhiteSpace(trimmed)) return null;
+
+        if (Guid.TryParse(trimmed, out var parsedId))
+        {
+            var byId = await dbContext.ApplicationUsers.AsNoTracking()
+                .Where(u => u.Id == parsedId)
+                .Select(u => (Guid?)u.Id)
+                .FirstOrDefaultAsync(ct);
+            if (byId.HasValue) return byId;
+        }
+
+        var normalized = trimmed.ToLowerInvariant();
+        return await dbContext.ApplicationUsers.AsNoTracking()
+            .Where(u => u.NormalizedEmail == normalized)
+            .Select(u => (Guid?)u.Id)
+            .FirstOrDefaultAsync(ct);
     }
 }

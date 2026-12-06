@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { cn } from '@/lib/utils/cn';
 
 export interface AlertBannerProps {
   readonly tone?: 'info' | 'success' | 'warning' | 'danger';
@@ -9,6 +10,13 @@ export interface AlertBannerProps {
   readonly children?: ReactNode;
 }
 
+const ACCENT_BORDER: Record<NonNullable<AlertBannerProps['tone']>, string> = {
+  info: 'border-s-brand-accent',
+  success: 'border-s-status-success',
+  warning: 'border-s-status-warning',
+  danger: 'border-s-status-danger'
+};
+
 export function AlertBanner({
   tone = 'info',
   title,
@@ -18,38 +26,26 @@ export function AlertBanner({
   children
 }: AlertBannerProps) {
   const effectiveRole = role ?? (tone === 'danger' || tone === 'warning' ? 'alert' : 'status');
-  const accent =
-    tone === 'danger'
-      ? 'var(--status-danger)'
-      : tone === 'warning'
-        ? 'var(--status-warning)'
-        : tone === 'success'
-          ? 'var(--status-success)'
-          : 'var(--brand-accent)';
 
   return (
     <div
       role={effectiveRole}
-      style={{
-        padding: '0.875rem 1rem',
-        marginBlockEnd: '1rem',
-        borderRadius: '0.5rem',
-        border: '1px solid var(--border-subtle)',
-        borderInlineStart: `4px solid ${accent}`,
-        background: 'var(--surface-card)'
-      }}
+      className={cn(
+        'mb-4 rounded-xl border border-border-subtle border-s-4 bg-surface-card px-4 py-3.5 shadow-xs',
+        ACCENT_BORDER[tone]
+      )}
     >
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
-        <div>
-          <strong style={{ display: 'block', marginBlockEnd: children ? '0.25rem' : 0 }}>{title}</strong>
-          {children ? <div style={{ fontSize: '0.9375rem' }}>{children}</div> : null}
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <strong className="block text-sm font-semibold text-text-primary">{title}</strong>
+          {children ? <div className="mt-1 text-sm text-text-primary/90">{children}</div> : null}
           {correlationId ? (
-            <p style={{ margin: '0.375rem 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
-              Correlation ID: <code>{correlationId}</code>
+            <p className="mt-1.5 mb-0 text-xs text-text-muted">
+              Correlation ID: <code className="font-mono">{correlationId}</code>
             </p>
           ) : null}
         </div>
-        {actions ? <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>{actions}</div> : null}
+        {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
       </div>
     </div>
   );

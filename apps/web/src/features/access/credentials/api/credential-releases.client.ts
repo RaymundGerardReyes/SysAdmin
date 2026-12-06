@@ -7,6 +7,8 @@ export type CredentialReleaseRedeemedResponse = ApiSchema<'CredentialReleaseRede
 export type CredentialReleaseRevokedDto = ApiSchema<'CredentialReleaseRevokedDto'>;
 export type IssueCredentialReleaseRequest = ApiSchema<'IssueCredentialReleaseRequest'>;
 export type RevokeCredentialReleaseRequest = ApiSchema<'RevokeCredentialReleaseRequest'>;
+export type UpsertEmployeeChatIdentityRequest = ApiSchema<'UpsertEmployeeChatIdentityRequest'>;
+export type EmployeeChatIdentityDto = ApiSchema<'EmployeeChatIdentityDto'>;
 
 export function listAssignmentCredentialReleases(assignmentId: string) {
   return browserApiFetch<ReadonlyArray<CredentialReleaseStatusDto>>(
@@ -54,6 +56,20 @@ export function revokeCredentialRelease(
       method: 'POST',
       body: payload,
       idempotencyPrefix: 'cred-revoke'
+    }
+  );
+}
+
+export function upsertEmployeeChatIdentity(
+  employeeId: string,
+  payload: UpsertEmployeeChatIdentityRequest
+) {
+  return browserApiFetch<EmployeeChatIdentityDto>(
+    `/api/v1/notifications/chat-identities/${encodeURIComponent(employeeId)}`,
+    {
+      method: 'PUT',
+      body: payload,
+      idempotencyPrefix: 'chat-id-link'
     }
   );
 }

@@ -1,0 +1,205 @@
+/* Modern UI primitives: Spinner (modern-web-guidance: spinner), Skeleton, Nav Drawer, Top-Layer Dialog */
+@property --arc-start {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@property --arc-end {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@property --progress-dash-animation {
+  syntax: "*";
+  inherits: false;
+  initial-value: , eq-progress-dash 3s ease-in-out infinite;
+}
+
+progress.eq-spinner:indeterminate::-webkit-progress-bar,
+progress.eq-spinner:indeterminate::-webkit-progress-value,
+progress.eq-spinner:indeterminate::-moz-progress-bar {
+  display: none;
+  background: none;
+}
+
+progress.eq-spinner:indeterminate {
+  --_from: calc(90deg + var(--arc-start, 0deg));
+  --_to: calc(90deg + var(--arc-end, 158deg));
+  --thickness: 2.5px;
+  --spinner-color: var(--brand-accent);
+  --track-color: var(--border-subtle);
+  --spinner-duration: 1.2s;
+  --_used-spinner-duration: var(--spinner-duration);
+
+  display: inline-block;
+  position: relative;
+  border-radius: 9999px;
+  appearance: none;
+  background: conic-gradient(
+      from var(--_from),
+      var(--spinner-color) calc(var(--_to) - var(--_from)),
+      transparent 0
+    )
+    var(--track-color);
+  animation:
+    eq-progress-spin var(--_used-spinner-duration) linear infinite
+    var(--progress-dash-animation, );
+
+  @supports (background-clip: border-area) {
+    background-clip: border-area;
+    border: var(--thickness) solid transparent;
+    background-origin: border-box;
+  }
+
+  @supports not (background-clip: border-area) {
+    --clip-boundary: calc(100% - var(--thickness));
+    mask-image: radial-gradient(
+      farthest-side,
+      transparent var(--clip-boundary),
+      black var(--clip-boundary)
+    );
+    border: 0;
+  }
+
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    --spinner-color: CanvasText;
+    --track-color: Canvas;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  progress.eq-spinner:indeterminate {
+    --_used-spinner-duration: 6s;
+    --progress-dash-animation: ;
+    --arc-end: 158deg;
+  }
+}
+
+@keyframes eq-progress-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes eq-progress-dash {
+  from {
+    --arc-start: 0deg;
+    --arc-end: 3deg;
+  }
+  50% {
+    --arc-start: 100deg;
+    --arc-end: 358deg;
+  }
+  to {
+    --arc-start: 360deg;
+    --arc-end: 363deg;
+  }
+}
+
+/* Skeleton placeholder: static tint by default, gentle shimmer only when motion allowed */
+.eq-skeleton {
+  background-color: var(--surface-muted);
+  position: relative;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .eq-skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in srgb, var(--surface-card) 60%, transparent) 50%,
+      transparent 100%
+    );
+    transform: translateX(-100%);
+    animation: eq-shimmer 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes eq-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Native top-layer modal dialog transitions (modern-web-guidance: animate-to-from-top-layer) */
+dialog.eq-modal-dialog {
+  opacity: 0;
+  box-shadow: 0 24px 48px -12px rgb(15 23 42 / 0.28);
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.2s;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.eq-modal-dialog {
+    transform: translateY(6px) scale(0.98);
+  }
+}
+
+dialog.eq-modal-dialog[open] {
+  opacity: 1;
+}
+
+@starting-style {
+  dialog.eq-modal-dialog[open] {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.eq-modal-dialog[open] {
+    transform: translateY(0) scale(1);
+  }
+  @starting-style {
+    dialog.eq-modal-dialog[open] {
+      transform: translateY(6px) scale(0.98);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.eq-modal-dialog {
+    transition-duration: 0.1s;
+  }
+}
+
+/* Mobile Navigation Drawer (modern-web-guidance: navigation-drawer) */
+dialog.eq-nav-drawer {
+  --drawer-width: min(19rem, 84dvw);
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+dialog.eq-nav-drawer::backdrop {
+  background: rgb(15 23 42 / 0.5);
+  backdrop-filter: blur(2px);
+}
+
+.eq-nav-drawer-sheet {
+  display: flex;
+  flex-direction: column;
+  inline-size: var(--drawer-width);
+  block-size: 100svh;
+  background: var(--surface-card);
+  color: var(--text-primary);
+  border-inline-end: 1px solid var(--border-subtle);
+  box-shadow: 0 20px 44px rgb(15 23 42 / 0.28);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}

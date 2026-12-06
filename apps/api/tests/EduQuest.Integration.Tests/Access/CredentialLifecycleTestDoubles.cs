@@ -38,7 +38,7 @@ internal sealed class FakeServiceAccountRepository(ServiceAccount? account) : IS
     public Task<ServiceAccount?> GetByIdAsync(Guid id, CancellationToken ct) =>
         Task.FromResult(account is not null && account.Id == id ? account : null);
     public Task<bool> ExistsAsync(Guid serviceId, AccountIdentifier accountIdentifier, CancellationToken ct) => Task.FromResult(false);
-    public Task<IReadOnlyList<ServiceAccountDto>> ListByServiceAsync(Guid serviceId, CancellationToken ct) =>
+    public Task<IReadOnlyList<ServiceAccountDto>> ListByServiceAsync(Guid? serviceId, CancellationToken ct) =>
         Task.FromResult<IReadOnlyList<ServiceAccountDto>>([]);
     public Task AddAsync(ServiceAccount a, CancellationToken ct) => Task.CompletedTask;
 }

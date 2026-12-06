@@ -38,6 +38,7 @@ export async function browserApiFetch<TResponse>(
     ...options,
     method,
     headers,
+    cache: options.cache ?? 'no-store',
     credentials: 'same-origin',
     body: options.body !== undefined ? JSON.stringify(options.body) : undefined
   });

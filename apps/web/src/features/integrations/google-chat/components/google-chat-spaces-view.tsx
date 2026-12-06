@@ -63,6 +63,10 @@ export function GoogleChatSpacesView({
           visible.map((space) => {
             const isDm = space.spaceType === 'DIRECT_MESSAGE';
             const timeLabel = formatShortTime(space.lastActiveTimeUtc);
+            const match = /^(.+?)\s+\(([^)]+@[^)]+)\)$/.exec(space.displayName);
+            const titleText = match ? match[1] : space.displayName;
+            const emailOrType = match ? match[2] : isDm ? 'Direct Message' : 'Space';
+            const showSubtitle = emailOrType.toLowerCase() !== titleText.toLowerCase() || Boolean(timeLabel);
             return (
               <button
                 key={space.spaceId}
@@ -77,7 +81,7 @@ export function GoogleChatSpacesView({
                 }
               >
                 <span className="eq-gchat-avatar" aria-hidden="true">
-                  {getInitials(space.displayName)}
+                  {getInitials(titleText)}
                 </span>
                 <span style={{ flex: 1, minInlineSize: 0, display: 'flex', flexDirection: 'column', gap: '0.1rem' }}>
                   <span
@@ -89,12 +93,22 @@ export function GoogleChatSpacesView({
                       whiteSpace: 'nowrap'
                     }}
                   >
-                    {space.displayName}
+                    {titleText}
                   </span>
-                  <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                    {isDm ? 'Direct Message' : 'Space'}
-                    {timeLabel ? ` · ${timeLabel}` : ''}
-                  </span>
+                  {showSubtitle ? (
+                    <span
+                      style={{
+                        fontSize: '0.72rem',
+                        color: 'var(--text-muted)',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap'
+                      }}
+                    >
+                      {emailOrType}
+                      {timeLabel ? ` · ${timeLabel}` : ''}
+                    </span>
+                  ) : null}
                 </span>
                 {space.hasUnread ? (
                   <span

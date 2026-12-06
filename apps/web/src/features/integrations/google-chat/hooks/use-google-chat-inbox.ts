@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   connectGoogleChatInbox,
   disconnectGoogleChatInbox,
@@ -73,15 +73,18 @@ export function useGoogleChatInbox(isOpen: boolean) {
     }
   }, [activeSpace, status?.isEnabled, status?.isConnected, refreshMessages, refreshStatusAndSpaces]);
 
+  const refreshActiveViewRef = useRef(refreshActiveView);
+  refreshActiveViewRef.current = refreshActiveView;
+
   useEffect(() => {
     void refreshStatusAndSpaces();
   }, [refreshStatusAndSpaces]);
 
   useEffect(() => {
     if (isOpen) {
-      void refreshActiveView();
+      void refreshActiveViewRef.current();
     }
-  }, [isOpen, refreshActiveView]);
+  }, [isOpen]);
 
   useEffect(() => {
     if (!status?.isEnabled || !status.isConnected) return;

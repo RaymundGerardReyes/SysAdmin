@@ -25,7 +25,7 @@ export const createEmployeeSchema = z
     lastName: z.string().trim().min(1, 'Last name is required.').max(80),
     suffix: z.string().trim().max(24).optional().or(z.literal('')),
     workEmail: z.string().trim().email('Provide a valid corporate work email.'),
-    departmentId: z.string().uuid('Select an active department UUID.'),
+    departmentId: z.string().trim().uuid('Select an active department UUID.'),
     jobTitle: z.string().trim().min(2, 'Job title is required.').max(120),
     startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use ISO date YYYY-MM-DD.'),
     endDate: z

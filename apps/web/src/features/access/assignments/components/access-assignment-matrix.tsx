@@ -6,15 +6,20 @@ import { AccountVsAccessBadge } from '@/components/status/account-vs-access-badg
 import { Button } from '@/components/ui/button';
 import { formatIsoDate } from '@/lib/utils/dates';
 import { CredentialReleasesModal } from '@/features/access/credentials/components/credential-releases-modal';
+import type { ServiceAccountDto } from '@/features/access/accounts/api/service-accounts.client';
 import type { ServiceEmployeeAccessItemDto } from '../api/assignments.client';
 import { GrantAccessModal } from './grant-access-modal';
 import { RemoveAccessModal } from './remove-access-modal';
 
 export interface AccessAssignmentMatrixProps {
   readonly initialAssignments: ReadonlyArray<ServiceEmployeeAccessItemDto>;
+  readonly initialServiceAccounts?: ReadonlyArray<ServiceAccountDto>;
 }
 
-export function AccessAssignmentMatrix({ initialAssignments }: AccessAssignmentMatrixProps) {
+export function AccessAssignmentMatrix({
+  initialAssignments,
+  initialServiceAccounts = []
+}: AccessAssignmentMatrixProps) {
   const [assignments, setAssignments] =
     useState<ReadonlyArray<ServiceEmployeeAccessItemDto>>(initialAssignments);
   const [isGrantOpen, setIsGrantOpen] = useState(false);
@@ -89,6 +94,7 @@ export function AccessAssignmentMatrix({ initialAssignments }: AccessAssignmentM
         open={isGrantOpen}
         onClose={() => setIsGrantOpen(false)}
         existingAssignments={assignments}
+        initialServiceAccounts={initialServiceAccounts}
         onGranted={(granted) =>
           setAssignments((prev) => [
             {

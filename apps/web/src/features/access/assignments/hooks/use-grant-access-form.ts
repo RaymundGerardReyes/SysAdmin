@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { ApiClientError } from '@/lib/api/browser-client';
 import type { TranslatedUiError } from '@/lib/api/error-translator';
+import type { ServiceAccountDto } from '@/features/access/accounts/api/service-accounts.client';
 import {
   grantEmployeeAccess,
   type ServiceEmployeeAccessItemDto
@@ -26,6 +27,7 @@ export interface UseGrantAccessFormArgs {
   readonly open: boolean;
   readonly scopedServiceId?: string;
   readonly existingAssignments: ReadonlyArray<ServiceEmployeeAccessItemDto>;
+  readonly initialServiceAccounts?: ReadonlyArray<ServiceAccountDto>;
   readonly onGranted: (assignment: GrantedAssignmentPayload) => void;
   readonly onClose: () => void;
 }
@@ -34,6 +36,7 @@ export function useGrantAccessForm({
   open,
   scopedServiceId,
   existingAssignments,
+  initialServiceAccounts = [],
   onGranted,
   onClose
 }: UseGrantAccessFormArgs) {
@@ -47,7 +50,7 @@ export function useGrantAccessForm({
   const [fieldErrors, setFieldErrors] = useState<GrantFieldErrors>({});
   const [apiError, setApiError] = useState<TranslatedUiError | null>(null);
 
-  const lookups = useGrantAccessLookups(open, scopedServiceId);
+  const lookups = useGrantAccessLookups(open, scopedServiceId, initialServiceAccounts);
 
   useEffect(() => {
     if (!open) return;

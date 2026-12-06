@@ -6,6 +6,21 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [1.14.0] - 2026-12-07
+
+### Added
+- **Progressive Web UI/UX Modernization (`apps/web`)**: Upgraded styling to Tailwind CSS v4 (`@tailwindcss/postcss`, `@theme inline`, `@layer base`/`@layer components`), introduced centralized Motion primitives (`MotionProvider`, `PageEntrance`, `StaggerGrid`, `StaggerItem`, spring `layoutId` active nav pill), added responsive native `<dialog>` `MobileNavDrawer`, reusable `Skeleton`/`KpiGridSkeleton`/`TableSkeleton` and indeterminate `<progress>` `Spinner` primitives, App Router `loading.tsx` boundaries, and polished `Overview`, `Login`, `Dialog`, `DataTable`, `Badge`, and `AlertBanner` surfaces.
+- **Credential Release Google Chat Dual-Path Delivery & 1-Click DM Space Linker (`EduQuest.Application` + `EduQuest.Infrastructure` + `apps/web`)**: Extracted shared `GoogleChatUserTokenService`, added `IGoogleChatUserCredentialNoticeSender` / `GoogleChatUserCredentialNoticeSender` as an automatic fallback from the Workspace Chat Bot to the issuing admin's connected Personal Google Chat OAuth (`spaces:findDirectMessage` → `spaces:setup`), added `GoogleChatMemberNameResolver` for human-readable DM names/emails and `CounterpartyUserResourceName` exposure on `GoogleChatSpaceDto`, auto-cached discovered `EmployeeChatIdentity` rows on connect and delivery, added clickable `PortalBaseUrl` fallback resolution, and built `EmployeeChatSpaceLinker` with 2-second live delivery polling and semantic badges in `CredentialReleasesModal`.
+- **Google Chat API v1 Write Hardening & Diagnostics (`EduQuest.Api` + `EduQuest.Infrastructure`)**: Added dedicated `NEXT_PUBLIC_GOOGLE_CHAT_CLIENT_ID` OAuth client pairing, pre-flight `chat.messages.create` write-scope verification (`GCHAT_WRITE_SCOPE_MISSING` re-consent transition), deterministic RFC 4122 UUID `requestId` retry idempotency on Inbox `POST /spaces/{spaceId}/messages`, structured non-secret pathway telemetry (`Inbox` vs `Outbox`, Google `error.status`/`reason`, space, sender email, granted scopes), and independent `GoogleChatInboxApiClientUnitTests` and `GoogleChatUserCredentialNoticeSenderTests`.
+
+### Fixed
+- **Service Account & Assignment Lookups (`apps/web`)**: Mapped Zod validation errors per field and trimmed service UUIDs in `CreateServiceAccountModal`, synced `Department` combobox options live on `/core/employees`, enabled `cache: 'no-store'` in `browser-client.ts`, and server-seeded `initialServiceAccounts` with `Promise.allSettled` in `GrantAccessModal`.
+- **Google Chat Inbox Polling & OAuth Error Surfacing (`apps/web` + `EduQuest.Infrastructure`)**: Eliminated duplicate `GET .../messages` calls on space selection via an `[isOpen]`-keyed ref effect in `use-google-chat-inbox.ts`, surfaced distinct `invalid_client` vs `unauthorized_client` OAuth exchange diagnostics, and split `ServiceAccountCredentialRotatedOutboxHandler` into its own file to keep every source file `<= 250` lines.
+
+### Migration & Rollback Notes
+- **Database Migrations**: None (inherits `v1.12.0`/`v1.13.0` schema; zero new EF Core migrations required).
+- **Rollback Target**: Verified `v1.13.0` (`96965f0`).
+
 ## [1.13.0] - 2026-12-06
 
 ### Added

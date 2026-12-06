@@ -1,20 +1,58 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { DataTable } from '@/components/tables/data-table';
 import { FilterToolbar } from '@/components/tables/filter-toolbar';
 import { Badge } from '@/components/ui/badge';
+import type { EntityComboboxOption } from '@/components/ui/entity-combobox';
+import { listDepartments, type DepartmentDto } from '@/features/core/departments/api/departments.client';
 import type { EmployeeListItemDto } from '../api/employees.client';
 import { EmployeeEditForm } from './employee-edit-form';
 
 export interface EmployeeListTableProps {
   readonly initialEmployees: ReadonlyArray<EmployeeListItemDto>;
+  readonly initialDepartments?: ReadonlyArray<DepartmentDto>;
 }
 
-export function EmployeeListTable({ initialEmployees }: EmployeeListTableProps) {
+export function EmployeeListTable({
+  initialEmployees,
+  initialDepartments = []
+}: EmployeeListTableProps) {
   const [employees, setEmployees] = useState<ReadonlyArray<EmployeeListItemDto>>(initialEmployees);
+  const [departments, setDepartments] = useState<ReadonlyArray<DepartmentDto>>(initialDepartments);
   const [query, setQuery] = useState('');
+
+  const refreshDepartments = useCallback(async () => {
+    try {
+      const page = await listDepartments();
+      if (page?.items) setDepartments(page.items);
+    } catch {
+      // Keep last known department options if transient refresh fails
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshDepartments();
+    const handleFocus = () => {
+      void refreshDepartments();
+    };
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
+  }, [refreshDepartments]);
+
+  const departmentOptions = useMemo<ReadonlyArray<EntityComboboxOption>>(
+    () =>
+      departments.map((d) => ({
+        value: d.id,
+        label: d.name,
+        code: d.businessId,
+        badge: d.status,
+        disabled: d.status !== 'Active',
+        disabledReason: d.status !== 'Active' ? `Status: ${d.status}` : undefined
+      })),
+    [departments]
+  );
 
   const filtered = employees.filter(
     (e) =>
@@ -27,6 +65,7 @@ export function EmployeeListTable({ initialEmployees }: EmployeeListTableProps) 
   return (
     <div>
       <EmployeeEditForm
+        departmentOptions={departmentOptions.length > 0 ? departmentOptions : undefined}
         onCreated={(created) =>
           setEmployees((prev) => [
             {

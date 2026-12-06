@@ -72,9 +72,11 @@ async function fetchAllEmployeesCapped(): Promise<{
 
 export function useGrantAccessLookups(
   open: boolean,
-  scopedServiceId?: string
+  scopedServiceId?: string,
+  initialServiceAccounts: ReadonlyArray<ServiceAccountDto> = []
 ): UseGrantAccessLookupsResult {
-  const [serviceAccounts, setServiceAccounts] = useState<ReadonlyArray<ServiceAccountDto>>([]);
+  const [serviceAccounts, setServiceAccounts] =
+    useState<ReadonlyArray<ServiceAccountDto>>(initialServiceAccounts);
   const [baseEmployees, setBaseEmployees] = useState<ReadonlyArray<EmployeeListItemDto>>([]);
   const [remoteMatchedEmployees, setRemoteMatchedEmployees] = useState<ReadonlyArray<EmployeeListItemDto>>([]);
   const [employeeSearchQuery, setEmployeeSearchQuery] = useState('');
@@ -90,6 +92,17 @@ export function useGrantAccessLookups(
 
   useEffect(() => {
     if (!open) return;
+    const handleLiveSync = () => reload();
+    window.addEventListener('focus', handleLiveSync);
+    window.addEventListener('eduquest:service-accounts-changed', handleLiveSync);
+    return () => {
+      window.removeEventListener('focus', handleLiveSync);
+      window.removeEventListener('eduquest:service-accounts-changed', handleLiveSync);
+    };
+  }, [open, reload]);
+
+  useEffect(() => {
+    if (!open) return;
 
     let cancelled = false;
     setIsLoading(true);
@@ -97,24 +110,36 @@ export function useGrantAccessLookups(
     setRemoteMatchedEmployees([]);
     setEmployeeSearchQuery('');
 
-    Promise.all([listServiceAccounts(scopedServiceId), fetchAllEmployeesCapped()])
-      .then(([accountsResult, employeesResult]) => {
+    Promise.allSettled([listServiceAccounts(scopedServiceId), fetchAllEmployeesCapped()])
+      .then(([accountsOutcome, employeesOutcome]) => {
         if (cancelled) return;
-        setServiceAccounts(accountsResult);
-        setBaseEmployees(employeesResult.items);
-        setIsEmployeeListTruncated(employeesResult.isTruncated);
-      })
-      .catch((err: unknown) => {
-        if (cancelled) return;
-        if (err instanceof ApiClientError) {
-          setLoadError(err.translated);
+        let firstError: unknown = null;
+        if (accountsOutcome.status === 'fulfilled') {
+          setServiceAccounts(
+            accountsOutcome.value.length > 0 ? accountsOutcome.value : initialServiceAccounts
+          );
         } else {
-          setLoadError({
-            errorCode: 'LOOKUP_LOAD_FAILED',
-            summary: 'Unable to load service accounts or employees.',
-            actionableGuidance: 'Check your network connection and click Retry Lookup.',
-            correlationId: 'client-local'
-          } as TranslatedUiError);
+          if (initialServiceAccounts.length > 0) setServiceAccounts(initialServiceAccounts);
+          firstError = accountsOutcome.reason;
+        }
+        if (employeesOutcome.status === 'fulfilled') {
+          setBaseEmployees(employeesOutcome.value.items);
+          setIsEmployeeListTruncated(employeesOutcome.value.isTruncated);
+        } else if (!firstError) {
+          firstError = employeesOutcome.reason;
+        }
+
+        if (firstError) {
+          if (firstError instanceof ApiClientError) {
+            setLoadError(firstError.translated);
+          } else {
+            setLoadError({
+              errorCode: 'LOOKUP_LOAD_FAILED',
+              summary: 'Unable to load service accounts or employees.',
+              actionableGuidance: 'Check your network connection and click Retry Lookup.',
+              correlationId: 'client-local'
+            } as TranslatedUiError);
+          }
         }
       })
       .finally(() => {

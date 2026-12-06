@@ -87,7 +87,10 @@ public static class DependencyInjection
         services.AddSingleton<IGoogleChatTokenProtector, AesGcmGoogleChatTokenProtector>();
         services.AddScoped<IGoogleChatOAuthService, GoogleChatOAuthService>();
         services.AddScoped<IGoogleChatConnectionRepository, GoogleChatConnectionRepository>();
+        services.AddScoped<GoogleChatUserTokenService>();
+        services.AddScoped<GoogleChatMemberNameResolver>();
         services.AddScoped<IGoogleChatUserApiClient, GoogleChatUserApiClient>();
+        services.AddScoped<IGoogleChatUserCredentialNoticeSender, GoogleChatUserCredentialNoticeSender>();
         services.AddSingleton<IReportFormatRenderer, CsvReportRenderer>();
         services.AddSingleton<IReportFormatRenderer, XlsxReportRenderer>();
         services.AddSingleton<IReportFormatRenderer, PdfReportRenderer>();

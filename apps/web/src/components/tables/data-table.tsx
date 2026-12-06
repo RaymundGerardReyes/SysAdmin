@@ -30,12 +30,7 @@ export function DataTable<Row>({
       <table className="eq-table">
         <caption
           id={captionId}
-          style={{
-            textAlign: 'start',
-            fontWeight: 700,
-            padding: '0.875rem 1rem',
-            borderBlockEnd: '1px solid var(--border-subtle)'
-          }}
+          className="border-b border-border-subtle bg-surface-card px-4 py-3.5 text-start text-sm font-semibold tracking-tight text-text-primary"
         >
           {caption}
         </caption>
@@ -51,7 +46,7 @@ export function DataTable<Row>({
         <tbody>
           {rows.length === 0 ? (
             <tr>
-              <td colSpan={columns.length} style={{ color: 'var(--text-muted)' }}>
+              <td colSpan={columns.length} className="py-8 text-center text-sm text-text-muted">
                 {emptyMessage}
               </td>
             </tr>
@@ -64,7 +59,11 @@ export function DataTable<Row>({
                       {col.render(row)}
                     </th>
                   ) : (
-                    <td key={col.key} data-label={col.header} style={{ textAlign: col.align ?? 'start' }}>
+                    <td
+                      key={col.key}
+                      data-label={col.header}
+                      style={{ textAlign: col.align ?? 'start' }}
+                    >
                       {col.render(row)}
                     </td>
                   )

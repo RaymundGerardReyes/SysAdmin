@@ -14,14 +14,18 @@ export default async function WorkspaceLayout({ children }: { readonly children:
   return (
     <div className="eq-workspace-grid">
       <WorkspaceSidebar session={session} />
-      <div style={{ display: 'flex', flexDirection: 'column', minInlineSize: 0 }}>
+      <div className="flex min-w-0 flex-col">
         <TopCommandBar session={session} />
-        <main id="main-content" style={{ padding: '1.5rem 1.5rem 5rem', flex: 1 }}>
+        <main id="main-content" className="mx-auto w-full max-w-[1440px] flex-1 px-4 pt-6 pb-24 sm:px-6 lg:px-8">
           {children}
         </main>
         <FloatingGoogleChatWidget
           userDisplayName={session.displayName}
-          googleClientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? ''}
+          googleClientId={
+            process.env.NEXT_PUBLIC_GOOGLE_CHAT_CLIENT_ID ||
+            process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ||
+            ''
+          }
         />
       </div>
     </div>

@@ -18,6 +18,7 @@ export interface GoogleChatSpace {
   readonly hasUnread: boolean;
   readonly lastActiveTimeUtc: string | null;
   readonly lastReadTimeUtc: string | null;
+  readonly counterpartyUserResourceName?: string | null;
 }
 
 export interface GoogleChatMessage {

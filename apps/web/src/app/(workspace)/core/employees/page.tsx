@@ -3,9 +3,10 @@ import { EmployeeListTable } from '@/features/core/employees/components/employee
 import type { ApiSchema } from '@/types/openapi.generated';
 
 export default async function EmployeesPage() {
-  const { data } = await serverApiFetch<ApiSchema<'CursorPageOfEmployeeListItemDto'>>(
-    '/api/v1/core/employees'
-  );
+  const [employeesRes, departmentsRes] = await Promise.all([
+    serverApiFetch<ApiSchema<'CursorPageOfEmployeeListItemDto'>>('/api/v1/core/employees'),
+    serverApiFetch<ApiSchema<'CursorPageOfDepartmentDto'>>('/api/v1/core/departments')
+  ]);
 
   return (
     <div>
@@ -15,7 +16,10 @@ export default async function EmployeesPage() {
       <p style={{ color: 'var(--text-muted)', marginBlockEnd: '1.25rem' }}>
         Canonical HR master records with server-derived full names, duplicate detection, and offboarding hooks.
       </p>
-      <EmployeeListTable initialEmployees={data?.items ?? []} />
+      <EmployeeListTable
+        initialEmployees={employeesRes.data?.items ?? []}
+        initialDepartments={departmentsRes.data?.items ?? []}
+      />
     </div>
   );
 }

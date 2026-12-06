@@ -16,6 +16,13 @@ import {
   type CredentialReleaseStatusDto
 } from '../api/credential-releases.client';
 import { CredentialReleaseStatus } from './credential-release-status';
+import { EmployeeChatSpaceLinker } from './employee-chat-space-linker';
+
+function toUiError(err: unknown, errorCode: string, summary: string, actionableGuidance: string): TranslatedUiError {
+  return err instanceof ApiClientError
+    ? err.translated
+    : ({ errorCode, summary, actionableGuidance, correlationId: 'client-local' } as TranslatedUiError);
+}
 
 export interface CredentialReleasesModalProps {
   readonly assignment: ServiceEmployeeAccessItemDto | null;
@@ -30,6 +37,7 @@ export function CredentialReleasesModal({ assignment, onClose }: CredentialRelea
   const [ttlMinutes, setTtlMinutes] = useState('15');
   const [revokeReason, setRevokeReason] = useState('');
   const [lastIssuedPortalPath, setLastIssuedPortalPath] = useState<string | null>(null);
+  const [showDmLinker, setShowDmLinker] = useState(false);
   const [apiError, setApiError] = useState<TranslatedUiError | null>(null);
 
   const loadReleases = useCallback(async (assignmentId: string) => {
@@ -39,16 +47,7 @@ export function CredentialReleasesModal({ assignment, onClose }: CredentialRelea
       const items = await listAssignmentCredentialReleases(assignmentId);
       setReleases(items);
     } catch (err) {
-      setApiError(
-        err instanceof ApiClientError
-          ? err.translated
-          : ({
-              errorCode: 'RELEASES_LOAD_FAILED',
-              summary: 'Unable to load credential releases for this seat.',
-              actionableGuidance: 'Retry or verify your permissions.',
-              correlationId: 'client-local'
-            } as TranslatedUiError)
-      );
+      setApiError(toUiError(err, 'RELEASES_LOAD_FAILED', 'Unable to load credential releases for this seat.', 'Retry or verify your permissions.'));
     } finally {
       setIsLoading(false);
     }
@@ -59,10 +58,43 @@ export function CredentialReleasesModal({ assignment, onClose }: CredentialRelea
     setTtlMinutes('15');
     setRevokeReason('');
     setLastIssuedPortalPath(null);
+    setShowDmLinker(false);
     void loadReleases(assignment.assignmentId);
   }, [assignment, loadReleases]);
 
+  const hasQueuedChatDelivery = releases.some((r) => !r.latestChatDelivery);
+
+  useEffect(() => {
+    if (!assignment || !hasQueuedChatDelivery) return;
+    let polls = 0;
+    let cancelled = false;
+    const id = window.setInterval(() => {
+      polls += 1;
+      if (polls > 6) {
+        window.clearInterval(id);
+        return;
+      }
+      listAssignmentCredentialReleases(assignment.assignmentId)
+        .then((items) => {
+          if (!cancelled) setReleases(items);
+        })
+        .catch(() => {
+          // Best-effort status poll; manual Refresh remains available.
+        });
+    }, 2000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(id);
+    };
+  }, [assignment, hasQueuedChatDelivery]);
+
   if (!assignment) return null;
+
+  const needsDmSpaceLink = releases.some(
+    (r) =>
+      r.latestChatDelivery?.errorCode === 'CHAT_IDENTITY_NOT_MAPPED' ||
+      r.latestChatDelivery?.errorCode === 'CHAT_DM_NOT_INITIALIZED'
+  );
 
   const handleIssue = async (e: FormEvent) => {
     e.preventDefault();
@@ -82,16 +114,7 @@ export function CredentialReleasesModal({ assignment, onClose }: CredentialRelea
       setLastIssuedPortalPath(issued.portalPath);
       await loadReleases(assignment.assignmentId);
     } catch (err) {
-      setApiError(
-        err instanceof ApiClientError
-          ? err.translated
-          : ({
-              errorCode: 'CREDENTIAL_RELEASE_ISSUE_FAILED',
-              summary: 'Unable to issue a credential release.',
-              actionableGuidance: 'Verify the service account has a vault reference and is active.',
-              correlationId: 'client-local'
-            } as TranslatedUiError)
-      );
+      setApiError(toUiError(err, 'CREDENTIAL_RELEASE_ISSUE_FAILED', 'Unable to issue a credential release.', 'Verify the service account has a vault reference and is active.'));
     } finally {
       setIsIssuing(false);
     }
@@ -106,16 +129,7 @@ export function CredentialReleasesModal({ assignment, onClose }: CredentialRelea
       setRevokeReason('');
       await loadReleases(assignment.assignmentId);
     } catch (err) {
-      setApiError(
-        err instanceof ApiClientError
-          ? err.translated
-          : ({
-              errorCode: 'CREDENTIAL_RELEASE_REVOKE_FAILED',
-              summary: 'Unable to revoke credential release.',
-              actionableGuidance: 'Refresh release status and try again.',
-              correlationId: 'client-local'
-            } as TranslatedUiError)
-      );
+      setApiError(toUiError(err, 'CREDENTIAL_RELEASE_REVOKE_FAILED', 'Unable to revoke credential release.', 'Refresh release status and try again.'));
     } finally {
       setRevokingId(null);
     }
@@ -153,9 +167,14 @@ export function CredentialReleasesModal({ assignment, onClose }: CredentialRelea
           <Button type="submit" variant="primary" disabled={isIssuing || assignment.status !== 'Active'}>
             {isIssuing ? 'Issuing & Queuing Chat Notice...' : 'Issue One-Time Credential Release'}
           </Button>
-          <Button type="button" onClick={() => void loadReleases(assignment.assignmentId)} disabled={isLoading}>
-            Refresh
-          </Button>
+          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+            <Button type="button" onClick={() => setShowDmLinker((prev) => !prev)}>
+              {showDmLinker || needsDmSpaceLink ? 'Hide DM Linker' : 'Link Google Chat DM'}
+            </Button>
+            <Button type="button" onClick={() => void loadReleases(assignment.assignmentId)} disabled={isLoading}>
+              Refresh
+            </Button>
+          </div>
         </div>
 
         {lastIssuedPortalPath ? (
@@ -164,6 +183,14 @@ export function CredentialReleasesModal({ assignment, onClose }: CredentialRelea
           </p>
         ) : null}
       </form>
+
+      {showDmLinker || needsDmSpaceLink ? (
+        <EmployeeChatSpaceLinker
+          employeeId={assignment.employeeId}
+          employeeFullName={assignment.employeeFullName}
+          onLinked={() => void loadReleases(assignment.assignmentId)}
+        />
+      ) : null}
 
       <div style={{ display: 'grid', gap: '0.75rem', maxHeight: '22rem', overflowY: 'auto' }}>
         {isLoading ? (

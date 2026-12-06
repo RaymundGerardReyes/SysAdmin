@@ -9464,6 +9464,12 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "counterpartyUserResourceName": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

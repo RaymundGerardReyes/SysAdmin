@@ -31,7 +31,8 @@ public sealed record GoogleChatSpaceDto(
     string SpaceType,
     bool HasUnread,
     DateTimeOffset? LastActiveTimeUtc,
-    DateTimeOffset? LastReadTimeUtc);
+    DateTimeOffset? LastReadTimeUtc,
+    string? CounterpartyUserResourceName = null);
 
 public sealed record GoogleChatMessageDto(
     string MessageName,
@@ -100,7 +101,8 @@ public interface IGoogleChatUserApiClient
         string spaceId,
         string text,
         string? threadName,
-        CancellationToken ct);
+        CancellationToken ct,
+        string? idempotencyKey = null);
 
     Task<Result<DateTimeOffset>> MarkSpaceReadAsync(
         Guid applicationUserId,
