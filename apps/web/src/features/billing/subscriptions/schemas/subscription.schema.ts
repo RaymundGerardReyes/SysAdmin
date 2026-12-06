@@ -1,9 +1,8 @@
 import { z } from 'zod';
-import { businessIdSchema, rowVersionSchema } from '@/lib/validation/common.schema';
+import { rowVersionSchema } from '@/lib/validation/common.schema';
 
 export const createSubscriptionSchema = z.object({
-  businessId: businessIdSchema('SUB'),
-  serviceId: z.string().uuid('Select a valid Service UUID.'),
+  serviceId: z.string().uuid('Select a valid catalog service.'),
   planName: z.string().trim().min(2, 'Plan name is required.').max(120),
   cycle: z.number().int().min(1).max(4),
   expectedAmount: z.number().nonnegative('Expected amount must be zero or positive.'),

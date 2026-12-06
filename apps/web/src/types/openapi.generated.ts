@@ -168,7 +168,7 @@ export interface components {
       readonly "credentialVaultRef": string | null;
     };
     readonly "CreateServiceRequest": {
-      readonly "businessId": string;
+      readonly "businessId": string | null;
       readonly "name": string;
       readonly "category": string;
       readonly "providerVendor": string | null;
@@ -176,7 +176,7 @@ export interface components {
       readonly "notes": string | null;
     };
     readonly "CreateSubscriptionRequest": {
-      readonly "businessId": string;
+      readonly "businessId": string | null;
       readonly "serviceId": string;
       readonly "planName": string;
       readonly "cycle": components['schemas']["BillingCycle"];
@@ -1015,6 +1015,9 @@ export interface components {
       readonly "name": string;
       readonly "status": string;
       readonly "rowVersion": unknown;
+      readonly "createdByActorId"?: string;
+      readonly "createdByDisplayName"?: string;
+      readonly "createdAtUtc"?: string | null;
     };
     readonly "ServiceDto": {
       readonly "id": string;
@@ -1026,6 +1029,9 @@ export interface components {
       readonly "status": string;
       readonly "notes": string | null;
       readonly "rowVersion": unknown;
+      readonly "createdByActorId"?: string;
+      readonly "createdByDisplayName"?: string;
+      readonly "createdAtUtc"?: string | null;
     };
     readonly "ServiceEmployeeAccessItemDto": {
       readonly "assignmentId": string;
@@ -1074,6 +1080,9 @@ export interface components {
       readonly "currencyCode": string;
       readonly "verificationStatus": string;
       readonly "rowVersion": unknown;
+      readonly "createdByActorId"?: string;
+      readonly "createdByDisplayName"?: string;
+      readonly "createdAtUtc"?: string | null;
     };
     readonly "SubscriptionDueSummaryDto": {
       readonly "id": string;
@@ -1089,6 +1098,9 @@ export interface components {
       readonly "verifiedNextDueDate": string | null;
       readonly "calculatedDueStatus": string;
       readonly "rowVersion": unknown;
+      readonly "createdByActorId"?: string;
+      readonly "createdByDisplayName"?: string;
+      readonly "createdAtUtc"?: string | null;
     };
     readonly "SubscriptionDueVerifiedDto": {
       readonly "subscriptionId": string;

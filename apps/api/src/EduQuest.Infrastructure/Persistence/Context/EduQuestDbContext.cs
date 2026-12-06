@@ -16,6 +16,13 @@ public sealed partial class EduQuestDbContext(DbContextOptions<EduQuestDbContext
 
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(EduQuestDbContext).Assembly);
 
+        modelBuilder.HasSequence<long>("subscription_business_id_seq", "billing")
+            .StartsAt(1)
+            .IncrementsBy(1);
+        modelBuilder.HasSequence<long>("service_business_id_seq", "access")
+            .StartsAt(1)
+            .IncrementsBy(1);
+
         // Enforce RowVersion concurrency tokens uniformly across every IOptimisticConcurrency entity.
         foreach (var entityType in modelBuilder.Model.GetEntityTypes())
         {

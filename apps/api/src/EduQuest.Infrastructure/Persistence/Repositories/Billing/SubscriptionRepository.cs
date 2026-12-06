@@ -10,6 +10,14 @@ public sealed class SubscriptionRepository(EduQuestDbContext dbContext) : ISubsc
     public Task<Subscription?> GetByIdAsync(Guid id, CancellationToken ct) =>
         dbContext.Subscriptions.FirstOrDefaultAsync(s => s.Id == id, ct);
 
+    public async Task<SubscriptionBusinessId> NextBusinessIdAsync(CancellationToken ct)
+    {
+        var seq = await dbContext.Database
+            .SqlQueryRaw<long>("SELECT nextval('billing.subscription_business_id_seq') AS \"Value\"")
+            .SingleAsync(ct);
+        return SubscriptionBusinessId.FromSequence(seq);
+    }
+
     public Task<bool> ExistsByBusinessIdAsync(SubscriptionBusinessId businessId, CancellationToken ct) =>
         dbContext.Subscriptions.AsNoTracking().AnyAsync(s => s.BusinessId == businessId, ct);
 
@@ -31,7 +39,9 @@ public sealed class SubscriptionRepository(EduQuestDbContext dbContext) : ISubsc
             select new { Subscription = sub, ServiceName = svc.Name })
             .FirstOrDefaultAsync(ct);
 
-        return row is null ? null : MapSummary(row.Subscription, row.ServiceName, today);
+        if (row is null) return null;
+        var names = await ActorDisplayNameResolver.ResolveAsync(dbContext, [row.Subscription.CreatedByActorId], ct);
+        return MapSummary(row.Subscription, row.ServiceName, today, names);
     }
 
     public async Task<IReadOnlyList<SubscriptionDueSummaryDto>> ListDueSummariesAsync(
@@ -53,13 +63,22 @@ public sealed class SubscriptionRepository(EduQuestDbContext dbContext) : ISubsc
             select new { Subscription = sub, ServiceName = svc.Name })
             .ToListAsync(ct);
 
-        return rows.Select(r => MapSummary(r.Subscription, r.ServiceName, today)).ToArray();
+        var names = await ActorDisplayNameResolver.ResolveAsync(
+            dbContext,
+            rows.Select(r => r.Subscription.CreatedByActorId),
+            ct);
+
+        return rows.Select(r => MapSummary(r.Subscription, r.ServiceName, today, names)).ToArray();
     }
 
     public Task AddAsync(Subscription subscription, CancellationToken ct) =>
         dbContext.Subscriptions.AddAsync(subscription, ct).AsTask();
 
-    private static SubscriptionDueSummaryDto MapSummary(Subscription sub, string serviceName, DateOnly today)
+    private static SubscriptionDueSummaryDto MapSummary(
+        Subscription sub,
+        string serviceName,
+        DateOnly today,
+        IReadOnlyDictionary<string, string> actorNames)
     {
         var calculated = BillingDueStatusCalculator.Calculate(
             today,
@@ -80,6 +99,9 @@ public sealed class SubscriptionRepository(EduQuestDbContext dbContext) : ISubsc
             sub.VerificationStatus.ToString(),
             sub.VerifiedNextDueDate,
             calculated.ToString(),
-            sub.RowVersion);
+            sub.RowVersion,
+            sub.CreatedByActorId,
+            ActorDisplayNameResolver.Lookup(actorNames, sub.CreatedByActorId),
+            sub.CreatedAtUtc);
     }
 }

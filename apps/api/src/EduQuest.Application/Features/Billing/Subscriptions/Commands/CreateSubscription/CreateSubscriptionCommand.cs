@@ -5,7 +5,7 @@ using FluentValidation;
 namespace EduQuest.Application.Features.Billing.Subscriptions.Commands.CreateSubscription;
 
 public sealed record CreateSubscriptionCommand(
-    string BusinessId,
+    string? BusinessId,
     Guid ServiceId,
     string PlanName,
     BillingCycle Cycle,
@@ -27,15 +27,19 @@ public sealed record SubscriptionCreatedDto(
     decimal ExpectedAmount,
     string CurrencyCode,
     string VerificationStatus,
-    long RowVersion);
+    long RowVersion,
+    string CreatedByActorId = "",
+    string CreatedByDisplayName = "",
+    DateTimeOffset? CreatedAtUtc = null);
 
 public sealed class CreateSubscriptionValidator : AbstractValidator<CreateSubscriptionCommand>
 {
     public CreateSubscriptionValidator()
     {
-        RuleFor(x => x.BusinessId).NotEmpty().MaximumLength(32);
+        RuleFor(x => x.BusinessId).MaximumLength(32).When(x => !string.IsNullOrWhiteSpace(x.BusinessId));
         RuleFor(x => x.ServiceId).NotEmpty();
         RuleFor(x => x.PlanName).NotEmpty().MaximumLength(150);
+        RuleFor(x => x.Cycle).IsInEnum();
         RuleFor(x => x.ExpectedAmount).GreaterThanOrEqualTo(0m);
         RuleFor(x => x.CurrencyCode).NotEmpty().Length(3);
         RuleFor(x => x.IdempotencyKey).NotEmpty().MaximumLength(128);

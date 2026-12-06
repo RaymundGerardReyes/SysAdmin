@@ -30,5 +30,15 @@ public sealed partial record SubscriptionBusinessId
         return new SubscriptionBusinessId(normalized);
     }
 
+    public static SubscriptionBusinessId FromSequence(long sequenceValue)
+    {
+        if (sequenceValue <= 0)
+        {
+            throw new DomainException("SUBSCRIPTION_SEQUENCE_INVALID", "Subscription sequence value must be positive.");
+        }
+
+        return Create($"SUB-{sequenceValue:D5}");
+    }
+
     public override string ToString() => Value;
 }

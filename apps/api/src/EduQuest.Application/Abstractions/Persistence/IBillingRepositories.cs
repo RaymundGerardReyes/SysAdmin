@@ -16,7 +16,10 @@ public sealed record SubscriptionDueSummaryDto(
     string VerificationStatus,
     DateOnly? VerifiedNextDueDate,
     string CalculatedDueStatus,
-    long RowVersion);
+    long RowVersion,
+    string CreatedByActorId = "",
+    string CreatedByDisplayName = "",
+    DateTimeOffset? CreatedAtUtc = null);
 
 public sealed record PaymentLedgerItemDto(
     Guid Id,
@@ -39,6 +42,7 @@ public sealed record PaymentLedgerItemDto(
 public interface ISubscriptionRepository
 {
     Task<Subscription?> GetByIdAsync(Guid id, CancellationToken ct);
+    Task<SubscriptionBusinessId> NextBusinessIdAsync(CancellationToken ct);
     Task<bool> ExistsByBusinessIdAsync(SubscriptionBusinessId businessId, CancellationToken ct);
     Task<IReadOnlyList<Subscription>> ListAllAsync(SubscriptionStatus? status, CancellationToken ct);
     Task<SubscriptionDueSummaryDto?> GetDueSummaryByIdAsync(Guid id, DateOnly today, CancellationToken ct);

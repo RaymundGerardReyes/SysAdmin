@@ -26,21 +26,9 @@ public sealed class GetServiceByIdHandler(IServiceRepository serviceRepository)
 {
     public async Task<Result<ServiceDto>> HandleAsync(GetServiceByIdQuery query, CancellationToken ct)
     {
-        var service = await serviceRepository.GetByIdAsync(query.ServiceId, ct);
-        if (service is null)
-        {
-            return Error.NotFound("SERVICE_NOT_FOUND", "Service was not found.");
-        }
-
-        return new ServiceDto(
-            service.Id,
-            service.BusinessId.Value,
-            service.Name,
-            service.Category,
-            service.ProviderVendor,
-            service.PortalUrl,
-            service.Status.ToString(),
-            service.Notes,
-            service.RowVersion);
+        var dto = await serviceRepository.GetDtoByIdAsync(query.ServiceId, ct);
+        return dto is not null
+            ? dto
+            : Error.NotFound("SERVICE_NOT_FOUND", "Service was not found.");
     }
 }

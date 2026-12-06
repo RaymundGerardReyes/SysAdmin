@@ -14,7 +14,7 @@ namespace EduQuest.Api.Endpoints.Billing;
 public static class SubscriptionEndpoints
 {
     public sealed record CreateSubscriptionRequest(
-        string BusinessId,
+        string? BusinessId,
         Guid ServiceId,
         string PlanName,
         BillingCycle Cycle,

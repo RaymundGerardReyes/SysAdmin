@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { DataTable } from '@/components/tables/data-table';
 import { BillingDueBadge } from '@/components/status/billing-due-badge';
+import { CreatorAttribution } from '@/components/status/creator-attribution';
 import { VerificationStatusBadge } from '@/components/status/verification-status-badge';
 import { Button } from '@/components/ui/button';
 import { formatCurrency } from '@/lib/utils/currency';
@@ -67,6 +68,17 @@ export function SubscriptionDueMonitor({ initialSubscriptions }: SubscriptionDue
             )
           },
           {
+            key: 'addedBy',
+            header: 'Added By',
+            render: (s) => (
+              <CreatorAttribution
+                displayName={s.createdByDisplayName}
+                actorId={s.createdByActorId}
+                createdAtUtc={s.createdAtUtc}
+              />
+            )
+          },
+          {
             key: 'actions',
             header: 'Billing Actions',
             render: (s) => (
@@ -120,7 +132,7 @@ export function SubscriptionDueMonitor({ initialSubscriptions }: SubscriptionDue
               id: created.id,
               businessId: created.businessId,
               serviceId: created.serviceId,
-              serviceName: 'Managed Service',
+              serviceName: created.serviceName,
               planName: created.planName,
               cycle: created.cycle,
               expectedAmount: created.expectedAmount,
@@ -129,7 +141,10 @@ export function SubscriptionDueMonitor({ initialSubscriptions }: SubscriptionDue
               verificationStatus: created.verificationStatus,
               verifiedNextDueDate: null,
               calculatedDueStatus: 'Unverified',
-              rowVersion: created.rowVersion
+              rowVersion: created.rowVersion,
+              createdByActorId: created.createdByActorId,
+              createdByDisplayName: created.createdByDisplayName,
+              createdAtUtc: created.createdAtUtc
             },
             ...prev
           ])

@@ -30,5 +30,15 @@ public sealed partial record ServiceBusinessId
         return new ServiceBusinessId(normalized);
     }
 
+    public static ServiceBusinessId FromSequence(long sequenceValue)
+    {
+        if (sequenceValue <= 0)
+        {
+            throw new DomainException("SERVICE_SEQUENCE_INVALID", "Service sequence value must be positive.");
+        }
+
+        return Create($"SVC-{sequenceValue:D5}");
+    }
+
     public override string ToString() => Value;
 }

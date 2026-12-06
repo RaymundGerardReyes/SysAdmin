@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { BillingDueBadge } from '@/components/status/billing-due-badge';
+import { CreatorAttribution } from '@/components/status/creator-attribution';
 import { AlertBanner } from '@/components/ui/alert-banner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -65,6 +66,10 @@ export function SubscriptionDetailPanel({ initialSubscription }: SubscriptionDet
           <dd style={{ margin: '0.25rem 0 0' }}><code>{sub.businessId}</code></dd>
         </div>
         <div>
+          <dt style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>Service UUID (UUIDv7)</dt>
+          <dd style={{ margin: '0.25rem 0 0', wordBreak: 'break-all' }}><code>{sub.serviceId}</code></dd>
+        </div>
+        <div>
           <dt style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>Billing Cycle</dt>
           <dd style={{ margin: '0.25rem 0 0', fontWeight: 600 }}>{sub.cycle}</dd>
         </div>
@@ -72,6 +77,16 @@ export function SubscriptionDetailPanel({ initialSubscription }: SubscriptionDet
           <dt style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>Expected Amount</dt>
           <dd style={{ margin: '0.25rem 0 0', fontWeight: 600 }}>
             {sub.currencyCode} {Number(sub.expectedAmount ?? 0).toFixed(2)}
+          </dd>
+        </div>
+        <div>
+          <dt style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>Added By</dt>
+          <dd style={{ margin: '0.25rem 0 0' }}>
+            <CreatorAttribution
+              displayName={sub.createdByDisplayName}
+              actorId={sub.createdByActorId}
+              createdAtUtc={sub.createdAtUtc}
+            />
           </dd>
         </div>
         <div>

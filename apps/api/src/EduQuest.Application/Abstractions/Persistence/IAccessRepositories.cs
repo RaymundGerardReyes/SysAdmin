@@ -13,7 +13,10 @@ public sealed record ServiceDto(
     string? PortalUrl,
     string Status,
     string? Notes,
-    long RowVersion);
+    long RowVersion,
+    string CreatedByActorId = "",
+    string CreatedByDisplayName = "",
+    DateTimeOffset? CreatedAtUtc = null);
 
 public sealed record ServiceAccountDto(
     Guid Id,
@@ -62,6 +65,8 @@ public sealed record EmployeeServiceAccessItemDto(
 public interface IServiceRepository
 {
     Task<Service?> GetByIdAsync(Guid id, CancellationToken ct);
+    Task<ServiceDto?> GetDtoByIdAsync(Guid id, CancellationToken ct);
+    Task<ServiceBusinessId> NextBusinessIdAsync(CancellationToken ct);
     Task<bool> ExistsByBusinessIdAsync(ServiceBusinessId businessId, CancellationToken ct);
     Task<CursorPage<ServiceDto>> ListAsync(
         ServiceStatus? status,

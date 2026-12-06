@@ -13,7 +13,7 @@ namespace EduQuest.Api.Endpoints.Access;
 public static class ServiceEndpoints
 {
     public sealed record CreateServiceRequest(
-        string BusinessId,
+        string? BusinessId,
         string Name,
         string Category,
         string? ProviderVendor,

@@ -16,22 +16,36 @@ describe('v1.7.1 enum alignment and API caller regressions', () => {
     vi.restoreAllMocks();
   });
 
-  it('B5: CreateSubscriptionModal submits 1-based BillingCycle (Monthly=1)', async () => {
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      jsonOk({
-        id: 'sub-1', businessId: 'SUB-0001', serviceId: '00000000-0000-4000-8000-000000000001',
+  it('B5: CreateSubscriptionModal submits 1-based BillingCycle (Monthly=1) with auto-generated SUB ID', async () => {
+    const svcId = '00000000-0000-4000-8000-000000000001';
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      if (String(input).includes('/api/v1/access/services')) {
+        return jsonOk({
+          items: [{
+            id: svcId, businessId: 'SVC-00001', name: 'Microsoft 365', category: 'SaaS',
+            providerVendor: null, portalUrl: null, status: 'Active', notes: null, rowVersion: 1
+          }],
+          nextCursor: null,
+          hasMore: false
+        });
+      }
+      return jsonOk({
+        id: 'sub-1', businessId: 'SUB-00001', serviceId: svcId,
         planName: 'Enterprise', cycle: 'Monthly', expectedAmount: 2500, currencyCode: 'PHP',
         verificationStatus: 'Unverified', rowVersion: 1
-      }, 201)
-    );
+      }, 201);
+    });
     render(<CreateSubscriptionModal open onClose={() => {}} onCreated={() => {}} />);
-    fireEvent.change(screen.getByLabelText(/Subscription ID/i), { target: { value: 'SUB-0001' } });
-    fireEvent.change(screen.getByLabelText(/Service UUID/i), { target: { value: '00000000-0000-4000-8000-000000000001' } });
+    const serviceInput = await screen.findByLabelText(/Catalog Service/i);
+    fireEvent.focus(serviceInput);
+    fireEvent.click(await screen.findByText(/Microsoft 365/i));
     fireEvent.change(screen.getByLabelText(/Plan Name/i), { target: { value: 'Enterprise' } });
-    fireEvent.click(screen.getByRole('button', { name: /Create Subscription/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Register Subscription/i }));
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    const body = JSON.parse(String((fetchMock.mock.calls[0]?.[1] as RequestInit).body));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    const body = JSON.parse(String((fetchMock.mock.calls[1]?.[1] as RequestInit).body));
+    expect(body.businessId).toBeNull();
+    expect(body.serviceId).toBe(svcId);
     expect(body.cycle).toBe(1);
   });
 

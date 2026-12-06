@@ -6,6 +6,21 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-06
+
+### Added
+- **PostgreSQL Business ID Sequences (`EduQuest.Domain` + `EduQuest.Application` + `EduQuest.Infrastructure` + `EduQuest.Migrations`)**: Added `access.service_business_id_seq` and `billing.subscription_business_id_seq` via additive role-guarded migration `20261206012328_AddBusinessIdSequences` with automatic `setval` alignment and optional server-side `SVC-00001` / `SUB-00001` generation in `CreateServiceHandler` and `CreateSubscriptionHandler`.
+- **Creator Attribution Across Services & Subscriptions (`EduQuest.Application` + `EduQuest.Infrastructure` + `apps/web`)**: Added `ActorDisplayNameResolver` batched resolution and `CreatedByDisplayName` + nullable `CreatedAtUtc?` (`.NET 10` `JsonSchemaExporter`-safe) across Services and Subscriptions DTOs, surfaced via reusable `CreatorAttribution` component in `ServiceCatalogTable`, `ServiceDetailHeader`, `SubscriptionDueMonitor`, and `SubscriptionDetailPanel`.
+- **Floating Google Chat Quick Panel (`apps/web`)**: Mounted `FloatingGoogleChatWidget` across `WorkspaceLayout` using native `popover="auto"` + `popoverTarget`, `@supports (position-area: block-start)` with fixed bottom-right fallback, `@starting-style` top-layer transitions, and focus restoration on close.
+- **Verification Coverage**: Added `register-subscription-and-gchat.unit.test.tsx` and updated `v171-enum-and-caller-regressions.unit.test.tsx`.
+
+### Fixed
+- **Register Subscription Modal Service & Cycle Mapping (`apps/web`)**: Replaced raw service ID input with searchable `EntityCombobox` UUIDv7 service selection and aligned `BillingCycle` `1..4` options in `CreateSubscriptionModal` and `subscription.schema.ts`.
+
+### Migration & Rollback Notes
+- **Database Migrations**: Apply additive EF Core migration `20261206012328_AddBusinessIdSequences` (creates sequences, aligns `setval` to existing `SVC-*`/`SUB-*` rows, and grants `USAGE, SELECT` to `eduquest_app`).
+- **Rollback Target**: Verified `v1.10.1` (`4d85994`). Because the migration is strictly additive, roll back API/Web binaries to `v1.10.1` while keeping the sequences in place rather than executing destructive `Down()` drops.
+
 ## [1.10.1] - 2026-12-06
 
 ### Fixed

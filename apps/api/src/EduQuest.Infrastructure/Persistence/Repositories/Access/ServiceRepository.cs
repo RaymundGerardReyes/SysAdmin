@@ -11,6 +11,23 @@ public sealed class ServiceRepository(EduQuestDbContext dbContext) : IServiceRep
     public Task<Service?> GetByIdAsync(Guid id, CancellationToken ct) =>
         dbContext.Services.FirstOrDefaultAsync(s => s.Id == id, ct);
 
+    public async Task<ServiceDto?> GetDtoByIdAsync(Guid id, CancellationToken ct)
+    {
+        var s = await dbContext.Services.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id, ct);
+        if (s is null) return null;
+
+        var names = await ActorDisplayNameResolver.ResolveAsync(dbContext, [s.CreatedByActorId], ct);
+        return ToDto(s, names);
+    }
+
+    public async Task<ServiceBusinessId> NextBusinessIdAsync(CancellationToken ct)
+    {
+        var seq = await dbContext.Database
+            .SqlQueryRaw<long>("SELECT nextval('access.service_business_id_seq') AS \"Value\"")
+            .SingleAsync(ct);
+        return ServiceBusinessId.FromSequence(seq);
+    }
+
     public Task<bool> ExistsByBusinessIdAsync(ServiceBusinessId businessId, CancellationToken ct) =>
         dbContext.Services.AsNoTracking().AnyAsync(s => s.BusinessId == businessId, ct);
 
@@ -44,21 +61,17 @@ public sealed class ServiceRepository(EduQuestDbContext dbContext) : IServiceRep
         var rows = await query
             .OrderBy(s => s.Name)
             .ThenBy(s => s.Id)
-            .Select(s => new ServiceDto(
-                s.Id,
-                s.BusinessId.Value,
-                s.Name,
-                s.Category,
-                s.ProviderVendor,
-                s.PortalUrl,
-                s.Status.ToString(),
-                s.Notes,
-                s.RowVersion))
             .Take(limit + 1)
             .ToListAsync(ct);
 
         var hasMore = rows.Count > limit;
-        var items = hasMore ? rows.Take(limit).ToArray() : rows.ToArray();
+        var pageEntities = hasMore ? rows.Take(limit).ToArray() : rows.ToArray();
+        var names = await ActorDisplayNameResolver.ResolveAsync(
+            dbContext,
+            pageEntities.Select(s => s.CreatedByActorId),
+            ct);
+        var items = pageEntities.Select(s => ToDto(s, names)).ToArray();
+
         var nextCursor = hasMore && items.Length > 0
             ? EncodeCursor(items[^1].Name, items[^1].Id)
             : null;
@@ -68,6 +81,21 @@ public sealed class ServiceRepository(EduQuestDbContext dbContext) : IServiceRep
 
     public Task AddAsync(Service service, CancellationToken ct) =>
         dbContext.Services.AddAsync(service, ct).AsTask();
+
+    private static ServiceDto ToDto(Service s, IReadOnlyDictionary<string, string> actorNames) =>
+        new(
+            s.Id,
+            s.BusinessId.Value,
+            s.Name,
+            s.Category,
+            s.ProviderVendor,
+            s.PortalUrl,
+            s.Status.ToString(),
+            s.Notes,
+            s.RowVersion,
+            s.CreatedByActorId,
+            ActorDisplayNameResolver.Lookup(actorNames, s.CreatedByActorId),
+            s.CreatedAtUtc);
 
     private static string EncodeCursor(string name, Guid id) =>
         Convert.ToBase64String(Encoding.UTF8.GetBytes($"{name}|{id:N}"))

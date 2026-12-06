@@ -5,7 +5,7 @@ using FluentValidation;
 namespace EduQuest.Application.Features.Access.Services.Commands.CreateService;
 
 public sealed record CreateServiceCommand(
-    string BusinessId,
+    string? BusinessId,
     string Name,
     string Category,
     string? ProviderVendor,
@@ -18,13 +18,21 @@ public sealed record CreateServiceCommand(
     public string? TargetEntityType => nameof(Service);
 }
 
-public sealed record ServiceCreatedDto(Guid Id, string BusinessId, string Name, string Status, long RowVersion);
+public sealed record ServiceCreatedDto(
+    Guid Id,
+    string BusinessId,
+    string Name,
+    string Status,
+    long RowVersion,
+    string CreatedByActorId = "",
+    string CreatedByDisplayName = "",
+    DateTimeOffset? CreatedAtUtc = null);
 
 public sealed class CreateServiceValidator : AbstractValidator<CreateServiceCommand>
 {
     public CreateServiceValidator()
     {
-        RuleFor(x => x.BusinessId).NotEmpty().MaximumLength(32);
+        RuleFor(x => x.BusinessId).MaximumLength(32).When(x => !string.IsNullOrWhiteSpace(x.BusinessId));
         RuleFor(x => x.Name).NotEmpty().MaximumLength(150);
         RuleFor(x => x.Category).NotEmpty().MaximumLength(80);
         RuleFor(x => x.ProviderVendor).MaximumLength(150);

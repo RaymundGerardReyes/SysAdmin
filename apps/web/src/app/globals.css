@@ -278,3 +278,102 @@ dialog::backdrop {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Floating bottom-right Google Chat toggle & anchored top-layer popover */
+.eq-gchat-fab {
+  position: fixed;
+  inset-block-end: calc(1.25rem + env(safe-area-inset-bottom));
+  inset-inline-end: calc(1.25rem + env(safe-area-inset-right));
+  z-index: 40;
+  anchor-name: --eq-gchat-trigger;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 48px;
+  min-inline-size: 48px;
+  padding: 0.625rem 1rem;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  background: var(--brand-accent);
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 0.24);
+}
+
+@media (pointer: coarse) {
+  .eq-gchat-fab {
+    min-block-size: 52px;
+    min-inline-size: 52px;
+  }
+}
+
+.eq-gchat-popover {
+  inline-size: min(21rem, calc(100vw - 2.5rem));
+  opacity: 0;
+  box-shadow: 0 12px 32px rgb(15 23 42 / 0.24);
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.22s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .eq-gchat-popover {
+    transform: translateY(0.5rem) scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eq-gchat-popover {
+    transition-duration: 0.1s;
+  }
+}
+
+.eq-gchat-popover:is(:popover-open, .\:popover-open) {
+  opacity: 1;
+}
+
+@starting-style {
+  .eq-gchat-popover:is(:popover-open, .\:popover-open) {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .eq-gchat-popover:is(:popover-open, .\:popover-open) {
+    transform: translateY(0) scale(1);
+  }
+
+  @starting-style {
+    .eq-gchat-popover:is(:popover-open, .\:popover-open) {
+      transform: translateY(0.5rem) scale(0.96);
+    }
+  }
+}
+
+@supports not selector(:popover-open) {
+  [popover]:not(.\:popover-open) {
+    display: none;
+  }
+}
+
+@supports (position-area: block-start) {
+  .eq-gchat-popover {
+    position-anchor: --eq-gchat-trigger;
+    inset: auto;
+    margin: 0 0 0.75rem 0;
+    position-area: block-start span-inline-start;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
+
+@supports not (position-area: block-start) {
+  .eq-gchat-popover {
+    position: fixed;
+    inset: auto calc(1.25rem + env(safe-area-inset-right)) calc(5.25rem + env(safe-area-inset-bottom)) auto;
+    margin: 0;
+  }
+}

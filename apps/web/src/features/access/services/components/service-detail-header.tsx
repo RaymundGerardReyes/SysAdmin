@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { AlertBanner } from '@/components/ui/alert-banner';
+import { CreatorAttribution } from '@/components/status/creator-attribution';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type { ServiceDto } from '../api/services.client';
@@ -28,6 +29,20 @@ export function ServiceDetailHeader({ initialService }: ServiceDetailHeaderProps
             <span style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>
               {service.category}{service.providerVendor ? ` · ${service.providerVendor}` : ''} · v{String(service.rowVersion)}
             </span>
+          </div>
+          <div style={{ display: 'flex', gap: '1.25rem', alignItems: 'center', marginBlockStart: '0.5rem', flexWrap: 'wrap', fontSize: '0.8125rem' }}>
+            <div>
+              <span style={{ color: 'var(--text-muted)' }}>Service UUID (UUIDv7): </span>
+              <code>{service.id}</code>
+            </div>
+            <div style={{ display: 'flex', gap: '0.35rem', alignItems: 'baseline' }}>
+              <span style={{ color: 'var(--text-muted)' }}>Added by:</span>
+              <CreatorAttribution
+                displayName={service.createdByDisplayName}
+                actorId={service.createdByActorId}
+                createdAtUtc={service.createdAtUtc}
+              />
+            </div>
           </div>
         </div>
         <Button type="button" variant="primary" onClick={() => setEditOpen(true)}>
