@@ -6,6 +6,15 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [1.11.1] - 2026-12-06
+
+### Fixed
+- **Architecture Test Outbox Count (`EduQuest.Architecture.Tests`)**: Updated `OutboxEventHandlers_ShouldRegisterAllTwelveCrossContextConsumers_AndActiveWorker` expected handler count from `13` to `15` to match the 15 distinct `IOutboxEventHandler` registrations including `CredentialReleaseChatOutboxHandler` and `ServiceAccountCredentialRotatedOutboxHandler`.
+
+### Migration & Rollback Notes
+- **Database Migrations**: None (inherits `v1.11.0` schema).
+- **Rollback Target**: Verified `v1.11.0` (`f16de26`).
+
 ## [1.11.0] - 2026-12-06
 
 ### Added

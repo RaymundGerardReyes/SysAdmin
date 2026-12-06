@@ -137,7 +137,7 @@ public sealed class ConventionAndPipelineTests
             .Select(d => d.ImplementationType!)
             .ToArray();
 
-        Assert.Equal(13, handlerTypes.Length);
+        Assert.Equal(15, handlerTypes.Length);
         Assert.Contains(services, d => d.ServiceType == typeof(EduQuest.Infrastructure.Persistence.Outbox.OutboxProcessor));
         Assert.Contains(services, d => d.ImplementationType == typeof(EduQuest.Infrastructure.Persistence.Outbox.OutboxDispatchWorker));
     }
