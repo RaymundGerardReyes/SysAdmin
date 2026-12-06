@@ -6,6 +6,15 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-06
+
+### Added
+- **Interactive Animated Organizational Chart (`/core/org-chart`)**: Added live React Flow (`@xyflow/react`) + Dagre (`@dagrejs/dagre`) + Motion (`motion/react`) organizational hierarchy derived directly from `GET /api/v1/core/departments` and `GET /api/v1/core/employees`, featuring cycle-safe forest sanitization, unheaded department unit fallbacks, branch expand/collapse, department and search filtering, Top-to-Bottom / Left-to-Right layout switching, an Employee Detail Drawer with 360 profile links, and `RoleAwareNav` sidebar integration.
+
+### Migration & Rollback Notes
+- **Database Migrations**: None (inherits `v1.12.0` schema; zero new backend migrations required).
+- **Rollback Target**: Verified `v1.12.0` (`7c83857`).
+
 ## [1.12.0] - 2026-12-06
 
 ### Added

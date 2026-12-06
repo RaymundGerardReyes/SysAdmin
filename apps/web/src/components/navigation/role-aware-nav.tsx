@@ -16,6 +16,7 @@ const WORKSPACE_NAV_ITEMS: ReadonlyArray<NavItem> = [
   { href: '/overview', label: 'Overview', requiredPermission: 'Reporting.GetWorkspaceOverview', allowedRoles: ['Admin', 'HRAdmin', 'ITOps', 'Finance', 'Auditor', 'Staff'] },
   { href: '/core/departments', label: 'Departments', requiredPermission: 'Core.ListDepartments', allowedRoles: ['Admin', 'HRAdmin', 'Auditor'] },
   { href: '/core/employees', label: 'Employees (360)', requiredPermission: 'Core.ListEmployees', allowedRoles: ['Admin', 'HRAdmin', 'ITOps', 'Auditor'] },
+  { href: '/core/org-chart', label: 'Org Chart', requiredPermission: 'Core.ListEmployees', allowedRoles: ['Admin', 'HRAdmin', 'ITOps', 'Auditor'] },
   { href: '/access/services', label: 'Services & Accounts', requiredPermission: 'Access.ListServices', allowedRoles: ['Admin', 'ITOps', 'Auditor'] },
   { href: '/access/assignments', label: 'Access Matrix', requiredPermission: 'Access.GetEmployeesByService', allowedRoles: ['Admin', 'ITOps', 'HRAdmin', 'Auditor'] },
   { href: '/billing/subscriptions', label: 'Subscriptions & Ledger', requiredPermission: 'Billing.GetSubscriptionDueSummary', allowedRoles: ['Admin', 'Finance', 'Auditor'] },
