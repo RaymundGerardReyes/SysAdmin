@@ -13,7 +13,28 @@ test.describe('Hybrid Google Login, Session Security & Registry Sync', () => {
   }) => {
     await page.goto('/core/employees');
     await expect(page).toHaveURL(/\/login\?returnTo=%2Fcore%2Femployees/);
-    await expect(page.getByRole('heading', { name: /EduQuest Zero-Trust Sign In/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Sign in to EduQuest/i })).toBeVisible();
+  });
+
+  test('keeps sign-in readable and keyboard accessible across viewport sizes', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.goto('/login');
+
+    const main = page.getByRole('main');
+    await expect(main.getByRole('heading', { level: 1, name: 'Sign in to EduQuest' })).toBeVisible();
+    await expect(main.getByText('Use your organization’s Google Workspace account.')).toBeVisible();
+
+    await page.keyboard.press('Tab');
+    const skipLink = page.getByRole('link', { name: 'Skip to main content' });
+    await expect(skipLink).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(main).toBeFocused();
+
+    for (const width of [320, 390, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
   });
 
   test('renders Identity administration and executes dry-run Login Registry sync with Idempotency-Key', async ({
@@ -39,7 +60,7 @@ test.describe('Hybrid Google Login, Session Security & Registry Sync', () => {
     });
 
     await page.goto('/identity/users');
-    await expect(page.getByRole('heading', { name: /Identity & Session Administration/i })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Application users' })).toBeVisible();
 
     await page.getByRole('link', { name: /Login Registry Sync Health/i }).click();
     await expect(page.getByRole('heading', { name: /Login Registry Sync Health/i })).toBeVisible();

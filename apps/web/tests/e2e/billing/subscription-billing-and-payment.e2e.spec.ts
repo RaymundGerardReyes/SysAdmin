@@ -13,15 +13,24 @@ test.describe('Subscription Billing & Append-Only Payment Ledger', () => {
   }) => {
     await page.context().addCookies([AUTH_COOKIE]);
 
+    const serviceId = '019b0000-0000-7000-8000-000000000012';
+    await page.route('**/api/v1/access/services*', async (route) => {
+      await route.fulfill({ json: {
+        items: [{ id: serviceId, businessId: 'SVC-E2E01', name: 'Billing Test Service', category: 'SaaS', status: 'Active' }],
+        nextCursor: null, hasMore: false
+      } });
+    });
+
     await page.route('**/api/v1/billing/subscriptions', async (route) => {
       if (route.request().method() === 'POST') {
+        expect(route.request().postDataJSON()).toMatchObject({ serviceId, businessId: null });
         await route.fulfill({
           status: 201,
           contentType: 'application/json',
           body: JSON.stringify({
             id: '44444444-4444-4444-8444-444444444444',
             businessId: 'SUB-FIGMA01',
-            serviceId: '11111111-1111-4111-8111-111111111111',
+            serviceId,
             planName: 'Organization',
             cycle: 'Monthly',
             expectedAmount: 2500,
@@ -74,13 +83,16 @@ test.describe('Subscription Billing & Append-Only Payment Ledger', () => {
 
     await page.goto('/billing/subscriptions');
     await page.getByRole('button', { name: /Register Subscription/i }).click();
-    await page.getByLabel(/Subscription ID/i).fill('SUB-FIGMA01');
-    await page.getByLabel(/Service UUID/i).fill('11111111-1111-4111-8111-111111111111');
+    const registration = page.getByRole('dialog');
+    await registration.getByRole('combobox', { name: /Catalog Service/i }).fill('Billing Test Service');
+    await registration.getByRole('option', { name: /Billing Test Service/i }).click();
     await page.getByLabel(/Plan Name/i).fill('Organization');
-    await page.getByRole('button', { name: /Create Subscription/i }).click();
+    await registration.getByLabel(/Expected Amount/i).fill('2500');
+    await registration.getByRole('button', { name: 'Register Subscription' }).click();
 
     await expect(page.getByText('Unverified Due Date')).toBeVisible();
     await page.getByRole('button', { name: /Verify due date for SUB-FIGMA01/i }).click();
+    await page.getByLabel(/Verified Next Due Date/i).fill('2026-12-15');
     await page.getByRole('button', { name: /Confirm Verified Due Date/i }).click();
     await expect(page.getByText(/Upcoming.*\(2026-12-15\)/i)).toBeVisible();
 

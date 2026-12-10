@@ -22,6 +22,7 @@ export function EmployeeListTable({
   const [employees, setEmployees] = useState<ReadonlyArray<EmployeeListItemDto>>(initialEmployees);
   const [departments, setDepartments] = useState<ReadonlyArray<DepartmentDto>>(initialDepartments);
   const [query, setQuery] = useState('');
+  const [department, setDepartment] = useState('');
 
   const refreshDepartments = useCallback(async () => {
     try {
@@ -55,42 +56,32 @@ export function EmployeeListTable({
   );
 
   const filtered = employees.filter(
-    (e) =>
+    (e) => (!department || e.departmentId === department) && (
       !query.trim() ||
       e.derivedFullName.toLowerCase().includes(query.toLowerCase()) ||
       e.workEmail.toLowerCase().includes(query.toLowerCase()) ||
-      e.businessId.toLowerCase().includes(query.toLowerCase())
+      e.businessId.toLowerCase().includes(query.toLowerCase()))
   );
 
   return (
-    <div>
-      <EmployeeEditForm
-        departmentOptions={departmentOptions.length > 0 ? departmentOptions : undefined}
-        onCreated={(created) =>
-          setEmployees((prev) => [
-            {
-              id: created.id,
-              businessId: created.businessId,
-              derivedFullName: created.derivedFullName,
-              workEmail: 'pending-refresh@eduquest.internal',
-              departmentId: '',
-              departmentName: 'Assigned Department',
-              jobTitle: 'New Hire',
-              status: 'Active',
-              duplicateReviewStatus: created.duplicateReviewStatus,
-              rowVersion: created.rowVersion
-            },
-            ...prev
-          ])
-        }
-      />
-
+    <div className="eq-screen">
+      <div className="flex justify-end"><a href="#add-employee" className="eq-btn eq-btn-primary no-underline">Add employee</a></div>
+      <div className="eq-panel flex flex-wrap items-end gap-4">
       <FilterToolbar
         searchLabel="Search Employees by Name, ID, or Email"
         query={query}
         onQueryChange={setQuery}
-        onReset={() => setQuery('')}
+        onReset={() => { setQuery(''); setDepartment(''); }}
       />
+
+      <label className="grid gap-1 text-sm">
+        Department
+        <select className="eq-select" value={department} onChange={(event) => setDepartment(event.target.value)}>
+          <option value="">All departments</option>
+          {departments.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+        </select>
+      </label>
+      </div>
 
       <DataTable
         caption="Employee Master Directory"
@@ -117,6 +108,30 @@ export function EmployeeListTable({
           }
         ]}
       />
+
+      <div className="eq-panel" id="add-employee">
+        <EmployeeEditForm
+          departmentOptions={departmentOptions.length > 0 ? departmentOptions : undefined}
+          onCreated={(created) =>
+            setEmployees((prev) => [
+              {
+                id: created.id,
+                businessId: created.businessId,
+                derivedFullName: created.derivedFullName,
+                workEmail: 'pending-refresh@eduquest.internal',
+                departmentId: '',
+                departmentName: 'Assigned Department',
+                jobTitle: 'New Hire',
+                status: 'Active',
+                duplicateReviewStatus: created.duplicateReviewStatus,
+                rowVersion: created.rowVersion
+              },
+              ...prev
+            ])
+          }
+        />
+
+      </div>
     </div>
   );
 }

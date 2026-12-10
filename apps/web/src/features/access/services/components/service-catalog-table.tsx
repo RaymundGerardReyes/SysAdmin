@@ -60,36 +60,39 @@ export function ServiceCatalogTable({ initialServices }: ServiceCatalogTableProp
 
   return (
     <div>
-      <form
-        onSubmit={handleCreate}
-        aria-labelledby="register-svc-heading"
-        style={{
-          background: 'var(--surface-card)',
-          border: '1px solid var(--border-subtle)',
-          borderRadius: '0.75rem',
-          padding: '1.25rem',
-          marginBlockEnd: '1.5rem'
-        }}
-      >
-        <h2 id="register-svc-heading" style={{ margin: '0 0 0.5rem', fontSize: '1.125rem' }}>
-          Register SaaS / Infrastructure Service
-        </h2>
-        <p style={{ margin: '0 0 1rem', fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
-          Service ID (<code>SVC-00001+</code>) and internal <code>UUIDv7</code> are generated automatically and remain immutable.
-        </p>
-        <UnderstandableErrorSummary error={apiError} />
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(13rem, 1fr))', gap: '0 1rem' }}>
-          <AccessibleField id="svc-name" label="Service Name" required>
-            {(p) => <Input {...p} name="name" value={name} onChange={(e) => setName(e.target.value)} required />}
-          </AccessibleField>
-          <AccessibleField id="svc-cat" label="Category" required>
-            {(p) => <Input {...p} name="category" value={category} onChange={(e) => setCategory(e.target.value)} required />}
-          </AccessibleField>
-        </div>
-        <Button type="submit" variant="primary">
-          Register Service
-        </Button>
-      </form>
+      <details className="mb-4">
+        <summary className="eq-btn eq-btn-primary mb-3">Add service</summary>
+        <form
+          onSubmit={handleCreate}
+          aria-labelledby="register-svc-heading"
+          style={{
+            background: 'var(--surface-card)',
+            border: '1px solid var(--border-subtle)',
+            borderRadius: '0.75rem',
+            padding: '1.25rem',
+            marginBlockEnd: '1.5rem'
+          }}
+        >
+          <h2 id="register-svc-heading" style={{ margin: '0 0 0.5rem', fontSize: '1.125rem' }}>
+            Register SaaS / Infrastructure Service
+          </h2>
+          <p style={{ margin: '0 0 1rem', fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
+            Service ID (<code>SVC-00001+</code>) and internal <code>UUIDv7</code> are generated automatically and remain immutable.
+          </p>
+          <UnderstandableErrorSummary error={apiError} />
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(13rem, 1fr))', gap: '0 1rem' }}>
+            <AccessibleField id="svc-name" label="Service Name" required>
+              {(p) => <Input {...p} name="name" value={name} onChange={(e) => setName(e.target.value)} required />}
+            </AccessibleField>
+            <AccessibleField id="svc-cat" label="Category" required>
+              {(p) => <Input {...p} name="category" value={category} onChange={(e) => setCategory(e.target.value)} required />}
+            </AccessibleField>
+          </div>
+          <Button type="submit" variant="primary">
+            Register Service
+          </Button>
+        </form>
+      </details>
 
       <DataTable
         caption="Managed External Services Catalog"
@@ -100,7 +103,7 @@ export function ServiceCatalogTable({ initialServices }: ServiceCatalogTableProp
             key: 'name',
             header: 'Service',
             isRowHeader: true,
-            render: (s) => <Link href={`/access/services/${encodeURIComponent(s.id)}`}>{s.name}</Link>
+            render: (s) => <Link href={`/access/services?serviceId=${encodeURIComponent(s.id)}#selected-record`}>{s.name}</Link>
           },
           { key: 'code', header: 'Service ID', render: (s) => <code>{s.businessId}</code> },
           { key: 'cat', header: 'Category', render: (s) => s.category },

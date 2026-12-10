@@ -18,24 +18,24 @@ export default async function LoginPage({
   }
 
   return (
-    <main className="grid min-h-dvh place-items-center bg-surface-canvas px-5 py-8">
-      <PageEntrance className="w-full max-w-[26rem]">
-        <header className="mb-6 text-center">
+    <main id="main-content" tabIndex={-1} className="eq-login">
+      <PageEntrance className="eq-panel eq-login-card">
+        <header className="eq-login-header">
           <span
             aria-hidden="true"
-            className="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-xl bg-brand-accent text-sm font-bold tracking-tight text-white shadow-sm"
+            className="eq-login-mark"
           >
             EQ
           </span>
           <h1
             id="main-heading"
             tabIndex={-1}
-            className="m-0 text-2xl font-semibold tracking-tight text-text-primary"
+            className="text-[1.625rem] leading-tight font-bold tracking-tight text-text-primary sm:text-[2rem]"
           >
             Sign in to EduQuest
           </h1>
-          <p className="mt-2 mb-0 text-sm text-text-muted">
-            Use your authorized organization Google Workspace account.
+          <p className="mt-2 max-w-[33ch] text-sm leading-relaxed text-text-muted">
+            Use your organization’s Google Workspace account.
           </p>
         </header>
 

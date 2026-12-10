@@ -6,6 +6,35 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [1.15.0] - 2026-12-10
+
+### Added
+- Branded responsive workspace styling, navigation SVG assets, reusable workspace panels, and shared branding.
+- Permission-aware overview dashboard with operational metrics, renewal timeline, notification worklist, and recent audit activity.
+- Embedded record details for departments, services, application users, and audit events.
+- Employee department filtering and subscription search, due-status filtering, and summary metrics.
+- Permission-aware notification Inbox and Rules navigation.
+
+### Changed
+- Updated the Google sign-in card and Google Identity Services button integration.
+- Replaced navigation role fallbacks with explicit session permission checks.
+- Modernized employee, department, service, billing, identity, governance, and migration interfaces.
+- Reworked workbook diagnostics and migration rehearsal inputs to require explicit source information.
+- Strengthened client-side controlled cutover eligibility through workbook, manifest, and contract matching.
+- Extracted reusable controlled cutover fields and notification tabs.
+
+### Fixed
+- Corrected skip-to-main-content targets and keyboard focus landmarks.
+- Surfaced API loading failures, restricted access, and unavailable records instead of silently presenting empty data.
+- Improved notification control visibility based on session permissions.
+
+### Tests
+- Updated 7 end-to-end, 3 integration, and 1 unit test files for the revised workspace and migration behavior.
+
+### Migration & Rollback Notes
+- Database Migrations: None introduced in this release.
+- Rollback Target: Previous release v1.14.0 (e24028d), subject to deployment verification.
+
 ## [1.14.0] - 2026-12-07
 
 ### Added

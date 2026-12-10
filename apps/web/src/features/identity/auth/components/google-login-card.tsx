@@ -1,6 +1,7 @@
 'use client';
 
 import Script from 'next/script';
+import { useEffect, useRef } from 'react';
 import { AccessibleField } from '@/components/forms/accessible-field';
 import { UnderstandableErrorSummary } from '@/components/forms/understandable-error-summary';
 import { AlertBanner } from '@/components/ui/alert-banner';
@@ -38,18 +39,14 @@ export function GoogleLoginCard({
     process.env.NODE_ENV === 'development' &&
     process.env.NEXT_PUBLIC_ENABLE_DEV_OIDC_PASTE === 'true';
   const reasonBanner = reason ? REASON_MESSAGES[reason] ?? null : null;
+  const bindingHeadingRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (flow.phase === 'bind_confirmation') bindingHeadingRef.current?.focus();
+  }, [flow.phase]);
 
   return (
-    <section
-      aria-labelledby="main-heading"
-      style={{
-        background: 'var(--surface-card)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: '0.875rem',
-        padding: '1.75rem',
-        inlineSize: '100%'
-      }}
-    >
+    <div className="grid gap-4">
       {googleClientId ? (
         <Script
           src="https://accounts.google.com/gsi/client"
@@ -74,33 +71,32 @@ export function GoogleLoginCard({
       {flow.localError ? <AlertBanner tone="danger" title={flow.localError} /> : null}
 
       {flow.phase === 'verifying' ? (
-        <div role="status" aria-live="polite" style={{ padding: '1.5rem 0.5rem', textAlign: 'center' }}>
-          <p style={{ margin: 0, fontWeight: 600 }}>Verifying your workspace access…</p>
-          <p style={{ margin: '0.375rem 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-            Confirming your organization profile and starting a secure session.
-          </p>
-        </div>
+        <p role="status" className="grid min-h-11 place-items-center rounded-lg bg-surface-muted px-3 py-2 text-center text-sm font-medium text-text-primary">
+          Verifying your workspace access…
+        </p>
       ) : null}
 
       {flow.phase === 'bind_confirmation' && flow.pendingIdToken ? (
-        <div style={{ display: 'grid', gap: '1rem' }}>
+        <div className="grid gap-3">
           <div>
-            <h2 style={{ margin: '0 0 0.375rem', fontSize: '1.05rem' }}>Link your Google Workspace account</h2>
-            <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+            <h2 ref={bindingHeadingRef} tabIndex={-1} className="mb-1 text-base font-semibold text-text-primary">
+              Link your Google Workspace account
+            </h2>
+            <p className="text-sm leading-relaxed text-text-muted">
               Confirm binding this verified Google Workspace account to your active EduQuest profile.
             </p>
           </div>
           <Button
             type="button"
             variant="primary"
-            style={{ inlineSize: '100%' }}
+            className="w-full"
             onClick={() => void flow.exchangeGoogleToken(flow.pendingIdToken!, 'bind')}
           >
             Confirm &amp; Link Account
           </Button>
           <Button
             type="button"
-            style={{ inlineSize: '100%' }}
+            className="w-full"
             onClick={() => {
               flow.setPendingIdToken(null);
               flow.setExplicitFirstTimeMode(false);
@@ -115,55 +111,53 @@ export function GoogleLoginCard({
       ) : null}
 
       {flow.phase === 'idle' ? (
-        <div style={{ display: 'grid', gap: '1rem' }}>
-          <div style={{ minBlockSize: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            {flow.gisState === 'loading' ? (
-              <div aria-busy="true" aria-label="Loading Google Sign-In" style={{ color: 'var(--text-muted)' }}>
-                Loading Google Sign-In…
-              </div>
-            ) : null}
-            <div
-              ref={flow.containerRef}
-              style={{ inlineSize: '100%', display: flow.gisState === 'ready' ? 'flex' : 'none', justifyContent: 'center' }}
-            />
-            {flow.gisState === 'error' && googleClientId ? (
-              <Button type="button" style={{ inlineSize: '100%' }} onClick={() => window.location.reload()}>
-                Retry Google Sign-In
-              </Button>
-            ) : null}
-          </div>
-          <div style={{ textAlign: 'center' }}>
-            <button
-              type="button"
-              onClick={() => {
-                flow.setApiError(null);
-                flow.setLocalError(null);
-                flow.setExplicitFirstTimeMode((prev) => !prev);
-              }}
-              style={{
-                background: 'none',
-                border: 0,
-                padding: '0.25rem',
-                color: 'var(--text-muted)',
-                fontSize: '0.8125rem',
-                textDecoration: 'underline',
-                cursor: 'pointer'
-              }}
-            >
-              {flow.explicitFirstTimeMode
-                ? 'Back to standard sign-in'
-                : 'First time signing in? Link your Google Workspace account'}
-            </button>
-          </div>
-        </div>
+        <>
+          {googleClientId && flow.gisState !== 'error' ? (
+            <div className="grid min-h-11 items-center">
+              {flow.gisState === 'loading' ? (
+                <p role="status" className="col-start-1 row-start-1 text-center text-sm text-text-muted">
+                  Loading Google Sign-In…
+                </p>
+              ) : null}
+              <div
+                ref={flow.containerRef}
+                className={flow.gisState === 'ready'
+                  ? 'col-start-1 row-start-1 flex min-w-0 justify-center'
+                  : 'invisible col-start-1 row-start-1 min-w-0'}
+              />
+            </div>
+          ) : null}
+          {flow.gisState === 'error' && googleClientId ? (
+            <Button type="button" className="w-full" onClick={() => window.location.reload()}>
+              Retry Google Sign-In
+            </Button>
+          ) : null}
+          {(googleClientId && flow.gisState !== 'error') || allowDevManualPaste ? (
+            <div className="border-t border-border-subtle pt-2 text-center">
+              <button
+                type="button"
+                className="min-h-11 cursor-pointer rounded-md px-2 py-2 text-sm font-medium text-brand-accent underline-offset-4 hover:underline"
+                onClick={() => {
+                  flow.setApiError(null);
+                  flow.setLocalError(null);
+                  flow.setExplicitFirstTimeMode((prev) => !prev);
+                }}
+              >
+                {flow.explicitFirstTimeMode
+                  ? 'Back to standard sign-in'
+                  : 'First time signing in? Link your Google Workspace account'}
+              </button>
+            </div>
+          ) : null}
+        </>
       ) : null}
 
       {allowDevManualPaste ? (
-        <details style={{ marginBlockStart: '1.25rem', fontSize: '0.8125rem' }}>
-          <summary style={{ cursor: 'pointer', color: 'var(--text-muted)' }}>
+        <details className="border-t border-border-subtle pt-3 text-sm">
+          <summary className="cursor-pointer rounded-sm text-text-muted">
             Developer QA: Manual OIDC ID Token
           </summary>
-          <form onSubmit={flow.handleDevSubmit} method="POST" noValidate style={{ marginBlockStart: '0.75rem' }}>
+          <form onSubmit={flow.handleDevSubmit} method="POST" noValidate className="mt-3">
             <AccessibleField id="dev-google-oidc-token" label="OIDC ID Token (Dev Only)" error={flow.devFieldError} required>
               {(ariaProps) => (
                 <Input
@@ -181,12 +175,12 @@ export function GoogleLoginCard({
                 />
               )}
             </AccessibleField>
-            <Button type="submit" disabled={flow.phase === 'verifying'} style={{ inlineSize: '100%' }}>
+            <Button type="submit" disabled={flow.phase === 'verifying'} className="w-full">
               Submit Dev Token
             </Button>
           </form>
         </details>
       ) : null}
-    </section>
+    </div>
   );
 }

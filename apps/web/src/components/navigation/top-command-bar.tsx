@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { AuthenticatedSessionContext } from '@/types/rbac.types';
+import { hasPermission } from '@/lib/auth/permission-guard';
 import { Badge } from '@/components/ui/badge';
 import { MobileNavDrawer } from '@/components/navigation/mobile-nav-drawer';
 import { SignOutButton } from '@/features/identity/auth/components/sign-out-button';
@@ -19,13 +20,13 @@ function getUserInitials(name: string): string {
 
 export function TopCommandBar({ session }: TopCommandBarProps) {
   return (
-    <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle bg-surface-card/90 px-4 py-2.5 backdrop-blur-sm sm:px-6">
+    <header className="sticky top-0 z-30 flex min-h-[76px] flex-wrap items-center justify-between gap-3 border-b border-border-subtle bg-surface-card px-4 py-2.5 sm:px-8">
       <div className="flex flex-wrap items-center gap-2.5">
         <MobileNavDrawer session={session} />
         <GlobalCommandSearch />
-        <NotificationCenterPopover />
       </div>
-      <div className="flex items-center gap-2.5">
+      <div className="flex flex-wrap items-center gap-2.5">
+        {hasPermission(session, 'Notifications.ListUserNotifications') ? <NotificationCenterPopover compact /> : null}
         {session ? (
           <>
             <div className="hidden items-center gap-2 sm:flex">

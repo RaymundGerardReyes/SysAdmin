@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { UnderstandableErrorSummary } from '@/components/forms/understandable-error-summary';
 import { DataTable } from '@/components/tables/data-table';
@@ -19,7 +20,6 @@ import { CreateUserModal } from './create-user-modal';
 import { EditUserModal } from './edit-user-modal';
 import { RebindGoogleIdentityModal } from './rebind-google-identity-modal';
 import { UserSecurityActionModal, type UserSecurityActionMode } from './user-security-action-modal';
-import { UserSessionsAndRolesDrawer } from './user-sessions-and-roles-drawer';
 
 export interface ApplicationUserTableProps {
   readonly initialUsers: ReadonlyArray<ApplicationUserSummaryDto>;
@@ -31,7 +31,6 @@ export function ApplicationUserTable({ initialUsers }: ApplicationUserTableProps
   const [actionMode, setActionMode] = useState<UserSecurityActionMode>('revoke');
   const [createOpen, setCreateOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<ApplicationUserSummaryDto | null>(null);
-  const [sessionsTarget, setSessionsTarget] = useState<ApplicationUserSummaryDto | null>(null);
   const [rebindTarget, setRebindTarget] = useState<ApplicationUserSummaryDto | null>(null);
   const [auditReason, setAuditReason] = useState('');
   const [reasonError, setReasonError] = useState<string | null>(null);
@@ -161,9 +160,10 @@ export function ApplicationUserTable({ initialUsers }: ApplicationUserTableProps
                 <Button type="button" aria-label={`Edit user ${u.email}`} onClick={() => setEditTarget(u)}>
                   Edit
                 </Button>
-                <Button type="button" aria-label={`Manage sessions and roles for ${u.email}`} onClick={() => setSessionsTarget(u)}>
+                <Link className="eq-btn no-underline" href={'/identity/users?userId=' + encodeURIComponent(u.id) + '#selected-record'}
+                  aria-label={`Manage sessions and roles for ${u.email}`}>
                   Sessions &amp; Roles
-                </Button>
+                </Link>
                 <Button type="button" aria-label={`Revoke sessions for ${u.email}`} onClick={() => openActionModal(u, 'revoke')}>Revoke Sessions</Button>
                 <Button type="button" aria-label={`Rebind Google identity for ${u.email}`} onClick={() => setRebindTarget(u)}>Rebind Google</Button>
                 {u.status === 'Active' ? (
@@ -231,13 +231,6 @@ export function ApplicationUserTable({ initialUsers }: ApplicationUserTableProps
             await refreshUsersOrPatch((prev) => prev.map((u) => (u.email === email ? { ...u, hasGoogleIdentity: true } : u)));
             setStatusMessage(`Rebound Google identity for ${email} (revoked ${revoked} session(s)).`);
           }}
-        />
-      ) : null}
-      {sessionsTarget ? (
-        <UserSessionsAndRolesDrawer
-          user={sessionsTarget}
-          onClose={() => setSessionsTarget(null)}
-          onRolesChanged={() => refreshUsersOrPatch((prev) => prev)}
         />
       ) : null}
     </div>

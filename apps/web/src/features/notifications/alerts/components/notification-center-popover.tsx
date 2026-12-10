@@ -1,6 +1,8 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
+import bell from '@/assets/workspace/Bell1.svg';
 import { useCallback, useEffect, useId, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -12,6 +14,7 @@ import {
 import { NotificationList } from './notification-list';
 
 export interface NotificationCenterPopoverProps {
+  readonly compact?: boolean;
   readonly initialUnreadCount?: number;
   readonly pollIntervalMs?: number;
 }
@@ -21,6 +24,7 @@ export interface NotificationCenterPopoverProps {
  * pausing background polling whenever `document.visibilityState === 'hidden'`.
  */
 export function NotificationCenterPopover({
+  compact = false,
   initialUnreadCount = 0,
   pollIntervalMs = 30_000
 }: NotificationCenterPopoverProps) {
@@ -80,10 +84,11 @@ export function NotificationCenterPopover({
     <div style={{ display: 'inline-block', position: 'relative' }}>
       <Button
         type="button"
+        aria-label={compact ? 'Alerts' : undefined}
         onClick={() => void refreshInbox()}
         {...({ popoverTarget: popoverId } as Record<string, string>)}
       >
-        Alerts <Badge tone={unreadCount > 0 ? 'warning' : 'neutral'}>{unreadCount}</Badge>
+        {compact ? <Image src={bell} width={18} height={18} unoptimized alt="" /> : 'Alerts'} <Badge tone={unreadCount > 0 ? 'warning' : 'neutral'}>{unreadCount}</Badge>
       </Button>
 
       <section

@@ -21,17 +21,51 @@ export function SubscriptionDueMonitor({ initialSubscriptions }: SubscriptionDue
     useState<ReadonlyArray<SubscriptionDueSummaryDto>>(initialSubscriptions);
   const [verifyTarget, setVerifyTarget] = useState<SubscriptionDueSummaryDto | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [dueStatus, setDueStatus] = useState('');
+  const activeSubscriptions = subscriptions.filter((item) => item.subscriptionStatus === 'Active');
+  const metrics = [
+    { label: 'Active subscriptions', count: activeSubscriptions.length },
+    { label: 'Overdue', count: activeSubscriptions.filter((item) => item.calculatedDueStatus === 'Overdue').length },
+    { label: 'Needs verification', count: activeSubscriptions.filter((item) => item.verificationStatus !== 'Verified').length }
+  ];
+  const statusOptions = Array.from(new Set(subscriptions.map((item) => item.calculatedDueStatus)));
+  const filtered = subscriptions.filter((item) =>
+    (!dueStatus || item.calculatedDueStatus === dueStatus) &&
+    [item.serviceName, item.businessId, item.planName].some((value) => value.toLowerCase().includes(query.trim().toLowerCase()))
+  );
 
   return (
-    <div>
+    <div className="eq-screen">
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBlockEnd: '1rem' }}>
         <Button type="button" variant="primary" onClick={() => setIsCreateOpen(true)}>
           Register Subscription
         </Button>
       </div>
+      <div className="grid gap-4 sm:grid-cols-3">
+        {metrics.map(({ label, count }) => (
+          <div key={label} className="eq-panel">
+            <p className="text-sm text-text-muted">{label}</p>
+            <p className="mt-2 text-3xl font-bold tabular-nums">{count}</p>
+          </div>
+        ))}
+      </div>
+      <div className="eq-panel flex flex-wrap gap-4">
+        <label className="grid min-w-0 flex-1 gap-1 text-sm">
+          Search by service or subscription ID
+          <input className="eq-input" type="search" value={query} onChange={(event) => setQuery(event.target.value)} />
+        </label>
+        <label className="grid gap-1 text-sm">
+          Due status
+          <select className="eq-select" value={dueStatus} onChange={(event) => setDueStatus(event.target.value)}>
+            <option value="">All statuses</option>
+            {statusOptions.map((option) => <option key={option}>{option}</option>)}
+          </select>
+        </label>
+      </div>
       <DataTable
         caption="Subscription Billing & Due-Date Truth Monitor"
-        rows={subscriptions}
+        rows={filtered}
         getRowKey={(s) => s.id}
         columns={[
           {

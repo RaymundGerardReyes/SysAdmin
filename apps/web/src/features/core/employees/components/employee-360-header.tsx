@@ -11,6 +11,7 @@ export function Employee360Header({ profile }: Employee360HeaderProps) {
 
   return (
     <section
+      className="eq-panel"
       style={{
         background: 'var(--surface-card)',
         border: '1px solid var(--border-subtle)',

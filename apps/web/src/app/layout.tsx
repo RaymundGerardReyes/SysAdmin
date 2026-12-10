@@ -15,7 +15,7 @@ export default function RootLayout({ children }: { readonly children: ReactNode 
         <meta name="color-scheme" content="light dark" />
       </head>
       <body>
-        <a href="#page-heading" className="skip-link visually-hidden">
+        <a href="#main-content" className="skip-link visually-hidden">
           Skip to main content
         </a>
         <MotionProvider>{children}</MotionProvider>

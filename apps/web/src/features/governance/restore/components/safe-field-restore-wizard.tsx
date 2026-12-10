@@ -94,7 +94,7 @@ export function SafeFieldRestoreWizard({
   };
 
   return (
-    <section>
+    <section className="eq-panel">
       <nav aria-label="Progress" style={{ marginBlockEnd: '1rem' }}>
         <ol style={{ display: 'flex', gap: '1rem', listStyle: 'none', padding: 0, margin: 0 }}>
           <li aria-current={step === 1 ? 'step' : undefined} style={{ fontWeight: step === 1 ? 700 : 400 }}>

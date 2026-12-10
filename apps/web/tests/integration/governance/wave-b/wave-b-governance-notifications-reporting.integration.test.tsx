@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { AuditEventDetailDrawer } from '@/features/governance/audit/components/audit-event-detail-drawer';
 import { AuditTrailTable } from '@/features/governance/audit/components/audit-trail-table';
 import { OutboxDlqTable } from '@/features/governance/outbox/components/outbox-dlq-table';
 import { NotificationList } from '@/features/notifications/alerts/components/notification-list';
@@ -62,7 +63,9 @@ describe('Wave B (v1.5.0) Governance, Notifications & Reporting Export integrati
       />
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /inspect changes for core\.updatedepartment/i }));
+    expect(screen.getByRole('link', { name: /inspect changes for core\.updatedepartment/i }))
+      .toHaveAttribute('href', '/governance/audit?eventId=aud-1#selected-record');
+    render(<AuditEventDetailDrawer auditEventId="aud-1" />);
     await waitFor(() => expect(screen.getByText(/Department\.Name/)).toBeInTheDocument());
     expect(screen.getByText('"Platform Ops"')).toBeInTheDocument();
   });

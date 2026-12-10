@@ -5,7 +5,6 @@ import { AccessibleField } from '@/components/forms/accessible-field';
 import { UnderstandableErrorSummary } from '@/components/forms/understandable-error-summary';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { ModalDialog } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { ApiClientError } from '@/lib/api/browser-client';
@@ -20,20 +19,15 @@ import {
   getApplicationUserById,
   listUserSessions,
   type ApplicationUserDetailDto,
-  type ApplicationUserSummaryDto,
   type UserSessionSummaryDto
 } from '../api/users.client';
 
 export interface UserSessionsAndRolesDrawerProps {
-  readonly user: ApplicationUserSummaryDto | null;
-  readonly onClose: () => void;
-  readonly onRolesChanged?: () => Promise<void> | void;
+  readonly userId: string;
 }
 
 export function UserSessionsAndRolesDrawer({
-  user,
-  onClose,
-  onRolesChanged
+  userId
 }: UserSessionsAndRolesDrawerProps) {
   const [detail, setDetail] = useState<ApplicationUserDetailDto | null>(null);
   const [sessions, setSessions] = useState<ReadonlyArray<UserSessionSummaryDto>>([]);
@@ -69,12 +63,11 @@ export function UserSessionsAndRolesDrawer({
   }, []);
 
   useEffect(() => {
-    if (!user) return;
     setRoleToAssign('');
     setRevokeReason('');
     setStatusMessage(null);
-    void loadData(user.id);
-  }, [user, loadData]);
+    void loadData(userId);
+  }, [userId, loadData]);
 
   const { assignedRoles, availableRoles } = useMemo(() => {
     const owned = new Set(detail?.roles ?? []);
@@ -84,14 +77,13 @@ export function UserSessionsAndRolesDrawer({
   }, [allRoles, detail]);
 
   const handleAssign = async () => {
-    if (!user || !roleToAssign || busy) return;
+    if (!roleToAssign || busy) return;
     setBusy(true);
     setApiError(null);
     try {
-      await assignUserRole(user.id, roleToAssign);
+      await assignUserRole(userId, roleToAssign);
       setRoleToAssign('');
-      await loadData(user.id);
-      await onRolesChanged?.();
+      await loadData(userId);
       setStatusMessage('Assigned role to user.');
     } catch (err) {
       setApiError(
@@ -105,7 +97,7 @@ export function UserSessionsAndRolesDrawer({
   };
 
   const handleRevoke = async (role: RoleSummaryDto) => {
-    if (!user || busy) return;
+    if (busy) return;
     const reason = revokeReason.trim();
     if (reason.length < 10) {
       setApiError(
@@ -119,10 +111,9 @@ export function UserSessionsAndRolesDrawer({
     setBusy(true);
     setApiError(null);
     try {
-      await revokeUserRole(user.id, role.id, reason);
+      await revokeUserRole(userId, role.id, reason);
       setRevokeReason('');
-      await loadData(user.id);
-      await onRolesChanged?.();
+      await loadData(userId);
       setStatusMessage(`Revoked role ${role.code}.`);
     } catch (err) {
       setApiError(
@@ -136,14 +127,8 @@ export function UserSessionsAndRolesDrawer({
   };
 
   return (
-    <ModalDialog
-      open={user !== null}
-      title={user ? `Sessions & Roles — ${user.displayName}` : 'Sessions & Roles'}
-      description={user ? `${user.businessId} · ${user.email}` : undefined}
-      onClose={() => {
-        if (!busy) onClose();
-      }}
-    >
+    <div className="flex flex-col gap-3">
+      <h2>{detail ? detail.displayName + " · Sessions & roles" : "Sessions & roles"}</h2>
       <UnderstandableErrorSummary error={apiError} />
       {statusMessage ? (
         <div role="status" style={{ marginBlockEnd: '0.75rem', fontSize: '0.875rem' }}>
@@ -232,11 +217,6 @@ export function UserSessionsAndRolesDrawer({
         </div>
       )}
 
-      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBlockStart: '1rem' }}>
-        <Button type="button" disabled={busy} onClick={onClose}>
-          Close
-        </Button>
-      </div>
-    </ModalDialog>
+    </div>
   );
 }

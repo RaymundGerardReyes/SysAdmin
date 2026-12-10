@@ -9,21 +9,24 @@ import type { ServiceDto } from '../api/services.client';
 import { EditServiceModal } from './edit-service-modal';
 
 export interface ServiceDetailHeaderProps {
+  readonly embedded?: boolean;
   readonly initialService: ServiceDto;
 }
 
-export function ServiceDetailHeader({ initialService }: ServiceDetailHeaderProps) {
+export function ServiceDetailHeader({ initialService, embedded = false }: ServiceDetailHeaderProps) {
   const [service, setService] = useState<ServiceDto>(initialService);
   const [editOpen, setEditOpen] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+
+  const Heading = embedded ? 'h2' : 'h1';
 
   return (
     <div style={{ marginBlockEnd: '1.25rem' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
         <div>
-          <h1 id="main-heading" tabIndex={-1} style={{ margin: 0 }}>
+          <Heading id={embedded ? undefined : 'main-heading'} tabIndex={-1} style={{ margin: 0 }}>
             {service.name} ({service.businessId})
-          </h1>
+          </Heading>
           <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginBlockStart: '0.35rem', flexWrap: 'wrap' }}>
             <Badge variant={service.status === 'Active' ? 'success' : 'neutral'}>{service.status}</Badge>
             <span style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>

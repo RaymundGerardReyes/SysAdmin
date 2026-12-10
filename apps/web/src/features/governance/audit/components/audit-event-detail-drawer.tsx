@@ -4,8 +4,6 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { UnderstandableErrorSummary } from '@/components/forms/understandable-error-summary';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { ModalDialog } from '@/components/ui/dialog';
 import { ApiClientError } from '@/lib/api/browser-client';
 import { translateProblemDetails, type TranslatedUiError } from '@/lib/api/error-translator';
 import { formatIsoDate } from '@/lib/utils/dates';
@@ -15,10 +13,9 @@ const APPEND_ONLY_ENTITIES = new Set(['Payment', 'NotificationDelivery', 'AuditE
 
 export interface AuditEventDetailDrawerProps {
   readonly auditEventId: string;
-  readonly onClose: () => void;
 }
 
-export function AuditEventDetailDrawer({ auditEventId, onClose }: AuditEventDetailDrawerProps) {
+export function AuditEventDetailDrawer({ auditEventId }: AuditEventDetailDrawerProps) {
   const [detail, setDetail] = useState<AuditEventDetailDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [apiError, setApiError] = useState<TranslatedUiError | null>(null);
@@ -52,12 +49,9 @@ export function AuditEventDetailDrawer({ auditEventId, onClose }: AuditEventDeta
     !APPEND_ONLY_ENTITIES.has(detail?.targetEntityType ?? '');
 
   return (
-    <ModalDialog
-      open
-      title={detail ? `Audit Event — ${detail.commandName}` : 'Audit Event Details'}
-      description={detail ? `${detail.actorType}:${detail.actorId} · ${formatIsoDate(detail.occurredAtUtc)}` : undefined}
-      onClose={onClose}
-    >
+    <div className="flex flex-col gap-3">
+      <h2>{detail ? detail.commandName : 'Audit Event Details'}</h2>
+      {detail ? <p className="text-sm text-text-muted">{detail.actorType} · {detail.actorId} · {formatIsoDate(detail.occurredAtUtc)}</p> : null}
       <UnderstandableErrorSummary error={apiError} />
       {loading ? (
         <p>Loading redacted audit event details...</p>
@@ -125,14 +119,9 @@ export function AuditEventDetailDrawer({ auditEventId, onClose }: AuditEventDeta
                 Open Safe Restore
               </Link>
             ) : <span />}
-            <Button type="button" onClick={onClose}>Close</Button>
           </div>
         </div>
-      ) : (
-        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-          <Button type="button" onClick={onClose}>Close</Button>
-        </div>
-      )}
-    </ModalDialog>
+      ) : null}
+    </div>
   );
 }

@@ -1,29 +1,27 @@
-import Link from 'next/link';
+import { WorkspaceDataError, WorkspacePanel } from '@/components/ui/workspace-panel';
 import { serverApiFetch } from '@/lib/api/server-fetch';
+import { resolveServerSession } from '@/lib/auth/session.server';
+import { hasPermission } from '@/lib/auth/permission-guard';
 import { NotificationList } from '@/features/notifications/alerts/components/notification-list';
+import { NotificationTabs } from '@/features/notifications/alerts/components/notification-tabs';
 import type { ApiSchema } from '@/types/openapi.generated';
 
 export default async function NotificationsPage() {
-  const { data } = await serverApiFetch<ApiSchema<'NotificationInboxPageDto'>>(
-    '/api/v1/notifications'
-  );
-
+  const [session, { data, error }] = await Promise.all([
+    resolveServerSession(),
+    serverApiFetch<ApiSchema<'NotificationInboxPageDto'>>('/api/v1/notifications')
+  ]);
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '1.25rem' }}>
-        <div>
-          <h1 id="main-heading" tabIndex={-1} style={{ margin: 0 }}>
-            Operational Notification Center
-          </h1>
-          <p style={{ margin: '0.25rem 0 0', color: 'var(--text-muted)' }}>
-            Deduplicated Outbox and future-due billing alerts ({String(data?.unreadCount ?? 0)} unread).
-          </p>
-        </div>
-        <Link href="/notifications/rules" className="eq-btn" style={{ textDecoration: 'none' }}>
-          Configure Alert Rules
-        </Link>
-      </div>
-      <NotificationList initialItems={data?.page.items ?? []} />
+      <h1 id="main-heading" tabIndex={-1}>Notification center</h1>
+      <NotificationTabs current="Inbox" showRules={hasPermission(session, 'Notifications.ListNotificationRules')} />
+      <WorkspaceDataError error={error} />
+      {data ? (
+        <WorkspacePanel title="Inbox">
+          <p className="text-sm text-text-muted">{String(data.unreadCount)} unread</p>
+          <NotificationList initialItems={data.page.items} />
+        </WorkspacePanel>
+      ) : null}
     </div>
   );
 }

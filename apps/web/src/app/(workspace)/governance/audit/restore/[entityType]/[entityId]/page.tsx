@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { WorkspaceDataError } from '@/components/ui/workspace-panel';
 import { serverApiFetch } from '@/lib/api/server-fetch';
 import { AlertBanner } from '@/components/ui/alert-banner';
 import { Badge } from '@/components/ui/badge';
@@ -33,18 +34,18 @@ export default async function SafeRestoreEntityPage({
   const { versionId } = await searchParams;
 
   const qs = new URLSearchParams({ entityType, entityId, limit: '25' });
-  const { data: versionsData } = await serverApiFetch<
+  const { data: versionsData, error: versionsError } = await serverApiFetch<
     ReadonlyArray<ApiSchema<'RecordVersionSummaryDto'>>
   >(`/api/v1/governance/safe-restore/versions?${qs.toString()}`);
 
   const versions = versionsData ?? [];
   const selectedVersionId = versionId ?? versions[0]?.id ?? null;
 
-  const { data: diffData } = selectedVersionId
+  const { data: diffData, error: diffError } = selectedVersionId
     ? await serverApiFetch<ApiSchema<'RecordVersionDiffDto'>>(
         `/api/v1/governance/safe-restore/versions/${encodeURIComponent(selectedVersionId)}/diff`
       )
-    : { data: null };
+    : { data: null, error: null };
 
   const diffs: ReadonlyArray<DiffFieldViewModel> = (diffData?.fieldDiffs ?? []).map((d) => ({
     fieldName: d.fieldName,
@@ -62,11 +63,12 @@ export default async function SafeRestoreEntityPage({
         Safe Field Restore: {entityType}
       </h1>
 
-      <section aria-labelledby="version-history-heading" style={{ marginBlockEnd: '1.25rem' }}>
+      <section className="eq-panel" aria-labelledby="version-history-heading" style={{ marginBlockEnd: '1.25rem' }}>
         <h2 id="version-history-heading" style={{ fontSize: '1rem', margin: '0 0 0.5rem' }}>
           Captured Record Versions ({versions.length})
         </h2>
-        {versions.length === 0 ? (
+        <WorkspaceDataError error={versionsError} />
+        {versionsError ? null : versions.length === 0 ? (
           <AlertBanner tone="info" title="No historical snapshots captured yet">
             Record versions are captured automatically when audited mutations commit against {entityType} ({entityId}).
           </AlertBanner>
@@ -92,6 +94,7 @@ export default async function SafeRestoreEntityPage({
         )}
       </section>
 
+      <WorkspaceDataError error={diffError} />
       {selectedVersionId && diffData ? (
         <SafeFieldRestoreWizard
           entityType={entityType}

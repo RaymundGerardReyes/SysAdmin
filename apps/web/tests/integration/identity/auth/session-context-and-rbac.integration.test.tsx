@@ -15,14 +15,14 @@ function ProbePermissions() {
 }
 
 describe('SessionContext & RoleAwareNav RBAC integration', () => {
-  it('filters primary navigation items strictly to the authenticated session roles', () => {
+  it('filters primary navigation items to the authenticated session permissions', () => {
     const financeSession = {
       actorId: 'usr-fin',
       email: 'finance@eduquest.internal',
       displayName: 'Finance Controller',
       sessionId: 'sess-fin-1',
       roles: ['Finance'],
-      permissions: ['billing:read', 'billing:write'],
+      permissions: ['Billing.GetSubscriptionDueSummary', 'billing:write'],
       isAuthenticated: true
     };
 
@@ -33,9 +33,9 @@ describe('SessionContext & RoleAwareNav RBAC integration', () => {
       </SessionContextProvider>
     );
 
-    expect(screen.getByRole('link', { name: 'Subscriptions & Ledger' })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Identity & Sessions' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Migration Control Plane' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Subscriptions' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Application users' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Migration & release' })).not.toBeInTheDocument();
     expect(screen.getByText('FinanceRole:true')).toBeInTheDocument();
     expect(screen.getByText('SecurityRole:false')).toBeInTheDocument();
     expect(screen.getByText('BillingPerm:true')).toBeInTheDocument();
@@ -59,8 +59,8 @@ describe('SessionContext & RoleAwareNav RBAC integration', () => {
     );
 
     expect(screen.getByRole('link', { name: 'Departments' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Identity & Sessions' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Migration Control Plane' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Application users' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Migration & release' })).toBeInTheDocument();
   });
 
   it('shows navigation items when granted via explicit permission code regardless of role name', () => {
@@ -80,7 +80,7 @@ describe('SessionContext & RoleAwareNav RBAC integration', () => {
       </SessionContextProvider>
     );
 
-    expect(screen.getByRole('link', { name: 'Subscriptions & Ledger' })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Identity & Sessions' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Subscriptions' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Application users' })).not.toBeInTheDocument();
   });
 });

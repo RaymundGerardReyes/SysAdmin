@@ -13,7 +13,7 @@ export function Employee360EntitlementsTab({ entitlements }: Employee360Entitlem
   const pendingOffboarding = Number(entitlements?.pendingOffboardingCount ?? 0);
 
   return (
-    <section aria-labelledby="entitlements-heading" style={{ marginBlockStart: '1.25rem' }}>
+    <section className="eq-panel" aria-labelledby="entitlements-heading" style={{ marginBlockStart: '1.25rem' }}>
       <h2 id="entitlements-heading" style={{ marginBlockStart: 0 }}>
         Assigned Vendor Services & Seats ({assignments.length})
       </h2>

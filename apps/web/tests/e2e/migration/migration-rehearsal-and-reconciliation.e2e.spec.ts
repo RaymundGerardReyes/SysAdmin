@@ -57,8 +57,17 @@ test.describe('Migration Control Plane, Safety Gate & Reconciliation Scorecard',
     });
 
     await page.goto('/migration');
-    await expect(page.getByRole('heading', { name: /Migration Control Plane/i })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Migration & release readiness' })).toBeVisible();
 
+    const rehearsalForm = page.locator('form').filter({ has: page.getByRole('button', { name: /Execute Migration Rehearsal/i }) });
+    await rehearsalForm.getByLabel(/Workbook ID/i).fill('eduquest-ops-master-v2');
+    await rehearsalForm.getByLabel(/Manifest Hash/i).fill('sha256-rehearsal-manifest');
+    await rehearsalForm.getByLabel(/Source Row Count/i).fill('10');
+    await rehearsalForm.getByLabel(/Staged Valid Count/i).fill('10');
+    await rehearsalForm.getByLabel(/Quarantined Row Count/i).fill('0');
+    await rehearsalForm.getByLabel(/Skipped Empty Row Count/i).fill('0');
+    await rehearsalForm.getByLabel('Safety Gate Sheet Tab').fill('ThirdPartyServices');
+    await rehearsalForm.getByLabel('Safety Gate Observed Headers (comma-separated)').fill('ServiceBusinessId,ServiceName');
     await page.getByRole('button', { name: /1\. Run Contract Safety Gate/i }).click();
     await expect(page.getByText(/Contract Safety Gate: ALLOW \(ThirdPartyCompactV2\)/i)).toBeVisible();
 

@@ -56,6 +56,12 @@ describe('Wave C (v1.6.0) Controlled Live Migration Cutover wizard integration',
     });
 
     render(<ControlledSheetImportWizard />);
+    fireEvent.change(screen.getByLabelText(/Workbook ID/i), { target: { value: 'eduquest-ops-master-v2' } });
+    fireEvent.change(screen.getByLabelText(/Manifest Hash/i), { target: { value: 'sha256-rehearsal-manifest' } });
+    fireEvent.change(screen.getByLabelText(/Source Row Count/i), { target: { value: '10' } });
+    fireEvent.change(screen.getByLabelText(/Staged Valid Count/i), { target: { value: '10' } });
+    fireEvent.change(screen.getByLabelText(/Quarantined Row Count/i), { target: { value: '0' } });
+    fireEvent.change(screen.getByLabelText(/Skipped Empty Row Count/i), { target: { value: '0' } });
 
     const cutoverBtn = screen.getByRole('button', { name: /execute controlled live cutover/i });
     expect(cutoverBtn).toBeDisabled();
@@ -118,6 +124,12 @@ describe('Wave C (v1.6.0) Controlled Live Migration Cutover wizard integration',
     });
 
     render(<ControlledSheetImportWizard />);
+    fireEvent.change(screen.getByLabelText(/Workbook ID/i), { target: { value: 'eduquest-ops-master-v2' } });
+    fireEvent.change(screen.getByLabelText(/Manifest Hash/i), { target: { value: 'sha256-rehearsal-manifest' } });
+    fireEvent.change(screen.getByLabelText(/Source Row Count/i), { target: { value: '10' } });
+    fireEvent.change(screen.getByLabelText(/Staged Valid Count/i), { target: { value: '10' } });
+    fireEvent.change(screen.getByLabelText(/Quarantined Row Count/i), { target: { value: '0' } });
+    fireEvent.change(screen.getByLabelText(/Skipped Empty Row Count/i), { target: { value: '0' } });
     fireEvent.click(screen.getByRole('button', { name: /execute migration rehearsal/i }));
     const cutoverBtn = screen.getByRole('button', { name: /execute controlled live cutover/i });
     await waitFor(() => expect(cutoverBtn).not.toBeDisabled());

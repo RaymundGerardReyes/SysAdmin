@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import type { AuthenticatedSessionContext } from '@/types/rbac.types';
+import { WorkspaceBrand } from './workspace-brand';
 import { RoleAwareNav } from './role-aware-nav';
 
 export interface MobileNavDrawerProps {
@@ -70,12 +71,9 @@ export function MobileNavDrawer({ session }: MobileNavDrawerProps) {
           if (e.target === dialogRef.current) closeDrawer();
         }}
       >
-        <div className="eq-nav-drawer-sheet p-4">
+        <div className="eq-nav-drawer-sheet eq-workspace-sidebar p-4">
           <div className="mb-4 flex items-center justify-between border-b border-border-subtle pb-3">
-            <div>
-              <strong className="block text-base font-semibold tracking-tight">EduQuest Admin</strong>
-              <span className="text-xs text-text-muted">Internal Control Plane</span>
-            </div>
+            <WorkspaceBrand />
             <button
               type="button"
               className="eq-btn px-2.5"
@@ -85,7 +83,7 @@ export function MobileNavDrawer({ session }: MobileNavDrawerProps) {
               ✕
             </button>
           </div>
-          <RoleAwareNav session={session} onNavigate={closeDrawer} layoutIdPrefix="mobile-drawer" />
+          <RoleAwareNav session={session} onNavigate={closeDrawer} />
         </div>
       </dialog>
     </div>

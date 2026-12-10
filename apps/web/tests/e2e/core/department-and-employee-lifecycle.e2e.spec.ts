@@ -31,8 +31,9 @@ test.describe('Department & Employee 360 Lifecycle', () => {
     });
 
     await page.goto('/core/departments');
-    await expect(page.getByRole('heading', { name: /Departments Master Registry/i })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Departments' })).toBeVisible();
 
+    await page.getByText('Add department', { exact: true }).click();
     await page.getByLabel(/Department Business ID/i).fill('invalid');
     await page.getByLabel(/Department Name/i).fill('Operations');
     await page.getByRole('button', { name: /Create Department/i }).click();
@@ -49,7 +50,7 @@ test.describe('Department & Employee 360 Lifecycle', () => {
   }) => {
     await page.context().addCookies([AUTH_COOKIE]);
     await page.goto('/core/employees');
-    await expect(page.getByRole('heading', { name: /Employee Master & 360 Directory/i })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Employees' })).toBeVisible();
 
     await page.getByLabel(/First Name/i).fill('Maria');
     await page.getByLabel(/Middle Name/i).fill('Santos');
@@ -58,7 +59,9 @@ test.describe('Department & Employee 360 Lifecycle', () => {
 
     await page.getByLabel(/Employee ID/i).fill('EMP-1001');
     await page.getByLabel(/Work Email/i).fill('maria@eduquest.internal');
-    await page.getByLabel(/Department UUID/i).fill('11111111-1111-4111-8111-111111111111');
+    const employeeForm = page.locator('form').filter({ has: page.getByRole('button', { name: /Save Employee Record/i }) });
+    await employeeForm.getByRole('combobox', { name: /Department/i }).click();
+    await employeeForm.locator('[role=option]:not([aria-disabled=true])').first().click();
     await page.getByLabel(/Job Title/i).fill('Operations Lead');
     await page.getByLabel(/Start Date/i).fill('2026-06-15');
     await page.getByLabel(/End Date/i).fill('2026-06-01');

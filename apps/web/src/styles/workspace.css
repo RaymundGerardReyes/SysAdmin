@@ -1,0 +1,139 @@
+@layer components {
+  .eq-workspace-grid,
+  .eq-login {
+    --eq-brand-purple: #78159b;
+    --brand-accent: var(--eq-brand-purple);
+    --surface-canvas: #f8f8fa;
+    --surface-muted: #f4f3f6;
+    --border-subtle: #e5e4e9;
+
+    @media (prefers-color-scheme: dark) {
+      --brand-accent: #dba5ee;
+      --surface-canvas: var(--surface-canvas-dark);
+      --surface-muted: var(--surface-muted-dark);
+      --border-subtle: var(--border-subtle-dark);
+    }
+    background: var(--surface-canvas);
+  }
+
+  .eq-workspace-sidebar {
+    --brand-accent: #fff;
+    background: #550f6e;
+    color: #f3e8f7;
+  }
+
+  .eq-workspace-nav-link:hover { background: rgb(255 255 255 / 0.13); }
+  .eq-workspace-nav-link[aria-current="page"] { background: #7a159d; color: #fff; }
+
+  .eq-workspace-main {
+    width: 100%;
+    max-width: 1600px;
+    margin-inline: auto;
+    padding: clamp(16px, 2.1vw, 32px);
+    padding-block-end: 6rem;
+    color: var(--text-primary);
+  }
+
+  .eq-workspace-main > :first-child,
+  .eq-screen {
+    display: grid;
+    min-width: 0;
+    gap: 1rem;
+    align-content: start;
+  }
+
+  .eq-workspace-main h1 {
+    font-size: clamp(1.625rem, 2.4vw, 2rem);
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+
+  :is(.eq-workspace-grid, .eq-login) .eq-btn-primary { background: var(--eq-brand-purple); color: #fff; }
+  :is(.eq-workspace-grid, .eq-login) .eq-btn-primary:hover:not(:disabled) { background: #641281; }
+  #add-employee { scroll-margin-top: 8rem; }
+
+  .eq-workspace-main h2 { font-weight: 650; }
+  .eq-workspace-main a:not(.eq-btn) { overflow-wrap: anywhere; }
+  .eq-workspace-main .eq-table thead { background: #78159b; }
+  .eq-workspace-main .eq-table thead th { color: #fff; text-transform: none; letter-spacing: normal; }
+  .eq-workspace-main .eq-table th[scope="row"] { text-align: start; }
+  .eq-workspace-main .eq-table td { overflow-wrap: anywhere; }
+
+  @container (width < 600px) {
+    .eq-workspace-main .eq-table caption { display: block; }
+  }
+  .eq-workspace-main .eq-table tbody tr:nth-child(even) { background: var(--surface-muted); }
+  .eq-workspace-main .eq-table tbody tr:nth-child(even) th[scope="row"] { background: var(--surface-muted); }
+
+  .eq-panel {
+    min-width: 0;
+    padding: clamp(1rem, 1.6vw, 1.5rem);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    background: var(--surface-card);
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.04);
+  }
+
+  .eq-login {
+    display: grid;
+    min-block-size: 100dvh;
+    place-items: center;
+    padding: clamp(1.75rem, 6vh, 4rem) 1rem;
+    background-image: radial-gradient(
+      ellipse at 50% 15%,
+      color-mix(in srgb, var(--brand-accent) 10%, transparent),
+      transparent min(36rem, 72vh)
+    );
+  }
+
+  .eq-login .eq-login-card {
+    inline-size: min(100%, 27rem);
+    padding: clamp(1.25rem, 4vw, 2rem);
+    border-block-start: 3px solid var(--eq-brand-purple);
+    border-radius: 1rem;
+    box-shadow: 0 16px 48px rgb(28 12 39 / 0.09);
+  }
+
+  .eq-login-header { margin-block-end: 1.5rem; }
+
+  .eq-login-mark {
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    margin-block-end: 1.25rem;
+    border-radius: 0.75rem;
+    background: #550f6e;
+    color: white;
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+
+  .eq-detail-split {
+    display: grid;
+    gap: 1rem;
+    align-items: start;
+  }
+
+  .eq-detail-split > * { min-width: 0; }
+  .eq-detail-split > :last-child { scroll-margin-top: 8rem; }
+
+  @media (width >= 1120px) {
+    .eq-detail-split { grid-template-columns: minmax(0, 3fr) minmax(18rem, 2fr); }
+  }
+}
+
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    .eq-overview-enter { animation: eq-overview-entrance 400ms ease-out both; }
+    .eq-overview-enter:nth-child(3) { animation-delay: 480ms; }
+    .eq-overview-enter:nth-child(4) { animation-delay: 600ms; }
+    .eq-overview > header { animation-delay: 40ms; }
+  }
+}
+
+@keyframes eq-overview-entrance {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}

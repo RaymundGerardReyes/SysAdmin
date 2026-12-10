@@ -22,7 +22,7 @@ export function SubscriptionDetailPanel({ initialSubscription }: SubscriptionDet
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   return (
-    <div style={{ marginBlockEnd: '1.25rem' }}>
+    <div className="eq-panel">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
         <h1 id="main-heading" tabIndex={-1} style={{ margin: 0 }}>
           {sub.serviceName} — {sub.planName}

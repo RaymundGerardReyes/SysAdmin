@@ -58,7 +58,7 @@ test.describe('Authorized Ranked Search & WCAG 2.2 Landmarks / Keyboard Accessib
       await page.goto(routePath);
       await expect(page.locator('html')).toHaveAttribute('lang', 'en');
       await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute('content', 'light dark');
-      await expect(page.locator('a.skip-link[href="#main-heading"]')).toHaveCount(1);
+      await expect(page.locator('a.skip-link[href="#main-content"]')).toHaveCount(1);
       await expect(page.locator('main')).toHaveCount(1);
       await expect(page.locator('h1#main-heading[tabindex="-1"]')).toHaveCount(1);
     }

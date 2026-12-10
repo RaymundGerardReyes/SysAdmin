@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../styles/ui-primitives.css";
+@import "../styles/workspace.css";
 
 :root {
   --surface-canvas-light: #f8fafc;
@@ -304,7 +305,7 @@
 
   .eq-workspace-grid {
     display: grid;
-    grid-template-columns: 16rem minmax(0, 1fr);
+    grid-template-columns: 232px minmax(0, 1fr);
     min-block-size: 100dvh;
   }
 }

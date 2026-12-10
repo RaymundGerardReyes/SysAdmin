@@ -43,7 +43,7 @@ test.describe('Governance Audit, Safe Restore & Section Visibility', () => {
   test('renders immutable audit ledger with search landmark', async ({ page }) => {
     await page.context().addCookies([AUTH_COOKIE]);
     await page.goto('/governance/audit');
-    await expect(page.getByRole('heading', { name: /Transactional Audit Trail & Safe Restore/i })).toBeVisible();
-    await expect(page.getByRole('search')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Audit & versions' })).toBeVisible();
+    await expect(page.locator('search').getByRole('searchbox', { name: 'Filter by Entity Type' })).toBeVisible();
   });
 });

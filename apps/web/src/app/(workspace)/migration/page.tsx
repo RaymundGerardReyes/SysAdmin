@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { Badge } from '@/components/ui/badge';
+import { WorkspaceDataError, WorkspacePanel } from '@/components/ui/workspace-panel';
 import { serverApiFetch } from '@/lib/api/server-fetch';
 import { ContractRegistryStatus } from '@/features/migration/contracts/components/contract-registry-status';
 import { WorkbookDiagnosticsPanel } from '@/features/migration/contracts/components/workbook-diagnostics-panel';
@@ -7,39 +9,35 @@ import { ReconciliationScorecard } from '@/features/migration/rehearsals/compone
 import type { ApiSchema } from '@/types/openapi.generated';
 
 export default async function MigrationControlPlanePage() {
-  const [{ data: contracts }, { data: runs }] = await Promise.all([
+  const [contracts, runs] = await Promise.all([
     serverApiFetch<ReadonlyArray<ApiSchema<'ContractRegistryStatusDto'>>>('/api/v1/migration/contracts'),
     serverApiFetch<ReadonlyArray<ApiSchema<'MigrationReconciliationScorecardDto'>>>('/api/v1/migration/rehearsals')
   ]);
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '1.25rem', flexWrap: 'wrap', gap: '1rem' }}>
+      <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 id="main-heading" tabIndex={-1} style={{ margin: 0 }}>
-            Migration Control Plane
-          </h1>
-          <p style={{ margin: '0.25rem 0 0', color: 'var(--text-muted)' }}>
-            Schema contract safety gates, blocking quality exceptions, and count-equation staging rehearsals.
-          </p>
+          <h1 id="main-heading" tabIndex={-1}>Migration &amp; release readiness</h1>
+          <p className="mt-2 text-sm text-text-muted">Review source contracts, quarantine, and rehearsal results.</p>
         </div>
-        <Link href="/migration/quality-exceptions" className="eq-btn" style={{ textDecoration: 'none' }}>
+        <Link href="/migration/quality-exceptions" className="eq-btn no-underline">
           Data Quality Exception Queue
         </Link>
-      </div>
-
+      </header>
+      <WorkspacePanel title="Release decision">
+        <div><Badge tone="warning">Approval unavailable</Badge></div>
+      </WorkspacePanel>
+      <WorkspacePanel title="Source inventory and contract checks">
+        <WorkspaceDataError error={contracts.error} />
+        {contracts.data ? <ContractRegistryStatus contracts={contracts.data} /> : null}
+        <WorkbookDiagnosticsPanel />
+      </WorkspacePanel>
       <ControlledSheetImportWizard />
-      <WorkbookDiagnosticsPanel />
-
-      <section aria-labelledby="contracts-heading" style={{ marginBlockEnd: '1.5rem' }}>
-        <h2 id="contracts-heading">Schema Contract Registry</h2>
-        <ContractRegistryStatus contracts={contracts ?? []} />
-      </section>
-
-      <section aria-labelledby="rehearsals-heading">
-        <h2 id="rehearsals-heading">Recent Rehearsal Runs</h2>
-        <ReconciliationScorecard runs={runs ?? []} />
-      </section>
+      <WorkspacePanel title="Rehearsal and reconciliation">
+        <WorkspaceDataError error={runs.error} />
+        {runs.data ? <ReconciliationScorecard runs={runs.data} /> : null}
+      </WorkspacePanel>
     </div>
   );
 }

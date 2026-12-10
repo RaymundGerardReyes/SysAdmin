@@ -20,16 +20,17 @@ const CONTRACT_OPTIONS = [
 ];
 
 export function WorkbookDiagnosticsPanel() {
-  const [workbookId, setWorkbookId] = useState('workbook-master-01');
-  const [tabName, setTabName] = useState('Employees');
+  const [workbookId, setWorkbookId] = useState('');
+  const [tabName, setTabName] = useState('');
   const [contractKey, setContractKey] = useState('EmployeesV1');
-  const [headersCsv, setHeadersCsv] = useState('EmployeeBusinessId,FirstName,LastName,WorkEmail');
-  const [rowCount, setRowCount] = useState('10');
+  const [headersCsv, setHeadersCsv] = useState('');
+  const [rowCount, setRowCount] = useState('');
 
-  const [ruleCode, setRuleCode] = useState('EQ-DUP-ID');
-  const [fieldName, setFieldName] = useState('EmployeeBusinessId');
-  const [description, setDescription] = useState('Duplicate key flagged during source workbook review.');
-  const [sourceRowNumber, setSourceRowNumber] = useState('2');
+  const [ruleCode, setRuleCode] = useState('');
+  const [fieldName, setFieldName] = useState('');
+  const [description, setDescription] = useState('');
+  const [sourceRowNumber, setSourceRowNumber] = useState('');
+  const [sourceSheetName, setSourceSheetName] = useState('');
   const [isBlocking, setIsBlocking] = useState(true);
 
   const [busy, setBusy] = useState(false);
@@ -45,7 +46,7 @@ export function WorkbookDiagnosticsPanel() {
       const headers = headersCsv.split(',').map((h) => h.trim()).filter(Boolean);
       const report = await runWorkbookInventory({
         workbookId: workbookId.trim(),
-        tabs: [{ tabName: tabName.trim(), contractKey, headers, nonEmptyRowCount: Number(rowCount) || 0 }]
+        tabs: [{ tabName: tabName.trim(), contractKey, headers, nonEmptyRowCount: Number(rowCount) }]
       });
       const first = report.tabs[0];
       setStatusMsg(
@@ -70,8 +71,8 @@ export function WorkbookDiagnosticsPanel() {
           {
             ruleCode: ruleCode.trim(),
             severity: isBlocking ? 'Blocking' : 'Warning',
-            sourceSheetName: tabName.trim(),
-            sourceRowNumber: Number(sourceRowNumber) || 2,
+            sourceSheetName: sourceSheetName.trim(),
+            sourceRowNumber: Number(sourceRowNumber),
             sourceBusinessKey: null,
             fieldName: fieldName.trim(),
             description: description.trim(),
@@ -122,7 +123,7 @@ export function WorkbookDiagnosticsPanel() {
             {(p) => <Input {...p} name="headersCsv" value={headersCsv} onChange={(e) => setHeadersCsv(e.target.value)} required />}
           </AccessibleField>
           <AccessibleField id="inv-rows" label="Non-Empty Row Count" required>
-            {(p) => <Input {...p} name="rowCount" inputMode="numeric" value={rowCount} onChange={(e) => setRowCount(e.target.value)} required />}
+            {(p) => <Input {...p} name="rowCount" type="number" min={0} step={1} value={rowCount} onChange={(e) => setRowCount(e.target.value)} required />}
           </AccessibleField>
           <Button type="submit" variant="primary" disabled={busy}>Run Workbook Inventory</Button>
         </form>
@@ -135,8 +136,11 @@ export function WorkbookDiagnosticsPanel() {
           <AccessibleField id="prof-field" label="Field Name" required>
             {(p) => <Input {...p} name="fieldName" value={fieldName} onChange={(e) => setFieldName(e.target.value)} required />}
           </AccessibleField>
+          <AccessibleField id="prof-sheet" label="Source Sheet Name" required>
+            {(p) => <Input {...p} name="sourceSheetName" value={sourceSheetName} onChange={(e) => setSourceSheetName(e.target.value)} required />}
+          </AccessibleField>
           <AccessibleField id="prof-row" label="Source Row Number" required>
-            {(p) => <Input {...p} name="sourceRowNumber" inputMode="numeric" value={sourceRowNumber} onChange={(e) => setSourceRowNumber(e.target.value)} required />}
+            {(p) => <Input {...p} name="sourceRowNumber" type="number" min={1} step={1} value={sourceRowNumber} onChange={(e) => setSourceRowNumber(e.target.value)} required />}
           </AccessibleField>
           <AccessibleField id="prof-desc" label="Finding Description" required>
             {(p) => <Input {...p} name="description" value={description} onChange={(e) => setDescription(e.target.value)} required />}

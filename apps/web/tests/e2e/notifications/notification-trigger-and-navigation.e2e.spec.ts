@@ -39,10 +39,10 @@ test.describe('Notifications Inbox, Popover Polling & Rule Configuration', () =>
     });
 
     await page.goto('/notifications');
-    await expect(page.getByRole('heading', { name: /Operational Notification Center/i })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Notification center' })).toBeVisible();
 
-    await page.getByRole('link', { name: /Configure Alert Rules/i }).click();
-    await expect(page.getByRole('heading', { name: /Notification Rules Registry/i })).toBeVisible();
+    await page.getByRole('link', { name: 'Rules', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Rule register' })).toBeVisible();
 
     await page.getByRole('button', { name: /Save Notification Rule/i }).click();
     await expect(page.getByText('BILLING_DUE_7D')).toBeVisible();

@@ -6,10 +6,8 @@ import { DataTable } from '@/components/tables/data-table';
 import { FilterToolbar } from '@/components/tables/filter-toolbar';
 import { CursorPagination } from '@/components/tables/cursor-pagination';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { formatIsoDate } from '@/lib/utils/dates';
 import { searchAuditEvents, type AuditEventSummaryDto } from '../api/audit.client';
-import { AuditEventDetailDrawer } from './audit-event-detail-drawer';
 
 const APPEND_ONLY_ENTITIES = new Set(['Payment', 'NotificationDelivery', 'AuditEvent']);
 
@@ -28,7 +26,6 @@ export function AuditTrailTable({
   const [nextCursor, setNextCursor] = useState(initialNextCursor);
   const [hasMore, setHasMore] = useState(initialHasMore);
   const [entityFilter, setEntityFilter] = useState('');
-  const [inspectEventId, setInspectEventId] = useState<string | null>(null);
 
   const runSearch = async (cursor?: string) => {
     const page = await searchAuditEvents({
@@ -85,13 +82,10 @@ export function AuditTrailTable({
             header: 'Inspect & Restore',
             render: (ev) => (
               <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
-                <Button
-                  type="button"
-                  aria-label={`Inspect changes for ${ev.commandName}`}
-                  onClick={() => setInspectEventId(ev.id)}
-                >
+                <Link className="eq-btn no-underline" href={'/governance/audit?eventId=' + encodeURIComponent(ev.id) + '#selected-record'}
+                  aria-label={`Inspect changes for ${ev.commandName}`}>
                   Inspect Changes
-                </Button>
+                </Link>
                 {ev.targetEntityType &&
                 ev.targetEntityId &&
                 !APPEND_ONLY_ENTITIES.has(ev.targetEntityType) ? (
@@ -114,12 +108,6 @@ export function AuditTrailTable({
         nextCursor={nextCursor}
         onNext={(cursor) => void runSearch(cursor)}
       />
-      {inspectEventId ? (
-        <AuditEventDetailDrawer
-          auditEventId={inspectEventId}
-          onClose={() => setInspectEventId(null)}
-        />
-      ) : null}
     </div>
   );
 }

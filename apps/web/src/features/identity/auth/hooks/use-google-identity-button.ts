@@ -55,23 +55,46 @@ export function useGoogleIdentityButton({
   readonly onError: (message: string) => void;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const initialized = useRef<{
+    api: GoogleAccountsIdApi;
+    clientId: string;
+    callback: typeof onCredential;
+  } | null>(null);
+  const rendered = useRef<{
+    container: HTMLDivElement;
+    width: number;
+    firstTime: boolean;
+  } | null>(null);
   const [gisState, setGisState] = useState<GisLoadState>(googleClientId ? 'loading' : 'error');
 
   const renderGoogleButton = useCallback(() => {
     const gis = window.google?.accounts?.id;
     const container = containerRef.current;
-    if (!googleClientId || !gis || !container) return;
+    if (!active || !googleClientId || !gis || !container) return;
 
-    gis.initialize({
-      client_id: googleClientId,
-      callback: onCredential,
-      auto_select: false,
-      cancel_on_tap_outside: true,
-      ux_mode: 'popup'
-    });
+    const previousIdentity = initialized.current;
+    const needsInitialization = previousIdentity?.api !== gis ||
+      previousIdentity.clientId !== googleClientId || previousIdentity.callback !== onCredential;
 
-    container.innerHTML = '';
-    const containerWidth = Math.min(Math.max(container.offsetWidth || 352, 240), 400);
+    const containerWidth = Math.min(container.clientWidth || 240, 400);
+    const previousButton = rendered.current;
+    if (!needsInitialization && previousButton?.container === container &&
+      previousButton.width === containerWidth && previousButton.firstTime === explicitFirstTimeMode) {
+      return;
+    }
+
+    if (needsInitialization) {
+      gis.initialize({
+        client_id: googleClientId,
+        callback: onCredential,
+        auto_select: false,
+        cancel_on_tap_outside: true,
+        ux_mode: 'popup'
+      });
+      initialized.current = { api: gis, clientId: googleClientId, callback: onCredential };
+    }
+
+    container.replaceChildren();
     gis.renderButton(container, {
       theme: 'outline',
       size: 'large',
@@ -80,8 +103,18 @@ export function useGoogleIdentityButton({
       logo_alignment: 'left',
       width: containerWidth
     });
+    rendered.current = { container, width: containerWidth, firstTime: explicitFirstTimeMode };
     setGisState('ready');
-  }, [explicitFirstTimeMode, googleClientId, onCredential]);
+  }, [active, explicitFirstTimeMode, googleClientId, onCredential]);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!active || !container || typeof ResizeObserver === 'undefined') return;
+
+    const observer = new ResizeObserver(renderGoogleButton);
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [active, renderGoogleButton]);
 
   useEffect(() => {
     if (!active || !googleClientId) return;

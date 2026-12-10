@@ -14,9 +14,9 @@ export default async function WorkspaceLayout({ children }: { readonly children:
   return (
     <div className="eq-workspace-grid">
       <WorkspaceSidebar session={session} />
-      <div className="flex min-w-0 flex-col">
+      <div className="flex min-w-0 flex-col bg-surface-canvas">
         <TopCommandBar session={session} />
-        <main id="main-content" className="mx-auto w-full max-w-[1440px] flex-1 px-4 pt-6 pb-24 sm:px-6 lg:px-8">
+        <main id="main-content" className="eq-workspace-main flex-1" tabIndex={-1}>
           {children}
         </main>
         <FloatingGoogleChatWidget

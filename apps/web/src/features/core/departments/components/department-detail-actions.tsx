@@ -20,10 +20,11 @@ import {
 import { EditDepartmentModal } from './edit-department-modal';
 
 export interface DepartmentDetailActionsProps {
+  readonly embedded?: boolean;
   readonly initialDepartment: DepartmentDto;
 }
 
-export function DepartmentDetailActions({ initialDepartment }: DepartmentDetailActionsProps) {
+export function DepartmentDetailActions({ initialDepartment, embedded = false }: DepartmentDetailActionsProps) {
   const [dept, setDept] = useState<DepartmentDto>(initialDepartment);
   const [editOpen, setEditOpen] = useState(false);
   const [assignOpen, setAssignOpen] = useState(false);
@@ -119,11 +120,13 @@ export function DepartmentDetailActions({ initialDepartment }: DepartmentDetailA
     }
   };
 
+  const Heading = embedded ? 'h2' : 'h1';
+
   return (
     <div>
-      <h1 id="main-heading" tabIndex={-1}>
+      <Heading id={embedded ? undefined : 'main-heading'} tabIndex={-1}>
         {dept.name} ({dept.businessId})
-      </h1>
+      </Heading>
       <UnderstandableErrorSummary error={apiError} />
       {statusMessage ? <AlertBanner tone="success" title={statusMessage} /> : null}
 

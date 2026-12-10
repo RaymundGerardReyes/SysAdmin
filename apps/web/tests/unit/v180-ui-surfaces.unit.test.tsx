@@ -124,6 +124,15 @@ describe('v1.8.0 newly wired UI action surfaces', () => {
     });
 
     render(<WorkbookDiagnosticsPanel />);
+    fireEvent.change(screen.getByLabelText(/Workbook ID/i), { target: { value: 'workbook-master-01' } });
+    fireEvent.change(screen.getByLabelText(/Sheet Tab Name/i), { target: { value: 'Employees' } });
+    fireEvent.change(screen.getByLabelText(/Observed Headers/i), { target: { value: 'EmployeeBusinessId,FirstName,LastName,WorkEmail' } });
+    fireEvent.change(screen.getByLabelText(/Non-Empty Row Count/i), { target: { value: '10' } });
+    fireEvent.change(screen.getByLabelText(/Quality Rule Code/i), { target: { value: 'EQ-DUP-ID' } });
+    fireEvent.change(screen.getByLabelText(/Field Name/i), { target: { value: 'EmployeeBusinessId' } });
+    fireEvent.change(screen.getByLabelText(/Source Sheet Name/i), { target: { value: 'Employees' } });
+    fireEvent.change(screen.getByLabelText(/Source Row Number/i), { target: { value: '2' } });
+    fireEvent.change(screen.getByLabelText(/Finding Description/i), { target: { value: 'Duplicate ID found in source workbook' } });
     fireEvent.click(screen.getByRole('button', { name: /Run Workbook Inventory/i }));
     await waitFor(() => expect(screen.getByText(/Inventory recorded for workbook-master-01/i)).toBeInTheDocument());
 

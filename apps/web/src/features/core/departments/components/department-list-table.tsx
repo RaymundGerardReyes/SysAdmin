@@ -69,24 +69,27 @@ export function DepartmentListTable({ initialDepartments }: DepartmentListTableP
 
   return (
     <div>
-      <DepartmentForm
-        onCreated={(created) =>
-          setDepartments((prev) => [
-            {
-              id: created.id,
-              businessId: created.businessId,
-              name: created.name,
-              description: null,
-              status: 'Active',
-              parentDepartmentId: null,
-              headEmployeeId: null,
-              headEmployeeName: null,
-              rowVersion: created.rowVersion
-            },
-            ...prev
-          ])
-        }
-      />
+      <details className="mb-4">
+        <summary className="eq-btn eq-btn-primary mb-3">Add department</summary>
+        <DepartmentForm
+          onCreated={(created) =>
+            setDepartments((prev) => [
+              {
+                id: created.id,
+                businessId: created.businessId,
+                name: created.name,
+                description: null,
+                status: 'Active',
+                parentDepartmentId: null,
+                headEmployeeId: null,
+                headEmployeeName: null,
+                rowVersion: created.rowVersion
+              },
+              ...prev
+            ])
+          }
+        />
+      </details>
 
       <UnderstandableErrorSummary error={apiError} />
 
@@ -106,7 +109,7 @@ export function DepartmentListTable({ initialDepartments }: DepartmentListTableP
             key: 'businessId',
             header: 'Department ID',
             isRowHeader: true,
-            render: (d) => <Link href={`/core/departments/${encodeURIComponent(d.id)}`}>{d.businessId}</Link>
+            render: (d) => <Link href={`/core/departments?departmentId=${encodeURIComponent(d.id)}#selected-record`}>{d.businessId}</Link>
           },
           { key: 'name', header: 'Name', render: (d) => d.name },
           {
