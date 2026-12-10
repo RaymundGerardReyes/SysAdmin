@@ -6,6 +6,20 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [1.15.1] - 2026-12-10
+
+### Security
+- Updated Next.js from 15.2.4 to 15.5.29.
+- Updated Playwright from 1.51.0 to 1.56.1 for dependency compatibility and upstream security fixes.
+
+### Changed
+- Updated the pnpm dependency lockfile.
+- Preserved existing authentication and permission controls.
+
+### Migration & Rollback Notes
+- No new database migrations introduced.
+- Previous source snapshot: v1.15.0 (5177fa1).
+
 ## [1.15.0] - 2026-12-10
 
 ### Added
