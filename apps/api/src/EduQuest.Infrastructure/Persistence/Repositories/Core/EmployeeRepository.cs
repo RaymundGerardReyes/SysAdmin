@@ -1,4 +1,3 @@
-using System.Text;
 using EduQuest.Application.Abstractions.Persistence;
 using EduQuest.Domain.Access.Assignments;
 using EduQuest.Domain.Core.Employees;
@@ -11,6 +10,14 @@ public sealed class EmployeeRepository(EduQuestDbContext dbContext) : IEmployeeR
 {
     public Task<Employee?> GetByIdAsync(Guid id, CancellationToken ct) =>
         dbContext.Employees.FirstOrDefaultAsync(e => e.Id == id, ct);
+
+    public async Task<EmployeeBusinessId> NextBusinessIdAsync(CancellationToken ct)
+    {
+        var seq = await dbContext.Database
+            .SqlQueryRaw<long>("SELECT nextval('core.employee_business_id_seq') AS \"Value\"")
+            .SingleAsync(ct);
+        return EmployeeBusinessId.FromSequence(seq);
+    }
 
     public Task<bool> ExistsByBusinessIdAsync(EmployeeBusinessId businessId, CancellationToken ct) =>
         dbContext.Employees.AsNoTracking().AnyAsync(e => e.BusinessId == businessId, ct);
@@ -65,7 +72,7 @@ public sealed class EmployeeRepository(EduQuestDbContext dbContext) : IEmployeeR
                 EF.Functions.ILike(e.JobTitle, pattern));
         }
 
-        if (TryDecodeCursor(cursor, out var cursorName, out var cursorId))
+        if (KeysetCursorCodec.TryDecodeStringKey(cursor, out var cursorName, out var cursorId))
         {
             query = query.Where(e =>
                 string.Compare(e.Name.DerivedFullName, cursorName) > 0 ||
@@ -76,24 +83,37 @@ public sealed class EmployeeRepository(EduQuestDbContext dbContext) : IEmployeeR
             from e in query
             join d in dbContext.Departments.AsNoTracking() on e.DepartmentId equals d.Id
             orderby e.Name.DerivedFullName, e.Id
-            select new EmployeeListItemDto(
-                e.Id,
-                e.BusinessId.Value,
-                e.Name.DerivedFullName,
-                e.WorkEmail.Value,
-                e.DepartmentId,
-                d.Name,
-                e.JobTitle,
-                e.Status.ToString(),
-                e.DuplicateReviewStatus.ToString(),
-                e.RowVersion))
+            select new
+            {
+                Employee = e,
+                DepartmentName = d.Name
+            })
             .Take(limit + 1)
             .ToListAsync(ct);
 
         var hasMore = rows.Count > limit;
-        var items = hasMore ? rows.Take(limit).ToArray() : rows.ToArray();
+        var pageRows = hasMore ? rows.Take(limit).ToArray() : rows.ToArray();
+        var names = await ActorDisplayNameResolver.ResolveAsync(
+            dbContext,
+            pageRows.Select(r => r.Employee.CreatedByActorId),
+            ct);
+        var items = pageRows.Select(r => new EmployeeListItemDto(
+            r.Employee.Id,
+            r.Employee.BusinessId.Value,
+            r.Employee.Name.DerivedFullName,
+            r.Employee.WorkEmail.Value,
+            r.Employee.DepartmentId,
+            r.DepartmentName,
+            r.Employee.JobTitle,
+            r.Employee.Status.ToString(),
+            r.Employee.DuplicateReviewStatus.ToString(),
+            r.Employee.RowVersion,
+            r.Employee.CreatedByActorId,
+            ActorDisplayNameResolver.Lookup(names, r.Employee.CreatedByActorId),
+            r.Employee.CreatedAtUtc)).ToArray();
+
         var nextCursor = hasMore && items.Length > 0
-            ? EncodeCursor(items[^1].DerivedFullName, items[^1].Id)
+            ? KeysetCursorCodec.EncodeStringKey(items[^1].DerivedFullName, items[^1].Id)
             : null;
 
         return new CursorPage<EmployeeListItemDto>(items, nextCursor, hasMore);
@@ -188,30 +208,4 @@ public sealed class EmployeeRepository(EduQuestDbContext dbContext) : IEmployeeR
 
     public Task AddAsync(Employee employee, CancellationToken ct) =>
         dbContext.Employees.AddAsync(employee, ct).AsTask();
-
-    private static string EncodeCursor(string name, Guid id) =>
-        Convert.ToBase64String(Encoding.UTF8.GetBytes($"{name}|{id:N}"))
-            .TrimEnd('=').Replace('+', '-').Replace('/', '_');
-
-    private static bool TryDecodeCursor(string? cursor, out string name, out Guid id)
-    {
-        name = string.Empty;
-        id = default;
-        if (string.IsNullOrWhiteSpace(cursor)) return false;
-
-        try
-        {
-            var padded = cursor.Replace('-', '+').Replace('_', '/');
-            padded = (padded.Length % 4) switch { 2 => padded + "==", 3 => padded + "=", _ => padded };
-            var parts = Encoding.UTF8.GetString(Convert.FromBase64String(padded)).Split('|');
-            if (parts.Length == 2 && Guid.TryParse(parts[1], out id))
-            {
-                name = parts[0];
-                return true;
-            }
-        }
-        catch { }
-
-        return false;
-    }
 }

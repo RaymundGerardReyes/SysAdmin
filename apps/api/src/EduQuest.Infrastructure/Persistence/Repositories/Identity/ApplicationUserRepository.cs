@@ -129,6 +129,14 @@ public sealed partial class ApplicationUserRepository(EduQuestDbContext dbContex
             Permissions: permissions);
     }
 
+    public async Task<UserBusinessId> NextBusinessIdAsync(CancellationToken ct)
+    {
+        var seq = await dbContext.Database
+            .SqlQueryRaw<long>("SELECT nextval('identity.user_business_id_seq') AS \"Value\"")
+            .SingleAsync(ct);
+        return UserBusinessId.FromSequence(seq);
+    }
+
     public Task<bool> ExistsByBusinessIdAsync(UserBusinessId businessId, CancellationToken ct) =>
         dbContext.ApplicationUsers.AsNoTracking().AnyAsync(u => u.BusinessId == businessId, ct);
 

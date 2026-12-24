@@ -11,7 +11,7 @@ namespace EduQuest.Api.Endpoints.Core;
 
 public static class DepartmentEndpoints
 {
-    public sealed record CreateDepartmentRequest(string BusinessId, string Name, string? Description, Guid? ParentDepartmentId);
+    public sealed record CreateDepartmentRequest(string? BusinessId, string Name, string? Description, Guid? ParentDepartmentId);
     public sealed record UpdateDepartmentRequest(string Name, string? Description, DepartmentStatus Status, Guid? ParentDepartmentId, long ExpectedRowVersion);
     public sealed record AssignHeadRequest(Guid HeadEmployeeId, long ExpectedRowVersion);
 

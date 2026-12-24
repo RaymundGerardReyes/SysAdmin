@@ -7,7 +7,7 @@ using FluentValidation;
 namespace EduQuest.Application.Features.Core.Employees.Commands;
 
 public sealed record CreateEmployeeCommand(
-    string BusinessId,
+    string? BusinessId,
     string FirstName,
     string? MiddleName,
     string LastName,
@@ -37,7 +37,7 @@ public sealed class CreateEmployeeValidator : AbstractValidator<CreateEmployeeCo
 {
     public CreateEmployeeValidator()
     {
-        RuleFor(x => x.BusinessId).NotEmpty().MaximumLength(32);
+        RuleFor(x => x.BusinessId).MaximumLength(32).When(x => !string.IsNullOrWhiteSpace(x.BusinessId));
         RuleFor(x => x.FirstName).NotEmpty().MaximumLength(100);
         RuleFor(x => x.LastName).NotEmpty().MaximumLength(100);
         RuleFor(x => x.WorkEmail).NotEmpty().EmailAddress().MaximumLength(320);
@@ -54,7 +54,9 @@ public sealed class CreateEmployeeHandler(
 {
     public async Task<Result<EmployeeCreatedDto>> HandleAsync(CreateEmployeeCommand command, CancellationToken ct)
     {
-        var businessId = EmployeeBusinessId.Create(command.BusinessId);
+        var businessId = string.IsNullOrWhiteSpace(command.BusinessId)
+            ? await employeeRepository.NextBusinessIdAsync(ct)
+            : EmployeeBusinessId.Create(command.BusinessId);
         if (await employeeRepository.ExistsByBusinessIdAsync(businessId, ct))
         {
             return Error.Conflict("EMPLOYEE_BUSINESS_ID_EXISTS", $"Employee '{businessId.Value}' already exists.");

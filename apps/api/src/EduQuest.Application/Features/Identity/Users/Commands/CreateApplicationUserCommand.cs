@@ -7,7 +7,7 @@ using FluentValidation;
 namespace EduQuest.Application.Features.Identity.Users.Commands;
 
 public sealed record CreateApplicationUserCommand(
-    string BusinessId,
+    string? BusinessId,
     string Email,
     string DisplayName,
     Guid? LinkedEmployeeId,
@@ -31,7 +31,10 @@ public sealed class CreateApplicationUserValidator : AbstractValidator<CreateApp
 {
     public CreateApplicationUserValidator()
     {
-        RuleFor(x => x.BusinessId).NotEmpty().MaximumLength(32).Matches(@"^USR-[A-Z0-9]{4,16}$");
+        RuleFor(x => x.BusinessId)
+            .MaximumLength(32)
+            .Matches(@"^USR-[A-Z0-9]{4,16}$")
+            .When(x => !string.IsNullOrWhiteSpace(x.BusinessId));
         RuleFor(x => x.Email).NotEmpty().EmailAddress().MaximumLength(256);
         RuleFor(x => x.DisplayName).NotEmpty().MaximumLength(150);
         RuleFor(x => x.CredentialVaultUri)
@@ -52,7 +55,9 @@ public sealed class CreateApplicationUserHandler(
         CreateApplicationUserCommand command,
         CancellationToken ct)
     {
-        var businessId = UserBusinessId.Create(command.BusinessId);
+        var businessId = string.IsNullOrWhiteSpace(command.BusinessId)
+            ? await userRepository.NextBusinessIdAsync(ct)
+            : UserBusinessId.Create(command.BusinessId);
         if (await userRepository.ExistsByBusinessIdAsync(businessId, ct))
         {
             return Error.Conflict("USER_BUSINESS_ID_EXISTS", $"Application user '{businessId.Value}' already exists.");

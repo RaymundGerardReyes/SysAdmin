@@ -1,4 +1,3 @@
-using System.Text;
 using EduQuest.Application.Abstractions.Persistence;
 using EduQuest.Domain.Billing.Payments;
 using EduQuest.Infrastructure.Persistence.Context;
@@ -10,6 +9,14 @@ public sealed class PaymentRepository(EduQuestDbContext dbContext) : IPaymentRep
 {
     public Task<Payment?> GetByIdAsync(Guid id, CancellationToken ct) =>
         dbContext.Payments.FirstOrDefaultAsync(p => p.Id == id, ct);
+
+    public async Task<PaymentBusinessId> NextBusinessIdAsync(CancellationToken ct)
+    {
+        var seq = await dbContext.Database
+            .SqlQueryRaw<long>("SELECT nextval('billing.payment_business_id_seq') AS \"Value\"")
+            .SingleAsync(ct);
+        return PaymentBusinessId.FromSequence(seq);
+    }
 
     public Task<bool> ExistsByBusinessIdAsync(PaymentBusinessId businessId, CancellationToken ct) =>
         dbContext.Payments.AsNoTracking().AnyAsync(p => p.BusinessId == businessId, ct);
@@ -31,7 +38,7 @@ public sealed class PaymentRepository(EduQuestDbContext dbContext) : IPaymentRep
         if (entryStatus.HasValue)
             query = query.Where(p => p.EntryStatus == entryStatus.Value);
 
-        if (TryDecodeCursor(cursor, out var cursorDate, out var cursorId))
+        if (KeysetCursorCodec.TryDecodeDateKey(cursor, out var cursorDate, out var cursorId))
         {
             query = query.Where(p =>
                 p.PaidOnDate < cursorDate ||
@@ -65,7 +72,7 @@ public sealed class PaymentRepository(EduQuestDbContext dbContext) : IPaymentRep
         var hasMore = rows.Count > limit;
         var items = hasMore ? rows.Take(limit).ToArray() : rows.ToArray();
         var nextCursor = hasMore && items.Length > 0
-            ? EncodeCursor(items[^1].PaidOnDate, items[^1].Id)
+            ? KeysetCursorCodec.EncodeDateKey(items[^1].PaidOnDate, items[^1].Id)
             : null;
 
         return new CursorPage<PaymentLedgerItemDto>(items, nextCursor, hasMore);
@@ -73,31 +80,4 @@ public sealed class PaymentRepository(EduQuestDbContext dbContext) : IPaymentRep
 
     public Task AddAsync(Payment payment, CancellationToken ct) =>
         dbContext.Payments.AddAsync(payment, ct).AsTask();
-
-    private static string EncodeCursor(DateOnly paidOnDate, Guid id) =>
-        Convert.ToBase64String(Encoding.UTF8.GetBytes($"{paidOnDate:yyyy-MM-dd}|{id:N}"))
-            .TrimEnd('=').Replace('+', '-').Replace('/', '_');
-
-    private static bool TryDecodeCursor(string? cursor, out DateOnly paidOnDate, out Guid id)
-    {
-        paidOnDate = default;
-        id = default;
-        if (string.IsNullOrWhiteSpace(cursor)) return false;
-
-        try
-        {
-            var padded = cursor.Replace('-', '+').Replace('_', '/');
-            padded = (padded.Length % 4) switch { 2 => padded + "==", 3 => padded + "=", _ => padded };
-            var parts = Encoding.UTF8.GetString(Convert.FromBase64String(padded)).Split('|');
-            if (parts.Length == 2 && DateOnly.TryParse(parts[0], out paidOnDate) && Guid.TryParse(parts[1], out id))
-            {
-                return true;
-            }
-        }
-        catch
-        {
-        }
-
-        return false;
-    }
 }

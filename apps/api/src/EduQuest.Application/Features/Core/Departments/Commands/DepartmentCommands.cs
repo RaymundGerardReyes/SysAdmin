@@ -8,7 +8,7 @@ namespace EduQuest.Application.Features.Core.Departments.Commands;
 
 // 1. CreateDepartment
 public sealed record CreateDepartmentCommand(
-    string BusinessId,
+    string? BusinessId,
     string Name,
     string? Description,
     Guid? ParentDepartmentId,
@@ -25,7 +25,7 @@ public sealed class CreateDepartmentValidator : AbstractValidator<CreateDepartme
 {
     public CreateDepartmentValidator()
     {
-        RuleFor(x => x.BusinessId).NotEmpty().MaximumLength(32);
+        RuleFor(x => x.BusinessId).MaximumLength(32).When(x => !string.IsNullOrWhiteSpace(x.BusinessId));
         RuleFor(x => x.Name).NotEmpty().MaximumLength(150);
         RuleFor(x => x.Description).MaximumLength(500);
         RuleFor(x => x.IdempotencyKey).NotEmpty().MaximumLength(128);
@@ -39,7 +39,9 @@ public sealed class CreateDepartmentHandler(
 {
     public async Task<Result<DepartmentCreatedDto>> HandleAsync(CreateDepartmentCommand command, CancellationToken ct)
     {
-        var businessId = DepartmentBusinessId.Create(command.BusinessId);
+        var businessId = string.IsNullOrWhiteSpace(command.BusinessId)
+            ? await departmentRepository.NextBusinessIdAsync(ct)
+            : DepartmentBusinessId.Create(command.BusinessId);
         if (await departmentRepository.ExistsByBusinessIdAsync(businessId, ct))
         {
             return Error.Conflict("DEPARTMENT_BUSINESS_ID_EXISTS", $"Department '{businessId.Value}' already exists.");

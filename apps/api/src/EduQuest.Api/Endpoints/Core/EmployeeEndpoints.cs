@@ -12,7 +12,7 @@ namespace EduQuest.Api.Endpoints.Core;
 public static class EmployeeEndpoints
 {
     public sealed record CreateEmployeeRequest(
-        string BusinessId,
+        string? BusinessId,
         string FirstName,
         string? MiddleName,
         string LastName,

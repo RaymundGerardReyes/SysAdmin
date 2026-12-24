@@ -6,7 +6,7 @@ public sealed class RecordPaymentTransactionValidator : AbstractValidator<Record
 {
     public RecordPaymentTransactionValidator()
     {
-        RuleFor(x => x.BusinessId).NotEmpty().MaximumLength(32);
+        RuleFor(x => x.BusinessId).MaximumLength(32).When(x => !string.IsNullOrWhiteSpace(x.BusinessId));
         RuleFor(x => x.SubscriptionId).NotEmpty();
         RuleFor(x => x.Amount).GreaterThan(0m);
         RuleFor(x => x.CurrencyCode).NotEmpty().Length(3);

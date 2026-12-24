@@ -57,6 +57,7 @@ public interface ISubscriptionRepository
 public interface IPaymentRepository
 {
     Task<Payment?> GetByIdAsync(Guid id, CancellationToken ct);
+    Task<PaymentBusinessId> NextBusinessIdAsync(CancellationToken ct);
     Task<bool> ExistsByBusinessIdAsync(PaymentBusinessId businessId, CancellationToken ct);
     Task<bool> IsAlreadyVoidedAsync(Guid originalPaymentId, CancellationToken ct);
     Task<CursorPage<PaymentLedgerItemDto>> ListHistoryAsync(

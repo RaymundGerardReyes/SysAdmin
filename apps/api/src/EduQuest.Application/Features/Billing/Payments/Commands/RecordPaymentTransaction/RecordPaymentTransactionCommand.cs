@@ -4,7 +4,7 @@ using EduQuest.Domain.Billing.Payments;
 namespace EduQuest.Application.Features.Billing.Payments.Commands.RecordPaymentTransaction;
 
 public sealed record RecordPaymentTransactionCommand(
-    string BusinessId,
+    string? BusinessId,
     Guid SubscriptionId,
     decimal Amount,
     string CurrencyCode,

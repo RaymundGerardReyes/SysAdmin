@@ -62,6 +62,7 @@ public interface IApplicationUserRepository
     Task<ApplicationUser?> GetByNormalizedEmailWithAuthAsync(string normalizedEmail, CancellationToken ct);
     Task<ApplicationUser?> GetByGoogleSubjectWithAuthAsync(GoogleSubjectId subjectId, CancellationToken ct);
     Task<bool> IsGoogleSubjectBoundToAnotherUserAsync(GoogleSubjectId subjectId, Guid excludedUserId, CancellationToken ct);
+    Task<UserBusinessId> NextBusinessIdAsync(CancellationToken ct);
     Task<bool> ExistsByBusinessIdAsync(UserBusinessId businessId, CancellationToken ct);
     Task<bool> ExistsByNormalizedEmailAsync(string normalizedEmail, Guid? excludeUserId, CancellationToken ct);
     Task<bool> ExistsByLinkedEmployeeIdAsync(Guid employeeId, Guid? excludeUserId, CancellationToken ct);
