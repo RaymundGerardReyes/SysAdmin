@@ -48,6 +48,16 @@ public sealed partial record EmployeeBusinessId
         return new EmployeeBusinessId(normalized);
     }
 
+    public static EmployeeBusinessId FromSequence(long sequenceValue)
+    {
+        if (sequenceValue <= 0)
+        {
+            throw new DomainException("EMPLOYEE_SEQUENCE_INVALID", "Employee sequence value must be positive.");
+        }
+
+        return Create($"EMP-{sequenceValue:D5}");
+    }
+
     public override string ToString() => Value;
 }
 

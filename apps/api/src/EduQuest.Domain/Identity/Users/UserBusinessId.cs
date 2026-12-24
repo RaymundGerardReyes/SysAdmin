@@ -30,5 +30,15 @@ public sealed partial record UserBusinessId
         return new UserBusinessId(normalized);
     }
 
+    public static UserBusinessId FromSequence(long sequenceValue)
+    {
+        if (sequenceValue <= 0)
+        {
+            throw new DomainException("USER_SEQUENCE_INVALID", "User sequence value must be positive.");
+        }
+
+        return Create($"USR-{sequenceValue:D5}");
+    }
+
     public override string ToString() => Value;
 }

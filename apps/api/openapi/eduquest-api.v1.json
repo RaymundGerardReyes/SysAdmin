@@ -7138,7 +7138,10 @@
         "type": "object",
         "properties": {
           "businessId": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "name": {
             "type": "string"
@@ -7173,7 +7176,10 @@
         "type": "object",
         "properties": {
           "businessId": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "firstName": {
             "type": "string"
@@ -7395,7 +7401,10 @@
         "type": "object",
         "properties": {
           "businessId": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "email": {
             "type": "string"
@@ -8255,6 +8264,21 @@
               "string"
             ],
             "format": "int64"
+          },
+          "createdByActorId": {
+            "type": "string",
+            "default": ""
+          },
+          "createdByDisplayName": {
+            "type": "string",
+            "default": ""
+          },
+          "createdAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },
@@ -8923,6 +8947,21 @@
               "string"
             ],
             "format": "int64"
+          },
+          "createdByActorId": {
+            "type": "string",
+            "default": ""
+          },
+          "createdByDisplayName": {
+            "type": "string",
+            "default": ""
+          },
+          "createdAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },
@@ -10963,7 +11002,10 @@
         "type": "object",
         "properties": {
           "businessId": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "subscriptionId": {
             "type": "string",

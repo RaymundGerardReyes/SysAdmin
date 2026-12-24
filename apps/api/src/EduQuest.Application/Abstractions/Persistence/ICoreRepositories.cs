@@ -12,7 +12,10 @@ public sealed record DepartmentDto(
     Guid? ParentDepartmentId,
     Guid? HeadEmployeeId,
     string? HeadEmployeeName,
-    long RowVersion);
+    long RowVersion,
+    string CreatedByActorId = "",
+    string CreatedByDisplayName = "",
+    DateTimeOffset? CreatedAtUtc = null);
 
 public sealed record EmployeeListItemDto(
     Guid Id,
@@ -24,7 +27,10 @@ public sealed record EmployeeListItemDto(
     string JobTitle,
     string Status,
     string DuplicateReviewStatus,
-    long RowVersion);
+    long RowVersion,
+    string CreatedByActorId = "",
+    string CreatedByDisplayName = "",
+    DateTimeOffset? CreatedAtUtc = null);
 
 public sealed record Employee360LinkedAccountDto(
     Guid ApplicationUserId,
@@ -67,6 +73,7 @@ public sealed record Employee360ProfileDto(
 public interface IDepartmentRepository
 {
     Task<Department?> GetByIdAsync(Guid id, CancellationToken ct);
+    Task<DepartmentBusinessId> NextBusinessIdAsync(CancellationToken ct);
     Task<bool> ExistsByBusinessIdAsync(DepartmentBusinessId businessId, CancellationToken ct);
     Task<DepartmentDto?> GetDetailByIdAsync(Guid id, CancellationToken ct);
     Task<CursorPage<DepartmentDto>> ListAsync(
@@ -81,6 +88,7 @@ public interface IDepartmentRepository
 public interface IEmployeeRepository
 {
     Task<Employee?> GetByIdAsync(Guid id, CancellationToken ct);
+    Task<EmployeeBusinessId> NextBusinessIdAsync(CancellationToken ct);
     Task<bool> ExistsByBusinessIdAsync(EmployeeBusinessId businessId, CancellationToken ct);
     Task<IReadOnlyList<DuplicatePersonCandidate>> FindDuplicateCandidatesAsync(
         EmailAddress email,

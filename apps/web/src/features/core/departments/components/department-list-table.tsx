@@ -152,10 +152,17 @@ export function DepartmentListTable({ initialDepartments }: DepartmentListTableP
       <AssignHeadModal
         department={assignTarget}
         onClose={() => setAssignTarget(null)}
-        onAssigned={(deptId, headId, newVer) =>
+        onAssigned={(deptId, headId, newVer, headName) =>
           setDepartments((prev) =>
             prev.map((d) =>
-              d.id === deptId ? { ...d, headEmployeeId: headId, rowVersion: newVer } : d
+              d.id === deptId
+                ? {
+                    ...d,
+                    headEmployeeId: headId,
+                    headEmployeeName: headName ?? d.headEmployeeName,
+                    rowVersion: newVer
+                  }
+                : d
             )
           )
         }

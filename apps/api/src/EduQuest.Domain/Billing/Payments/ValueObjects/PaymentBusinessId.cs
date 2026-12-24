@@ -30,5 +30,15 @@ public sealed partial record PaymentBusinessId
         return new PaymentBusinessId(normalized);
     }
 
+    public static PaymentBusinessId FromSequence(long sequenceValue)
+    {
+        if (sequenceValue <= 0)
+        {
+            throw new DomainException("PAYMENT_SEQUENCE_INVALID", "Payment sequence value must be positive.");
+        }
+
+        return Create($"PAY-{sequenceValue:D5}");
+    }
+
     public override string ToString() => Value;
 }

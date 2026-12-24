@@ -18,7 +18,9 @@ public sealed class RecordPaymentTransactionHandler(
         RecordPaymentTransactionCommand command,
         CancellationToken ct)
     {
-        var businessId = PaymentBusinessId.Create(command.BusinessId);
+        var businessId = string.IsNullOrWhiteSpace(command.BusinessId)
+            ? await paymentRepository.NextBusinessIdAsync(ct)
+            : PaymentBusinessId.Create(command.BusinessId);
         if (await paymentRepository.ExistsByBusinessIdAsync(businessId, ct))
         {
             return Error.Conflict("PAYMENT_BUSINESS_ID_EXISTS", $"Payment '{businessId.Value}' already exists.");

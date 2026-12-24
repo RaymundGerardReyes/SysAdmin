@@ -13,7 +13,7 @@ namespace EduQuest.Api.Endpoints.Billing;
 public static class PaymentEndpoints
 {
     public sealed record RecordPaymentRequest(
-        string BusinessId,
+        string? BusinessId,
         Guid SubscriptionId,
         decimal Amount,
         string CurrencyCode,

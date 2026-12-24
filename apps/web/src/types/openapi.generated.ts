@@ -132,13 +132,13 @@ export interface components {
       readonly "message": string;
     };
     readonly "CreateDepartmentRequest": {
-      readonly "businessId": string;
+      readonly "businessId": string | null;
       readonly "name": string;
       readonly "description": string | null;
       readonly "parentDepartmentId": string | null;
     };
     readonly "CreateEmployeeRequest": {
-      readonly "businessId": string;
+      readonly "businessId": string | null;
       readonly "firstName": string;
       readonly "middleName": string | null;
       readonly "lastName": string;
@@ -187,7 +187,7 @@ export interface components {
       readonly "currencyCode": string;
     };
     readonly "CreateUserRequest": {
-      readonly "businessId": string;
+      readonly "businessId": string | null;
       readonly "email": string;
       readonly "displayName": string;
       readonly "linkedEmployeeId": string | null;
@@ -358,6 +358,9 @@ export interface components {
       readonly "headEmployeeId": string | null;
       readonly "headEmployeeName": string | null;
       readonly "rowVersion": unknown;
+      readonly "createdByActorId"?: string;
+      readonly "createdByDisplayName"?: string;
+      readonly "createdAtUtc"?: string | null;
     };
     readonly "DepartmentHeadAssignedDto": {
       readonly "departmentId": string;
@@ -493,6 +496,9 @@ export interface components {
       readonly "status": string;
       readonly "duplicateReviewStatus": string;
       readonly "rowVersion": unknown;
+      readonly "createdByActorId"?: string;
+      readonly "createdByDisplayName"?: string;
+      readonly "createdAtUtc"?: string | null;
     };
     readonly "EmployeeProfileUpdatedDto": {
       readonly "id": string;
@@ -902,7 +908,7 @@ export interface components {
       readonly "directMessageSpaceName": string;
     };
     readonly "RecordPaymentRequest": {
-      readonly "businessId": string;
+      readonly "businessId": string | null;
       readonly "subscriptionId": string;
       readonly "amount": unknown;
       readonly "currencyCode": string;

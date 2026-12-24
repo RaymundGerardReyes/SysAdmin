@@ -73,6 +73,8 @@ public static class DependencyInjection
             configuration.GetSection(GoogleChatOptions.SectionName));
         services.Configure<GoogleChatInboxOptions>(
             configuration.GetSection(GoogleChatInboxOptions.SectionName));
+        services.Configure<OperationalRetentionOptions>(
+            configuration.GetSection(OperationalRetentionOptions.SectionName));
         services.AddHttpClient("GoogleChatOAuth", client =>
         {
             client.Timeout = TimeSpan.FromSeconds(10);
@@ -213,6 +215,7 @@ public static class DependencyInjection
         services.AddHostedService<FutureDueNotificationSchedulerWorker>();
         services.AddHostedService<LoginRegistryFastSyncWorker>();
         services.AddHostedService<LoginRegistryFullReconcileWorker>();
+        services.AddHostedService<OperationalRetentionWorker>();
 
         return services;
     }

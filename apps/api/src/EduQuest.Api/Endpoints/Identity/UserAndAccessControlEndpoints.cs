@@ -12,7 +12,7 @@ namespace EduQuest.Api.Endpoints.Identity;
 public static partial class UserAndAccessControlEndpoints
 {
     public sealed record CreateUserRequest(
-        string BusinessId,
+        string? BusinessId,
         string Email,
         string DisplayName,
         Guid? LinkedEmployeeId,

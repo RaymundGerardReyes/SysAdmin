@@ -6,6 +6,27 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [1.16.0] - 2026-12-25
+
+### Added
+- PostgreSQL `NO CYCLE` business ID sequences (`DEPT-*`, `EMP-*`, `USR-*`, `PAY-*`) with `FromSequence(long)` (`D5` zero-padded) support and optional server-generated `BusinessId` handling on create/record endpoints.
+- Idempotent EF Core migration `20261224160701_AddRemainingBusinessIdSequences` with `CREATE SEQUENCE IF NOT EXISTS`, `setval` seeding from existing records, and role-guarded `eduquest_app` grants.
+- Creator attribution fields (`CreatedByActorId`, `CreatedByDisplayName`, `CreatedAtUtc`) on `DepartmentDto` and `EmployeeListItemDto`.
+- `OperationalRetentionWorker` background service using `PeriodicTimer` and clamped `OperationalRetentionOptions` to prune expired/revoked `ApplicationSessions`, aged `IdempotencyRecords`, and processed (non-dead-lettered) `OutboxMessages` while preserving append-only `AuditEvent` and `Payment` ledgers.
+- Backend unit tests in `CoreBusinessIdSequenceUnitTests` and `OperationalRetentionOptionsTests`, plus frontend unit test coverage for searchable department head assignment in `department-clear-head.unit.test.tsx`.
+
+### Changed
+- Upgraded `AssignHeadModal` from raw UUID input to a searchable `@`-mention `EntityCombobox` with active/probationary eligibility filtering, UUID validation, submit guards, and live `headEmployeeName` synchronization in `DepartmentListTable`.
+- Consolidated duplicated `.Split('|')` cursor logic into shared `KeysetCursorCodec` using `LastIndexOf('|')` across `DepartmentRepository`, `EmployeeRepository`, `ServiceRepository`, and `PaymentRepository`.
+- Hardened `.github/workflows/ci-shift-left-quality-gate.yml` to build `EduQuest.Api`, `EduQuest.Migrations`, `EduQuest.Architecture.Tests`, and `EduQuest.Integration.Tests` in `Release` and execute Architecture plus no-Docker unit tests.
+- Synchronized OpenAPI contracts (`apps/api/openapi/eduquest-api.v1.json` and `apps/web/src/types/openapi.generated.ts`) with zero drift and updated workspace guardrails in `AGENTS.md`.
+
+### Security
+- Pinned transitive NuGet package `Microsoft.Bcl.Cryptography` to `10.0.16` in `Directory.Packages.props` to remediate CVE-2026-128145 (.NET Denial of Service vulnerability).
+
+### Migration Notes
+- Apply EF Core migration `20261224160701_AddRemainingBusinessIdSequences` before deploying `v1.16.0` API binaries. The migration is additive and backward-compatible with `v1.15.1`.
+
 ## [1.15.1] - 2026-12-10
 
 ### Security

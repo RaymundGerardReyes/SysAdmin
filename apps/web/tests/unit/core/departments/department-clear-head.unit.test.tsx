@@ -86,4 +86,82 @@ describe('DepartmentListTable Clear Head & EmployeeEditForm submit guard', () =>
 
     await waitFor(() => expect(onCreated).toHaveBeenCalledTimes(1));
   });
+
+  it('assigns department head via searchable EntityCombobox submitting immutable UUID and updating displayed head name', async () => {
+    const targetEmpUuid = '22222222-2222-4222-8222-222222222201';
+    const fetchMock = vi.fn().mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.startsWith('/api/v1/core/employees')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            items: [
+              {
+                id: targetEmpUuid,
+                businessId: 'EMP-0001',
+                derivedFullName: 'Carlo Mendoza',
+                workEmail: 'carlo@eduquest.internal',
+                departmentId: 'dept-1',
+                departmentName: 'Engineering',
+                jobTitle: 'Staff Engineer',
+                status: 'Active',
+                duplicateReviewStatus: 'Clear',
+                rowVersion: 1
+              }
+            ],
+            nextCursor: null,
+            hasMore: false
+          })
+        };
+      }
+      if (url === '/api/v1/core/departments/dept-1/head' && init?.method === 'POST') {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            departmentId: 'dept-1',
+            headEmployeeId: targetEmpUuid,
+            rowVersion: 4
+          })
+        };
+      }
+      return { ok: false, status: 404, json: async () => ({}) };
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(
+      <DepartmentListTable
+        initialDepartments={[{ ...INITIAL_DEPARTMENTS[0], headEmployeeId: null, headEmployeeName: null }]}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Assign head for Engineering/i }));
+    const combobox = await screen.findByRole('combobox', { name: /Department Head/i });
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.some(([u]) => String(u).startsWith('/api/v1/core/employees'))).toBe(true)
+    );
+
+    // Submitting without selecting an employee blocks invalid non-UUID POSTs
+    fireEvent.click(screen.getByRole('button', { name: /^Assign Head$/i }));
+    expect(await screen.findByText(/Select an active employee from the list/i)).toBeInTheDocument();
+    expect(fetchMock.mock.calls.some(([u, i]) => String(u).endsWith('/head') && i?.method === 'POST')).toBe(false);
+
+    fireEvent.focus(combobox);
+    fireEvent.change(combobox, { target: { value: 'Carlo' } });
+    const option = await screen.findByRole('option', { name: /Carlo Mendoza/i });
+    fireEvent.mouseDown(option);
+    fireEvent.click(option);
+    fireEvent.click(screen.getByRole('button', { name: /^Assign Head$/i }));
+
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.some(([u, i]) => String(u).endsWith('/head') && i?.method === 'POST')).toBe(true)
+    );
+    const postCall = fetchMock.mock.calls.find(([u, i]) => String(u).endsWith('/head') && i?.method === 'POST');
+    expect(JSON.parse(String(postCall?.[1]?.body))).toEqual({
+      headEmployeeId: targetEmpUuid,
+      expectedRowVersion: 3
+    });
+    await waitFor(() => expect(screen.getByText('Carlo Mendoza')).toBeInTheDocument());
+  });
 });

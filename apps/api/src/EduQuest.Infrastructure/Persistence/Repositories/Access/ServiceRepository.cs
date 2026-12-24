@@ -1,4 +1,3 @@
-using System.Text;
 using EduQuest.Application.Abstractions.Persistence;
 using EduQuest.Domain.Access.Services;
 using EduQuest.Infrastructure.Persistence.Context;
@@ -51,7 +50,7 @@ public sealed class ServiceRepository(EduQuestDbContext dbContext) : IServiceRep
                 EF.Functions.ILike(s.Category, pattern));
         }
 
-        if (TryDecodeCursor(cursor, out var cursorName, out var cursorId))
+        if (KeysetCursorCodec.TryDecodeStringKey(cursor, out var cursorName, out var cursorId))
         {
             query = query.Where(s =>
                 string.Compare(s.Name, cursorName) > 0 ||
@@ -73,7 +72,7 @@ public sealed class ServiceRepository(EduQuestDbContext dbContext) : IServiceRep
         var items = pageEntities.Select(s => ToDto(s, names)).ToArray();
 
         var nextCursor = hasMore && items.Length > 0
-            ? EncodeCursor(items[^1].Name, items[^1].Id)
+            ? KeysetCursorCodec.EncodeStringKey(items[^1].Name, items[^1].Id)
             : null;
 
         return new CursorPage<ServiceDto>(items, nextCursor, hasMore);
@@ -96,32 +95,4 @@ public sealed class ServiceRepository(EduQuestDbContext dbContext) : IServiceRep
             s.CreatedByActorId,
             ActorDisplayNameResolver.Lookup(actorNames, s.CreatedByActorId),
             s.CreatedAtUtc);
-
-    private static string EncodeCursor(string name, Guid id) =>
-        Convert.ToBase64String(Encoding.UTF8.GetBytes($"{name}|{id:N}"))
-            .TrimEnd('=').Replace('+', '-').Replace('/', '_');
-
-    private static bool TryDecodeCursor(string? cursor, out string name, out Guid id)
-    {
-        name = string.Empty;
-        id = default;
-        if (string.IsNullOrWhiteSpace(cursor)) return false;
-
-        try
-        {
-            var padded = cursor.Replace('-', '+').Replace('_', '/');
-            padded = (padded.Length % 4) switch { 2 => padded + "==", 3 => padded + "=", _ => padded };
-            var parts = Encoding.UTF8.GetString(Convert.FromBase64String(padded)).Split('|');
-            if (parts.Length == 2 && Guid.TryParse(parts[1], out id))
-            {
-                name = parts[0];
-                return true;
-            }
-        }
-        catch
-        {
-        }
-
-        return false;
-    }
 }

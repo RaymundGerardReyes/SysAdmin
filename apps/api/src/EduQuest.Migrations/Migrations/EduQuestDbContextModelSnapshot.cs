@@ -23,9 +23,17 @@ namespace EduQuest.Migrations.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.HasSequence("department_business_id_seq", "core");
+
+            modelBuilder.HasSequence("employee_business_id_seq", "core");
+
+            modelBuilder.HasSequence("payment_business_id_seq", "billing");
+
             modelBuilder.HasSequence("service_business_id_seq", "access");
 
             modelBuilder.HasSequence("subscription_business_id_seq", "billing");
+
+            modelBuilder.HasSequence("user_business_id_seq", "identity");
 
             modelBuilder.Entity("EduQuest.Domain.Access.Accounts.ServiceAccount", b =>
                 {

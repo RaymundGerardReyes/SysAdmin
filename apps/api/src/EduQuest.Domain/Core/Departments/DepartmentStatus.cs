@@ -37,6 +37,16 @@ public sealed partial record DepartmentBusinessId
         return new DepartmentBusinessId(normalized);
     }
 
+    public static DepartmentBusinessId FromSequence(long sequenceValue)
+    {
+        if (sequenceValue <= 0)
+        {
+            throw new DomainException("DEPARTMENT_SEQUENCE_INVALID", "Department sequence value must be positive.");
+        }
+
+        return Create($"DEPT-{sequenceValue:D5}");
+    }
+
     public override string ToString() => Value;
 }
 
