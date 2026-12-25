@@ -38,6 +38,7 @@ const GROUPS: ReadonlyArray<{ title: string; items: ReadonlyArray<NavItem> }> = 
   ] },
   { title: 'Workspace tools', items: [
     { href: '/reporting', label: 'Ranked Search & Export', permission: 'Reporting.ExecuteAuthorizedRankedSearch' },
+    { href: '/reporting/crm-intelligence', label: 'CRM Intelligence', permission: 'Reporting.AnalyzeCrmItineraries' },
     { href: '/core/org-chart', label: 'Org Chart', permission: 'Core.ListEmployees' },
     { href: '/access/assignments', label: 'Access Matrix', permission: 'Access.GetEmployeesByService' },
     { href: '/governance/section-visibility', label: 'Section Visibility', permission: 'Governance.ListHiddenSections' },

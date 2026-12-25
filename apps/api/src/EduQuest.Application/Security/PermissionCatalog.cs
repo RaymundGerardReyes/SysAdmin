@@ -113,11 +113,13 @@ public static class PermissionCatalog
         new("Notifications.GetEmployeeChatIdentity", "Notifications", "Inspect verified Google Chat identity mapping for an employee."),
         new("Notifications.UpsertEmployeeChatIdentity", "Notifications", "Register or update verified Google Chat identity mapping for an employee."),
 
-        // Reporting — Existing v1.2.0 + Wave B
+        // Reporting — Existing v1.2.0 + Wave B + CRM Intelligence
         new("Reporting.ExecuteAuthorizedRankedSearch", "Reporting", "Execute authorized ranked search across workspace entities."),
         new("Reporting.GetWorkspaceOverview", "Reporting", "View workspace overview KPI dashboard."),
         new("Reporting.ExportSummarySheet", "Reporting", "Export a reporting summary dataset to Google Sheets."),
         new("Reporting.ExportReportFiles", "Reporting", "Preview and download operational reports in XLSX, CSV, PDF, and DOCX formats."),
+        new("Reporting.AnalyzeCrmItineraries", "Reporting", "Analyze and export Bigin/CRM Upcoming Itineraries in XLSX and A3 PDF formats."),
+        new("Reporting.AnalyzeCrmActivityLogs", "Reporting", "Analyze and export Bigin/CRM Activity Intelligence and Call/Talk KPI reports."),
 
         // Migration — Existing v1.2.0 + Wave C
         new("Migration.ListContractStatuses", "Migration", "List workbook schema contract statuses."),

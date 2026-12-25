@@ -24,6 +24,7 @@ public static class RoleCatalog
             "Manages departments, employee profiles, offboarding, and access visibility.",
             [
                 "Reporting.GetWorkspaceOverview", "Reporting.ExecuteAuthorizedRankedSearch", "Reporting.ExportSummarySheet", "Reporting.ExportReportFiles",
+                "Reporting.AnalyzeCrmItineraries", "Reporting.AnalyzeCrmActivityLogs",
                 "Notifications.ListUserNotifications", "Notifications.MarkNotificationRead", "Notifications.DismissNotification", "Notifications.MarkAllNotificationsRead",
                 "Core.ListDepartments", "Core.GetDepartmentById", "Core.CreateDepartment", "Core.UpdateDepartment", "Core.AssignDepartmentHead", "Core.ClearDepartmentHead",
                 "Core.ListEmployees", "Core.GetEmployee360Profile", "Core.CreateEmployee", "Core.UpdateEmployeeDepartment", "Core.UpdateEmployeeStatus", "Core.ResolveDuplicatePerson", "Core.UpdateEmployeeProfile",
@@ -50,6 +51,7 @@ public static class RoleCatalog
             "Manages subscriptions, verified due dates, and the append-only payment ledger.",
             [
                 "Reporting.GetWorkspaceOverview", "Reporting.ExecuteAuthorizedRankedSearch", "Reporting.ExportSummarySheet", "Reporting.ExportReportFiles",
+                "Reporting.AnalyzeCrmItineraries", "Reporting.AnalyzeCrmActivityLogs",
                 "Notifications.ListUserNotifications", "Notifications.MarkNotificationRead", "Notifications.DismissNotification", "Notifications.MarkAllNotificationsRead",
                 "Billing.GetSubscriptionDueSummary", "Billing.CreateSubscription", "Billing.UpdateVerifiedNextDue", "Billing.GetSubscriptionById",
                 "Billing.UpdateSubscription", "Billing.ChangeSubscriptionStatus", "Billing.ListPaymentHistory", "Billing.RecordPaymentTransaction", "Billing.VoidPaymentTransaction"
@@ -60,6 +62,7 @@ public static class RoleCatalog
             "Read-only access to workspace master data, billing ledgers, reporting, and audit history.",
             [
                 "Reporting.GetWorkspaceOverview", "Reporting.ExecuteAuthorizedRankedSearch",
+                "Reporting.AnalyzeCrmItineraries", "Reporting.AnalyzeCrmActivityLogs",
                 "Notifications.ListUserNotifications", "Notifications.MarkNotificationRead", "Notifications.DismissNotification", "Notifications.MarkAllNotificationsRead",
                 "Core.ListDepartments", "Core.GetDepartmentById", "Core.ListEmployees", "Core.GetEmployee360Profile",
                 "Access.ListServices", "Access.GetServiceById", "Access.ListServiceAccounts", "Access.GetServiceAccountById",
@@ -74,6 +77,7 @@ public static class RoleCatalog
             "Manages audit trails, safe restore, section visibility, outbox DLQ replay, and migration control plane.",
             [
                 "Reporting.GetWorkspaceOverview", "Reporting.ExecuteAuthorizedRankedSearch",
+                "Reporting.AnalyzeCrmItineraries", "Reporting.AnalyzeCrmActivityLogs",
                 "Notifications.ListUserNotifications", "Notifications.MarkNotificationRead", "Notifications.DismissNotification", "Notifications.MarkAllNotificationsRead",
                 "Notifications.ListNotificationRules", "Notifications.UpsertNotificationRule", "Notifications.DispatchEventNotification", "Notifications.EvaluateFutureDueNotifications",
                 "Governance.SearchAuditEvents", "Governance.GetAuditEventById", "Governance.CompareRecordVersionDiff", "Governance.SafeRestoreRecordFields",

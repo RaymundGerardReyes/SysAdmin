@@ -46,7 +46,8 @@ async function proxyToBackend(request: NextRequest, pathSegments: string[]): Pro
   if (
     routeKeyPreview.startsWith('v1/access/credential-releases/') &&
     routeKeyPreview.endsWith('/redeem') ||
-    routeKeyPreview.startsWith('v1/reporting/exports/files/')
+    routeKeyPreview.startsWith('v1/reporting/exports/files/') ||
+    routeKeyPreview.startsWith('v1/reporting/crm/')
   ) {
     responseHeaders.set('cache-control', 'no-store, no-cache, must-revalidate');
     responseHeaders.set('pragma', 'no-cache');

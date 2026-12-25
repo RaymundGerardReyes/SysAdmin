@@ -5472,6 +5472,204 @@
         }
       }
     },
+    "/api/v1/reporting/crm/upcoming-itineraries/analyze": {
+      "post": {
+        "tags": [
+          "Reporting.CrmIntelligence"
+        ],
+        "operationId": "AnalyzeUpcomingItineraries",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalyzeUpcomingItinerariesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpcomingItinerariesReportDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized (ProblemDetails)"
+          }
+        }
+      }
+    },
+    "/api/v1/reporting/crm/upcoming-itineraries/export": {
+      "post": {
+        "tags": [
+          "Reporting.CrmIntelligence"
+        ],
+        "operationId": "ExportUpcomingItineraries",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportUpcomingItinerariesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized (ProblemDetails)"
+          }
+        }
+      }
+    },
+    "/api/v1/reporting/crm/activity-logs/analyze": {
+      "post": {
+        "tags": [
+          "Reporting.CrmIntelligence"
+        ],
+        "operationId": "AnalyzeCrmActivityLogs",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalyzeCrmActivityLogsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrmActivityReportDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized (ProblemDetails)"
+          }
+        }
+      }
+    },
+    "/api/v1/reporting/crm/activity-logs/export": {
+      "post": {
+        "tags": [
+          "Reporting.CrmIntelligence"
+        ],
+        "operationId": "ExportCrmActivityLogs",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportCrmActivityLogsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized (ProblemDetails)"
+          }
+        }
+      }
+    },
     "/api/v1/migration/contracts": {
       "get": {
         "tags": [
@@ -6502,6 +6700,113 @@
   },
   "components": {
     "schemas": {
+      "AnalyzeCrmActivityLogsRequest": {
+        "required": [
+          "auditFileName",
+          "auditFileBase64",
+          "activityStart",
+          "activityDays",
+          "planningStart",
+          "planningEnd"
+        ],
+        "type": "object",
+        "properties": {
+          "auditFileName": {
+            "type": "string"
+          },
+          "auditFileBase64": {
+            "type": "string"
+          },
+          "activityStart": {
+            "type": "string",
+            "format": "date"
+          },
+          "activityDays": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "planningStart": {
+            "type": "string",
+            "format": "date"
+          },
+          "planningEnd": {
+            "type": "string",
+            "format": "date"
+          },
+          "lowThreshold": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 2
+          },
+          "scheduleFileName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "scheduleFileBase64": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "planCompleteConfirmed": {
+            "type": "boolean",
+            "default": false
+          },
+          "excludedDoneBy": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "AnalyzeUpcomingItinerariesRequest": {
+        "required": [
+          "fileName",
+          "fileBase64",
+          "startDate",
+          "endDate"
+        ],
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string"
+          },
+          "fileBase64": {
+            "type": "string"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "excludedOwners": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "ApplicationUserCreatedDto": {
         "required": [
           "id",
@@ -7714,6 +8019,633 @@
                 "$ref": "#/components/schemas/CredentialReleaseNotificationSummaryDto"
               }
             ]
+          }
+        }
+      },
+      "CrmActivityReportDto": {
+        "required": [
+          "auditSourceLabel",
+          "scheduleSourceLabel",
+          "planProvided",
+          "planCompleteConfirmed",
+          "activityStart",
+          "activityEnd",
+          "activityDays",
+          "planningStart",
+          "planningEnd",
+          "gapStart",
+          "lowThreshold",
+          "targetStageLabel",
+          "originalAuditRows",
+          "excludedAuditRows",
+          "analyzedAuditRows",
+          "unattributedAuditRows",
+          "excludedPlanRows",
+          "peopleAnalyzedCount",
+          "periodLoggedActionsCount",
+          "periodActivityChangesCount",
+          "totalDistinctTalkKpiCount",
+          "peopleToReviewCount",
+          "actors",
+          "periodEvents",
+          "qualifiedPlans",
+          "dataChecks",
+          "generatedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "auditSourceLabel": {
+            "type": "string"
+          },
+          "scheduleSourceLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "planProvided": {
+            "type": "boolean"
+          },
+          "planCompleteConfirmed": {
+            "type": "boolean"
+          },
+          "activityStart": {
+            "type": "string",
+            "format": "date"
+          },
+          "activityEnd": {
+            "type": "string",
+            "format": "date"
+          },
+          "activityDays": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "planningStart": {
+            "type": "string",
+            "format": "date"
+          },
+          "planningEnd": {
+            "type": "string",
+            "format": "date"
+          },
+          "gapStart": {
+            "type": "string",
+            "format": "date"
+          },
+          "lowThreshold": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "targetStageLabel": {
+            "type": "string"
+          },
+          "originalAuditRows": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "excludedAuditRows": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "analyzedAuditRows": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "unattributedAuditRows": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "excludedPlanRows": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "peopleAnalyzedCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "periodLoggedActionsCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "periodActivityChangesCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "totalDistinctTalkKpiCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "peopleToReviewCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "actors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CrmActorSummaryDto"
+            }
+          },
+          "periodEvents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CrmTaggedAuditEventDto"
+            }
+          },
+          "qualifiedPlans": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CrmPlannedItemDto"
+            }
+          },
+          "dataChecks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CrmDataCheckIssueDto"
+            }
+          },
+          "generatedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CrmActorSummaryDto": {
+        "required": [
+          "personName",
+          "allSourceEvents",
+          "periodEvents",
+          "activityChanges",
+          "distinctTalkKpi",
+          "meetingEvents",
+          "callEvents",
+          "taskEvents",
+          "noteEvents",
+          "emailEvents",
+          "pipelineEvents",
+          "otherEvents",
+          "addedCount",
+          "updatedCount",
+          "deletedCount",
+          "repeatExtras",
+          "adminExportEvents",
+          "activeDatesCount",
+          "distinctRecordsCount",
+          "distinctAccountsCount",
+          "latestEditLabel",
+          "activityReviewStatus",
+          "talkKpiStatus",
+          "planningReviewStatus",
+          "plannedCount",
+          "plannedMeetings",
+          "plannedVisits",
+          "plannedCalls",
+          "plannedTasks",
+          "plannedOther",
+          "plannedDatesCount",
+          "plannedLateWindowCount",
+          "latestPlanLabel"
+        ],
+        "type": "object",
+        "properties": {
+          "personName": {
+            "type": "string"
+          },
+          "allSourceEvents": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "periodEvents": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "activityChanges": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "distinctTalkKpi": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "meetingEvents": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "callEvents": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "taskEvents": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "noteEvents": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "emailEvents": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "pipelineEvents": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "otherEvents": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "addedCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "updatedCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "deletedCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "repeatExtras": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "adminExportEvents": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "activeDatesCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "distinctRecordsCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "distinctAccountsCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "latestEditLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "activityReviewStatus": {
+            "type": "string"
+          },
+          "talkKpiStatus": {
+            "type": "string"
+          },
+          "planningReviewStatus": {
+            "type": "string"
+          },
+          "plannedCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "plannedMeetings": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "plannedVisits": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "plannedCalls": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "plannedTasks": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "plannedOther": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "plannedDatesCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "plannedLateWindowCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "latestPlanLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "CrmDataCheckIssueDto": {
+        "required": [
+          "level",
+          "source",
+          "recordNumber",
+          "field",
+          "observedValue",
+          "whatNeedsReview",
+          "suggestedNextStep"
+        ],
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "recordNumber": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "observedValue": {
+            "type": "string"
+          },
+          "whatNeedsReview": {
+            "type": "string"
+          },
+          "suggestedNextStep": {
+            "type": "string"
+          }
+        }
+      },
+      "CrmPlannedItemDto": {
+        "required": [
+          "sourceRow",
+          "owner",
+          "activityKind",
+          "subject",
+          "status",
+          "scheduledAtLabel",
+          "relatedTo",
+          "assessment"
+        ],
+        "type": "object",
+        "properties": {
+          "sourceRow": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "activityKind": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "scheduledAtLabel": {
+            "type": "string"
+          },
+          "relatedTo": {
+            "type": "string"
+          },
+          "assessment": {
+            "type": "string"
+          }
+        }
+      },
+      "CrmTaggedAuditEventDto": {
+        "required": [
+          "sourceRow",
+          "doneBy",
+          "auditedTimeLabel",
+          "action",
+          "actionGroup",
+          "module",
+          "activityGroup",
+          "recordName",
+          "relatedModule",
+          "relatedName",
+          "accountName",
+          "pipeline",
+          "isCoreActivity",
+          "isRepeatExtra",
+          "talkKpiStatus"
+        ],
+        "type": "object",
+        "properties": {
+          "sourceRow": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "doneBy": {
+            "type": "string"
+          },
+          "auditedTimeLabel": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "actionGroup": {
+            "type": "string"
+          },
+          "module": {
+            "type": "string"
+          },
+          "activityGroup": {
+            "type": "string"
+          },
+          "recordName": {
+            "type": "string"
+          },
+          "relatedModule": {
+            "type": "string"
+          },
+          "relatedName": {
+            "type": "string"
+          },
+          "accountName": {
+            "type": "string"
+          },
+          "pipeline": {
+            "type": "string"
+          },
+          "isCoreActivity": {
+            "type": "boolean"
+          },
+          "isRepeatExtra": {
+            "type": "boolean"
+          },
+          "talkKpiStatus": {
+            "type": "string"
           }
         }
       },
@@ -9190,6 +10122,89 @@
           }
         }
       },
+      "ExportCrmActivityLogsRequest": {
+        "required": [
+          "auditFileName",
+          "auditFileBase64",
+          "activityStart",
+          "activityDays",
+          "planningStart",
+          "planningEnd",
+          "format"
+        ],
+        "type": "object",
+        "properties": {
+          "auditFileName": {
+            "type": "string"
+          },
+          "auditFileBase64": {
+            "type": "string"
+          },
+          "activityStart": {
+            "type": "string",
+            "format": "date"
+          },
+          "activityDays": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "planningStart": {
+            "type": "string",
+            "format": "date"
+          },
+          "planningEnd": {
+            "type": "string",
+            "format": "date"
+          },
+          "format": {
+            "type": "string"
+          },
+          "lowThreshold": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 2
+          },
+          "scheduleFileName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "scheduleFileBase64": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "planCompleteConfirmed": {
+            "type": "boolean",
+            "default": false
+          },
+          "excludedDoneBy": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "selectedPerson": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "ExportSummarySheetRequest": {
         "required": [
           "reportKey",
@@ -9209,6 +10224,44 @@
           },
           "dryRun": {
             "type": "boolean"
+          }
+        }
+      },
+      "ExportUpcomingItinerariesRequest": {
+        "required": [
+          "fileName",
+          "fileBase64",
+          "startDate",
+          "endDate",
+          "format"
+        ],
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string"
+          },
+          "fileBase64": {
+            "type": "string"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "format": {
+            "type": "string"
+          },
+          "excludedOwners": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -12500,6 +13553,308 @@
           }
         }
       },
+      "UpcomingItinerariesReportDto": {
+        "required": [
+          "sourceLabel",
+          "startDate",
+          "endDate",
+          "windowLabel",
+          "upcomingPlansCount",
+          "taskOwnerCount",
+          "plannedDateCount",
+          "reviewItemCount",
+          "sourceSummary",
+          "ownerSections",
+          "sourceChecks",
+          "generatedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "sourceLabel": {
+            "type": "string"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "windowLabel": {
+            "type": "string"
+          },
+          "upcomingPlansCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "taskOwnerCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "plannedDateCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "reviewItemCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "sourceSummary": {
+            "$ref": "#/components/schemas/UpcomingItinerariesSourceSummaryDto"
+          },
+          "ownerSections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UpcomingItineraryOwnerSectionDto"
+            }
+          },
+          "sourceChecks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UpcomingItinerarySourceCheckDto"
+            }
+          },
+          "generatedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "UpcomingItinerariesSourceSummaryDto": {
+        "required": [
+          "totalSourceRows",
+          "includedRows",
+          "outsideWindowRows",
+          "closedRows",
+          "unknownStatusRows",
+          "invalidDateRows",
+          "blankOwnerRows",
+          "excludedOwnerRows",
+          "duplicateIdRows"
+        ],
+        "type": "object",
+        "properties": {
+          "totalSourceRows": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "includedRows": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "outsideWindowRows": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "closedRows": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "unknownStatusRows": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "invalidDateRows": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "blankOwnerRows": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "excludedOwnerRows": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "duplicateIdRows": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "UpcomingItineraryItemDto": {
+        "required": [
+          "dueDate",
+          "dueDateLabel",
+          "itineraryType",
+          "subject",
+          "relatedTo",
+          "contactName",
+          "priority",
+          "status",
+          "notes"
+        ],
+        "type": "object",
+        "properties": {
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "dueDateLabel": {
+            "type": "string"
+          },
+          "itineraryType": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "relatedTo": {
+            "type": "string"
+          },
+          "contactName": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      },
+      "UpcomingItineraryOwnerSectionDto": {
+        "required": [
+          "taskOwner",
+          "planCount",
+          "distinctDateCount",
+          "firstDate",
+          "lastDate",
+          "dateSpanLabel",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "taskOwner": {
+            "type": "string"
+          },
+          "planCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "distinctDateCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "firstDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "lastDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "dateSpanLabel": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UpcomingItineraryItemDto"
+            }
+          }
+        }
+      },
+      "UpcomingItinerarySourceCheckDto": {
+        "required": [
+          "level",
+          "sourceRow",
+          "taskOwner",
+          "checkName",
+          "sourceValueOrNote",
+          "recommendedAction"
+        ],
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "string"
+          },
+          "sourceRow": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "taskOwner": {
+            "type": "string"
+          },
+          "checkName": {
+            "type": "string"
+          },
+          "sourceValueOrNote": {
+            "type": "string"
+          },
+          "recommendedAction": {
+            "type": "string"
+          }
+        }
+      },
       "UpdateDepartmentRequest": {
         "required": [
           "name",
@@ -13187,6 +14542,9 @@
     },
     {
       "name": "Reporting.Exports"
+    },
+    {
+      "name": "Reporting.CrmIntelligence"
     },
     {
       "name": "Migration.ContractsAndQuality"

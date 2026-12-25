@@ -2,6 +2,26 @@
 
 export interface components {
   readonly schemas: {
+    readonly "AnalyzeCrmActivityLogsRequest": {
+      readonly "auditFileName": string;
+      readonly "auditFileBase64": string;
+      readonly "activityStart": string;
+      readonly "activityDays": unknown;
+      readonly "planningStart": string;
+      readonly "planningEnd": string;
+      readonly "lowThreshold"?: unknown;
+      readonly "scheduleFileName"?: string | null;
+      readonly "scheduleFileBase64"?: string | null;
+      readonly "planCompleteConfirmed"?: boolean;
+      readonly "excludedDoneBy"?: ReadonlyArray<string> | null;
+    };
+    readonly "AnalyzeUpcomingItinerariesRequest": {
+      readonly "fileName": string;
+      readonly "fileBase64": string;
+      readonly "startDate": string;
+      readonly "endDate": string;
+      readonly "excludedOwners"?: ReadonlyArray<string> | null;
+    };
     readonly "ApplicationUserCreatedDto": {
       readonly "id": string;
       readonly "businessId": string;
@@ -252,6 +272,106 @@ export interface components {
       readonly "revocationReason": string | null;
       readonly "canCurrentActorRedeem": boolean;
       readonly "latestChatDelivery": null | components['schemas']["CredentialReleaseNotificationSummaryDto"];
+    };
+    readonly "CrmActivityReportDto": {
+      readonly "auditSourceLabel": string;
+      readonly "scheduleSourceLabel": string | null;
+      readonly "planProvided": boolean;
+      readonly "planCompleteConfirmed": boolean;
+      readonly "activityStart": string;
+      readonly "activityEnd": string;
+      readonly "activityDays": unknown;
+      readonly "planningStart": string;
+      readonly "planningEnd": string;
+      readonly "gapStart": string;
+      readonly "lowThreshold": unknown;
+      readonly "targetStageLabel": string;
+      readonly "originalAuditRows": unknown;
+      readonly "excludedAuditRows": unknown;
+      readonly "analyzedAuditRows": unknown;
+      readonly "unattributedAuditRows": unknown;
+      readonly "excludedPlanRows": unknown;
+      readonly "peopleAnalyzedCount": unknown;
+      readonly "periodLoggedActionsCount": unknown;
+      readonly "periodActivityChangesCount": unknown;
+      readonly "totalDistinctTalkKpiCount": unknown;
+      readonly "peopleToReviewCount": unknown;
+      readonly "actors": ReadonlyArray<components['schemas']["CrmActorSummaryDto"]>;
+      readonly "periodEvents": ReadonlyArray<components['schemas']["CrmTaggedAuditEventDto"]>;
+      readonly "qualifiedPlans": ReadonlyArray<components['schemas']["CrmPlannedItemDto"]>;
+      readonly "dataChecks": ReadonlyArray<components['schemas']["CrmDataCheckIssueDto"]>;
+      readonly "generatedAtUtc": string;
+    };
+    readonly "CrmActorSummaryDto": {
+      readonly "personName": string;
+      readonly "allSourceEvents": unknown;
+      readonly "periodEvents": unknown;
+      readonly "activityChanges": unknown;
+      readonly "distinctTalkKpi": unknown;
+      readonly "meetingEvents": unknown;
+      readonly "callEvents": unknown;
+      readonly "taskEvents": unknown;
+      readonly "noteEvents": unknown;
+      readonly "emailEvents": unknown;
+      readonly "pipelineEvents": unknown;
+      readonly "otherEvents": unknown;
+      readonly "addedCount": unknown;
+      readonly "updatedCount": unknown;
+      readonly "deletedCount": unknown;
+      readonly "repeatExtras": unknown;
+      readonly "adminExportEvents": unknown;
+      readonly "activeDatesCount": unknown;
+      readonly "distinctRecordsCount": unknown;
+      readonly "distinctAccountsCount": unknown;
+      readonly "latestEditLabel": string | null;
+      readonly "activityReviewStatus": string;
+      readonly "talkKpiStatus": string;
+      readonly "planningReviewStatus": string;
+      readonly "plannedCount": unknown;
+      readonly "plannedMeetings": unknown;
+      readonly "plannedVisits": unknown;
+      readonly "plannedCalls": unknown;
+      readonly "plannedTasks": unknown;
+      readonly "plannedOther": unknown;
+      readonly "plannedDatesCount": unknown;
+      readonly "plannedLateWindowCount": unknown;
+      readonly "latestPlanLabel": string | null;
+    };
+    readonly "CrmDataCheckIssueDto": {
+      readonly "level": string;
+      readonly "source": string;
+      readonly "recordNumber": string;
+      readonly "field": string;
+      readonly "observedValue": string;
+      readonly "whatNeedsReview": string;
+      readonly "suggestedNextStep": string;
+    };
+    readonly "CrmPlannedItemDto": {
+      readonly "sourceRow": unknown;
+      readonly "owner": string;
+      readonly "activityKind": string;
+      readonly "subject": string;
+      readonly "status": string;
+      readonly "scheduledAtLabel": string;
+      readonly "relatedTo": string;
+      readonly "assessment": string;
+    };
+    readonly "CrmTaggedAuditEventDto": {
+      readonly "sourceRow": unknown;
+      readonly "doneBy": string;
+      readonly "auditedTimeLabel": string;
+      readonly "action": string;
+      readonly "actionGroup": string;
+      readonly "module": string;
+      readonly "activityGroup": string;
+      readonly "recordName": string;
+      readonly "relatedModule": string;
+      readonly "relatedName": string;
+      readonly "accountName": string;
+      readonly "pipeline": string;
+      readonly "isCoreActivity": boolean;
+      readonly "isRepeatExtra": boolean;
+      readonly "talkKpiStatus": string;
     };
     readonly "CurrentSessionDetails": {
       readonly "sessionId": string;
@@ -545,10 +665,33 @@ export interface components {
       readonly "skippedEmptyCount": unknown;
       readonly "provenanceSample": ReadonlyArray<components['schemas']["ProvenanceInputDto"]> | null;
     };
+    readonly "ExportCrmActivityLogsRequest": {
+      readonly "auditFileName": string;
+      readonly "auditFileBase64": string;
+      readonly "activityStart": string;
+      readonly "activityDays": unknown;
+      readonly "planningStart": string;
+      readonly "planningEnd": string;
+      readonly "format": string;
+      readonly "lowThreshold"?: unknown;
+      readonly "scheduleFileName"?: string | null;
+      readonly "scheduleFileBase64"?: string | null;
+      readonly "planCompleteConfirmed"?: boolean;
+      readonly "excludedDoneBy"?: ReadonlyArray<string> | null;
+      readonly "selectedPerson"?: string | null;
+    };
     readonly "ExportSummarySheetRequest": {
       readonly "reportKey": string;
       readonly "targetSpreadsheetId": string | null;
       readonly "dryRun": boolean;
+    };
+    readonly "ExportUpcomingItinerariesRequest": {
+      readonly "fileName": string;
+      readonly "fileBase64": string;
+      readonly "startDate": string;
+      readonly "endDate": string;
+      readonly "format": string;
+      readonly "excludedOwners"?: ReadonlyArray<string> | null;
     };
     readonly "ExternalAccountStatus": number;
     readonly "ExternalAccountStatusUpdatedDto": {
@@ -1213,6 +1356,59 @@ export interface components {
       readonly "mode": string;
       readonly "spreadsheetId": string | null;
       readonly "inlineEntries": ReadonlyArray<components['schemas']["LoginRegistrySheetEntry"]> | null;
+    };
+    readonly "UpcomingItinerariesReportDto": {
+      readonly "sourceLabel": string;
+      readonly "startDate": string;
+      readonly "endDate": string;
+      readonly "windowLabel": string;
+      readonly "upcomingPlansCount": unknown;
+      readonly "taskOwnerCount": unknown;
+      readonly "plannedDateCount": unknown;
+      readonly "reviewItemCount": unknown;
+      readonly "sourceSummary": components['schemas']["UpcomingItinerariesSourceSummaryDto"];
+      readonly "ownerSections": ReadonlyArray<components['schemas']["UpcomingItineraryOwnerSectionDto"]>;
+      readonly "sourceChecks": ReadonlyArray<components['schemas']["UpcomingItinerarySourceCheckDto"]>;
+      readonly "generatedAtUtc": string;
+    };
+    readonly "UpcomingItinerariesSourceSummaryDto": {
+      readonly "totalSourceRows": unknown;
+      readonly "includedRows": unknown;
+      readonly "outsideWindowRows": unknown;
+      readonly "closedRows": unknown;
+      readonly "unknownStatusRows": unknown;
+      readonly "invalidDateRows": unknown;
+      readonly "blankOwnerRows": unknown;
+      readonly "excludedOwnerRows": unknown;
+      readonly "duplicateIdRows": unknown;
+    };
+    readonly "UpcomingItineraryItemDto": {
+      readonly "dueDate": string;
+      readonly "dueDateLabel": string;
+      readonly "itineraryType": string;
+      readonly "subject": string;
+      readonly "relatedTo": string;
+      readonly "contactName": string;
+      readonly "priority": string;
+      readonly "status": string;
+      readonly "notes": string;
+    };
+    readonly "UpcomingItineraryOwnerSectionDto": {
+      readonly "taskOwner": string;
+      readonly "planCount": unknown;
+      readonly "distinctDateCount": unknown;
+      readonly "firstDate": string;
+      readonly "lastDate": string;
+      readonly "dateSpanLabel": string;
+      readonly "items": ReadonlyArray<components['schemas']["UpcomingItineraryItemDto"]>;
+    };
+    readonly "UpcomingItinerarySourceCheckDto": {
+      readonly "level": string;
+      readonly "sourceRow": unknown;
+      readonly "taskOwner": string;
+      readonly "checkName": string;
+      readonly "sourceValueOrNote": string;
+      readonly "recommendedAction": string;
     };
     readonly "UpdateDepartmentRequest": {
       readonly "name": string;
@@ -2017,6 +2213,34 @@ export interface paths {
       readonly operationId: "MarkNotificationRead";
       readonly requestBody: components['schemas']["MarkReadRequest"];
       readonly response: components['schemas']["NotificationReadDto"];
+    };
+  };
+  readonly "/api/v1/reporting/crm/activity-logs/analyze": {
+    readonly post: {
+      readonly operationId: "AnalyzeCrmActivityLogs";
+      readonly requestBody: components['schemas']["AnalyzeCrmActivityLogsRequest"];
+      readonly response: components['schemas']["CrmActivityReportDto"];
+    };
+  };
+  readonly "/api/v1/reporting/crm/activity-logs/export": {
+    readonly post: {
+      readonly operationId: "ExportCrmActivityLogs";
+      readonly requestBody: components['schemas']["ExportCrmActivityLogsRequest"];
+      readonly response: unknown;
+    };
+  };
+  readonly "/api/v1/reporting/crm/upcoming-itineraries/analyze": {
+    readonly post: {
+      readonly operationId: "AnalyzeUpcomingItineraries";
+      readonly requestBody: components['schemas']["AnalyzeUpcomingItinerariesRequest"];
+      readonly response: components['schemas']["UpcomingItinerariesReportDto"];
+    };
+  };
+  readonly "/api/v1/reporting/crm/upcoming-itineraries/export": {
+    readonly post: {
+      readonly operationId: "ExportUpcomingItineraries";
+      readonly requestBody: components['schemas']["ExportUpcomingItinerariesRequest"];
+      readonly response: unknown;
     };
   };
   readonly "/api/v1/reporting/exports/files/{reportKey}": {
