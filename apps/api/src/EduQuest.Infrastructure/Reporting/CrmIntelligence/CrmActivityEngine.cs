@@ -38,6 +38,8 @@ internal static class CrmActivityEngine
         var planSpanDays = input.PlanningEnd.DayNumber - input.PlanningStart.DayNumber + 1;
         var gapStart = input.PlanningStart.AddDays(planSpanDays / 2);
         var excludedActors = CrmTextAndDateRules.BuildExcludedSet(configuredExclusions, input.ExcludedDoneBy);
+        var includedAllowlist = CrmActorFilterHelper.BuildIncludedSet(input.IncludedDoneBy);
+        var discoveredCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 
         var issues = new List<CrmDataCheckIssueDto>();
         var rawIncluded = new List<(int SourceRow, string[] Fields, DateTime? Stamp, bool InPeriod)>();
@@ -58,7 +60,12 @@ internal static class CrmActivityEngine
             }
 
             var normDoneBy = CrmTextAndDateRules.NormalizePersonName(fields[0]);
-            if (normDoneBy.Length > 0 && excludedActors.Contains(normDoneBy))
+            if (normDoneBy.Length > 0)
+            {
+                discoveredCounts[normDoneBy] = discoveredCounts.GetValueOrDefault(normDoneBy) + 1;
+            }
+
+            if (CrmActorFilterHelper.IsExcluded(normDoneBy, excludedActors, includedAllowlist))
             {
                 excludedAuditRows++;
                 continue;
@@ -151,6 +158,9 @@ internal static class CrmActivityEngine
         var unattributed = actorsByKey.TryGetValue("blank|", out var blankActor) ? blankActor.AllSourceEvents : 0;
         var sortedEvents = periodEvents.OrderByDescending(e => e.Stamp).Select(e => e.Dto).ToArray();
 
+        var discoveredActors = CrmActorFilterHelper.BuildDiscoveredRoster(
+            discoveredCounts, excludedActors, includedAllowlist, input.ActorPurposes, "Talk KPI Review");
+
         return new CrmActivityReportDto(
             AuditSourceLabel: auditSheet.SourceLabel,
             ScheduleSourceLabel: scheduleLabel,
@@ -178,7 +188,8 @@ internal static class CrmActivityEngine
             PeriodEvents: sortedEvents,
             QualifiedPlans: qualifiedPlans,
             DataChecks: issues,
-            GeneratedAtUtc: utcNow);
+            GeneratedAtUtc: utcNow,
+            DiscoveredActors: discoveredActors);
     }
 
     private static bool TryMatchAuditHeaders(IReadOnlyList<IReadOnlyList<string>> rows, out int headerIdx, out int[] cols)

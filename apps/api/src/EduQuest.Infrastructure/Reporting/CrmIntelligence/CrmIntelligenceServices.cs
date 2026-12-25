@@ -6,7 +6,8 @@ namespace EduQuest.Infrastructure.Reporting.CrmIntelligence;
 
 public sealed class CrmItineraryService(
     IOptions<CrmIntelligenceOptions> options,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider,
+    CrmDirectoryMatcher? directoryMatcher = null)
     : ICrmItineraryService
 {
     public Result<UpcomingItinerariesReportDto> Analyze(UpcomingItinerariesInput input)
@@ -17,6 +18,14 @@ public sealed class CrmItineraryService(
             opts.ExcludedActors,
             timeProvider.GetUtcNow(),
             Math.Max(1_000, opts.MaxRows));
+    }
+
+    public async Task<Result<UpcomingItinerariesReportDto>> AnalyzeAsync(UpcomingItinerariesInput input, CancellationToken ct)
+    {
+        var result = Analyze(input);
+        if (result.IsFailure || directoryMatcher is null) return result;
+        var enriched = await directoryMatcher.EnrichActorsAsync(result.Value.DiscoveredActors, ct);
+        return result.Value with { DiscoveredActors = enriched };
     }
 
     public Result<ReportFileDto> Export(UpcomingItinerariesInput input, CrmBinaryExportFormat format)
@@ -39,14 +48,20 @@ public sealed class CrmItineraryService(
                 ContentType: "application/pdf",
                 Content: UpcomingItinerariesPdfRenderer.Render(report),
                 PrimaryRowCount: report.UpcomingPlansCount),
-            _ => Error.Validation("CRM_EXPORT_FORMAT_INVALID", "Supported export formats are xlsx and pdf.")
+            CrmBinaryExportFormat.Csv => new ReportFileDto(
+                FileName: $"EduQuest_Upcoming_Itineraries_{safeWindow}.csv",
+                ContentType: "text/csv; charset=utf-8",
+                Content: CrmCsvRenderer.RenderItineraries(report),
+                PrimaryRowCount: report.UpcomingPlansCount),
+            _ => Error.Validation("CRM_EXPORT_FORMAT_INVALID", "Supported export formats are xlsx, csv, and pdf.")
         };
     }
 }
 
 public sealed class CrmActivityService(
     IOptions<CrmIntelligenceOptions> options,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider,
+    CrmDirectoryMatcher? directoryMatcher = null)
     : ICrmActivityService
 {
     public Result<CrmActivityReportDto> Analyze(CrmActivityAnalysisInput input)
@@ -57,6 +72,14 @@ public sealed class CrmActivityService(
             opts.ExcludedActors,
             timeProvider.GetUtcNow(),
             Math.Max(1_000, opts.MaxRows));
+    }
+
+    public async Task<Result<CrmActivityReportDto>> AnalyzeAsync(CrmActivityAnalysisInput input, CancellationToken ct)
+    {
+        var result = Analyze(input);
+        if (result.IsFailure || directoryMatcher is null) return result;
+        var enriched = await directoryMatcher.EnrichActorsAsync(result.Value.DiscoveredActors, ct);
+        return result.Value with { DiscoveredActors = enriched };
     }
 
     public Result<ReportFileDto> Export(CrmActivityAnalysisInput input, CrmBinaryExportFormat format)
@@ -88,7 +111,12 @@ public sealed class CrmActivityService(
                 ContentType: "application/pdf",
                 Content: CrmActivityPdfRenderer.Render(report, input.SelectedPerson),
                 PrimaryRowCount: report.PeriodLoggedActionsCount),
-            _ => Error.Validation("CRM_EXPORT_FORMAT_INVALID", "Supported export formats are xlsx and pdf.")
+            CrmBinaryExportFormat.Csv => new ReportFileDto(
+                FileName: $"EduQuest_Activity_Summary{personSlug}_{safeWindow}.csv",
+                ContentType: "text/csv; charset=utf-8",
+                Content: CrmCsvRenderer.RenderActivitySummary(report),
+                PrimaryRowCount: report.Actors.Count),
+            _ => Error.Validation("CRM_EXPORT_FORMAT_INVALID", "Supported export formats are xlsx, csv, and pdf.")
         };
     }
 

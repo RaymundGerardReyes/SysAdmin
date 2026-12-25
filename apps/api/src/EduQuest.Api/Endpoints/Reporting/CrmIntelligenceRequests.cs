@@ -5,7 +5,9 @@ public sealed record AnalyzeUpcomingItinerariesRequest(
     string FileBase64,
     DateOnly StartDate,
     DateOnly EndDate,
-    IReadOnlyList<string>? ExcludedOwners = null);
+    IReadOnlyList<string>? ExcludedOwners = null,
+    IReadOnlyList<string>? IncludedOwners = null,
+    IReadOnlyDictionary<string, string>? ActorPurposes = null);
 
 public sealed record ExportUpcomingItinerariesRequest(
     string FileName,
@@ -13,7 +15,9 @@ public sealed record ExportUpcomingItinerariesRequest(
     DateOnly StartDate,
     DateOnly EndDate,
     string Format,
-    IReadOnlyList<string>? ExcludedOwners = null);
+    IReadOnlyList<string>? ExcludedOwners = null,
+    IReadOnlyList<string>? IncludedOwners = null,
+    IReadOnlyDictionary<string, string>? ActorPurposes = null);
 
 public sealed record AnalyzeCrmActivityLogsRequest(
     string AuditFileName,
@@ -26,7 +30,9 @@ public sealed record AnalyzeCrmActivityLogsRequest(
     string? ScheduleFileName = null,
     string? ScheduleFileBase64 = null,
     bool PlanCompleteConfirmed = false,
-    IReadOnlyList<string>? ExcludedDoneBy = null);
+    IReadOnlyList<string>? ExcludedDoneBy = null,
+    IReadOnlyList<string>? IncludedDoneBy = null,
+    IReadOnlyDictionary<string, string>? ActorPurposes = null);
 
 public sealed record ExportCrmActivityLogsRequest(
     string AuditFileName,
@@ -41,4 +47,6 @@ public sealed record ExportCrmActivityLogsRequest(
     string? ScheduleFileBase64 = null,
     bool PlanCompleteConfirmed = false,
     IReadOnlyList<string>? ExcludedDoneBy = null,
-    string? SelectedPerson = null);
+    string? SelectedPerson = null,
+    IReadOnlyList<string>? IncludedDoneBy = null,
+    IReadOnlyDictionary<string, string>? ActorPurposes = null);

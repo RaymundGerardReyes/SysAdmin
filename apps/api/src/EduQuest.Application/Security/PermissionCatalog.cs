@@ -118,8 +118,11 @@ public static class PermissionCatalog
         new("Reporting.GetWorkspaceOverview", "Reporting", "View workspace overview KPI dashboard."),
         new("Reporting.ExportSummarySheet", "Reporting", "Export a reporting summary dataset to Google Sheets."),
         new("Reporting.ExportReportFiles", "Reporting", "Preview and download operational reports in XLSX, CSV, PDF, and DOCX formats."),
-        new("Reporting.AnalyzeCrmItineraries", "Reporting", "Analyze and export Bigin/CRM Upcoming Itineraries in XLSX and A3 PDF formats."),
+        new("Reporting.AnalyzeCrmItineraries", "Reporting", "Analyze and export Bigin/CRM Upcoming Itineraries in XLSX, CSV, and A3 PDF formats."),
         new("Reporting.AnalyzeCrmActivityLogs", "Reporting", "Analyze and export Bigin/CRM Activity Intelligence and Call/Talk KPI reports."),
+        new("Reporting.ForwardCrmReportToChat", "Reporting", "Forward filtered CRM Intelligence reports directly to Google Chat spaces or direct messages."),
+        new("Reporting.ManageCrmAutoSendSchedules", "Reporting", "Create, pause, resume, and run automated time-frame CRM Intelligence auto-send schedules."),
+        new("Reporting.ViewSharedCrmReport", "Reporting", "View and download an email-authorized shared CRM Intelligence report."),
 
         // Migration — Existing v1.2.0 + Wave C
         new("Migration.ListContractStatuses", "Migration", "List workbook schema contract statuses."),

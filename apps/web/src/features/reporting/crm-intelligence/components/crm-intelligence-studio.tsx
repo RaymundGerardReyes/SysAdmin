@@ -3,9 +3,10 @@
 import { useState } from 'react';
 import { cn } from '@/lib/utils/cn';
 import { ActivityIntelligencePanel } from './activity-intelligence-panel';
+import { CrmAutoSendSchedulesPanel } from './crm-autosend-schedules-panel';
 import { UpcomingItinerariesPanel } from './upcoming-itineraries-panel';
 
-type StudioTab = 'itineraries' | 'activity';
+type StudioTab = 'itineraries' | 'activity' | 'schedules';
 
 export function CrmIntelligenceStudio() {
   const [activeTab, setActiveTab] = useState<StudioTab>('itineraries');
@@ -14,12 +15,17 @@ export function CrmIntelligenceStudio() {
     {
       id: 'itineraries',
       label: 'Upcoming Itineraries',
-      subtitle: 'Bigin Tasks -> A-Z Owner Planning View + One-Sheet XLSX / A3 PDF'
+      subtitle: 'Bigin Tasks -> Per-User Filter + XLSX/CSV/PDF + Google Chat Forward'
     },
     {
       id: 'activity',
       label: 'Activity Intelligence & Talk KPI',
-      subtitle: 'Audit Logs + Schedule -> 15m Burst KPI + Multi-Sheet XLSX / Person PDF'
+      subtitle: 'Audit + Schedule -> 15m Burst KPI + Per-User Filter + Google Chat Forward'
+    },
+    {
+      id: 'schedules',
+      label: 'Auto-Send Schedules & Deliveries',
+      subtitle: 'IANA Time-Frame Automations + Email View-Control Audit Log'
     }
   ];
 
@@ -57,22 +63,14 @@ export function CrmIntelligenceStudio() {
         })}
       </div>
 
-      <div
-        id="crm-panel-itineraries"
-        role="tabpanel"
-        aria-labelledby="crm-tab-itineraries"
-        hidden={activeTab !== 'itineraries'}
-      >
+      <div id="crm-panel-itineraries" role="tabpanel" aria-labelledby="crm-tab-itineraries" hidden={activeTab !== 'itineraries'}>
         {activeTab === 'itineraries' ? <UpcomingItinerariesPanel /> : null}
       </div>
-
-      <div
-        id="crm-panel-activity"
-        role="tabpanel"
-        aria-labelledby="crm-tab-activity"
-        hidden={activeTab !== 'activity'}
-      >
+      <div id="crm-panel-activity" role="tabpanel" aria-labelledby="crm-tab-activity" hidden={activeTab !== 'activity'}>
         {activeTab === 'activity' ? <ActivityIntelligencePanel /> : null}
+      </div>
+      <div id="crm-panel-schedules" role="tabpanel" aria-labelledby="crm-tab-schedules" hidden={activeTab !== 'schedules'}>
+        {activeTab === 'schedules' ? <CrmAutoSendSchedulesPanel /> : null}
       </div>
     </div>
   );

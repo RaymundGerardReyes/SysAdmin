@@ -30,7 +30,8 @@ public sealed class ServerAuthorizationService(
         "Integrations.ListGoogleChatSpaces",
         "Integrations.ListGoogleChatMessages",
         "Integrations.SendGoogleChatMessage",
-        "Integrations.MarkGoogleChatSpaceRead"
+        "Integrations.MarkGoogleChatSpaceRead",
+        "Reporting.ViewSharedCrmReport"
     };
 
     public async Task<AuthorizationDecision> AuthorizeAsync(AuthorizationRequest request, CancellationToken ct)

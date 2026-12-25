@@ -1,4 +1,23 @@
-export type CrmBinaryFormat = 'xlsx' | 'pdf';
+export type CrmBinaryFormat = 'xlsx' | 'csv' | 'pdf';
+export type CrmReportKind = 'UpcomingItineraries' | 'ActivityLogs';
+export type CrmScheduleSourceKind = 'StagedFile' | 'GoogleSheet';
+export type CrmDeliveryVisibilityMode =
+  | 'RestrictedPortalVaultLink'
+  | 'DirectMessagePerAuthorizedEmail'
+  | 'DirectSpaceAttachmentWithMembershipAudit';
+export type CrmScheduleCadence = 'Once' | 'Daily' | 'Weekly' | 'Monthly';
+
+export interface CrmDiscoveredActor {
+  readonly crmName: string;
+  readonly isIncluded: boolean;
+  readonly purposeTag: string;
+  readonly matchedEmployeeId: string | null;
+  readonly employeeBusinessId: string | null;
+  readonly matchedWorkEmail: string | null;
+  readonly departmentName: string | null;
+  readonly hasGoogleChatIdentity: boolean;
+  readonly metricCount: number;
+}
 
 export interface UpcomingItinerariesSourceSummary {
   readonly totalSourceRows: number;
@@ -35,7 +54,7 @@ export interface UpcomingItineraryOwnerSection {
 }
 
 export interface UpcomingItinerarySourceCheck {
-  readonly severity: string;
+  readonly level: string;
   readonly sourceRow: number;
   readonly taskOwner: string;
   readonly checkName: string;
@@ -56,6 +75,7 @@ export interface UpcomingItinerariesReport {
   readonly ownerSections: readonly UpcomingItineraryOwnerSection[];
   readonly sourceChecks: readonly UpcomingItinerarySourceCheck[];
   readonly generatedAtUtc: string;
+  readonly discoveredActors: readonly CrmDiscoveredActor[];
 }
 
 export interface CrmActorSummary {
@@ -98,9 +118,9 @@ export interface CrmTaggedAuditEvent {
   readonly sourceRow: number;
   readonly doneBy: string;
   readonly auditedTimeLabel: string;
-  readonly rawAction: string;
+  readonly action: string;
   readonly actionGroup: string;
-  readonly rawModule: string;
+  readonly module: string;
   readonly activityGroup: string;
   readonly recordName: string;
   readonly relatedModule: string;
@@ -108,28 +128,29 @@ export interface CrmTaggedAuditEvent {
   readonly accountName: string;
   readonly pipeline: string;
   readonly isCoreActivity: boolean;
-  readonly isRepeatedExact: boolean;
+  readonly isRepeatExtra: boolean;
   readonly talkKpiStatus: string;
 }
 
 export interface CrmPlannedItem {
   readonly sourceRow: number;
   readonly owner: string;
-  readonly planKind: string;
-  readonly dueDateLabel: string;
+  readonly activityKind: string;
   readonly subject: string;
   readonly status: string;
+  readonly scheduledAtLabel: string;
+  readonly relatedTo: string;
   readonly assessment: string;
 }
 
 export interface CrmDataCheckIssue {
-  readonly severity: string;
+  readonly level: string;
   readonly source: string;
-  readonly sourceRow: string;
-  readonly fieldName: string;
+  readonly recordNumber: string;
+  readonly field: string;
   readonly observedValue: string;
-  readonly issue: string;
-  readonly handling: string;
+  readonly whatNeedsReview: string;
+  readonly suggestedNextStep: string;
 }
 
 export interface CrmActivityReport {
@@ -160,4 +181,5 @@ export interface CrmActivityReport {
   readonly qualifiedPlans: readonly CrmPlannedItem[];
   readonly dataChecks: readonly CrmDataCheckIssue[];
   readonly generatedAtUtc: string;
+  readonly discoveredActors: readonly CrmDiscoveredActor[];
 }

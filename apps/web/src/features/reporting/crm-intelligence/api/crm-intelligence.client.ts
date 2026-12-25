@@ -12,6 +12,8 @@ export interface UpcomingItinerariesPayload {
   readonly startDate: string;
   readonly endDate: string;
   readonly excludedOwners?: readonly string[];
+  readonly includedOwners?: readonly string[];
+  readonly actorPurposes?: Record<string, string>;
 }
 
 export interface CrmActivityLogsPayload {
@@ -27,6 +29,8 @@ export interface CrmActivityLogsPayload {
   readonly planCompleteConfirmed: boolean;
   readonly excludedDoneBy?: readonly string[];
   readonly selectedPerson?: string | null;
+  readonly includedDoneBy?: readonly string[];
+  readonly actorPurposes?: Record<string, string>;
 }
 
 export function parseExclusionList(raw: string): string[] {
