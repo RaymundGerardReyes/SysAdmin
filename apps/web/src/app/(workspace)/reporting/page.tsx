@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { serverApiFetch } from '@/lib/api/server-fetch';
 import { RankedSearchResults } from '@/features/reporting/search/components/ranked-search-results';
 import { SheetExportCard } from '@/features/reporting/exports/components/sheet-export-card';
@@ -25,7 +26,10 @@ export default async function ReportingPage({
         Authorized Ranked Search &amp; Export
       </h1>
       <p style={{ color: 'var(--text-muted)', marginBlockEnd: '1rem' }}>
-        Authorization-first PostgreSQL FTS + trigram ranking with hidden heading suppression and outbox-isolated Google Sheets export.
+        Authorization-first PostgreSQL FTS + trigram ranking with hidden heading suppression and outbox-isolated Google Sheets export.{' '}
+        <Link href="/reporting/crm-intelligence" style={{ fontWeight: 600, color: 'var(--brand-accent)' }}>
+          Open CRM Intelligence Studio →
+        </Link>
       </p>
 
       <search aria-label="Workspace ranked search" style={{ marginBlockEnd: '1.25rem' }}>

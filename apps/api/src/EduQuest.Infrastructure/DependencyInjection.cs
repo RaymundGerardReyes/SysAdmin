@@ -1,5 +1,6 @@
 using EduQuest.Application.Abstractions.Reporting;
 using EduQuest.Infrastructure.Reporting;
+using EduQuest.Infrastructure.Reporting.CrmIntelligence;
 using EduQuest.Infrastructure.Reporting.Renderers;
 using EduQuest.Application.Abstractions.Integrations;
 using EduQuest.Application.Abstractions.Notifications;
@@ -75,6 +76,8 @@ public static class DependencyInjection
             configuration.GetSection(GoogleChatInboxOptions.SectionName));
         services.Configure<OperationalRetentionOptions>(
             configuration.GetSection(OperationalRetentionOptions.SectionName));
+        services.Configure<CrmIntelligenceOptions>(
+            configuration.GetSection(CrmIntelligenceOptions.SectionName));
         services.AddHttpClient("GoogleChatOAuth", client =>
         {
             client.Timeout = TimeSpan.FromSeconds(10);
@@ -98,6 +101,8 @@ public static class DependencyInjection
         services.AddSingleton<IReportFormatRenderer, PdfReportRenderer>();
         services.AddSingleton<IReportFormatRenderer, DocxReportRenderer>();
         services.AddScoped<IReportExportService, ReportExportService>();
+        services.AddScoped<ICrmItineraryService, CrmItineraryService>();
+        services.AddScoped<ICrmActivityService, CrmActivityService>();
         services.AddHttpClient<IGoogleChatNotificationClient, GoogleChatNotificationClient>((sp, client) =>
         {
             var chatOptions = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<GoogleChatOptions>>().Value;

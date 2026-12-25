@@ -6,6 +6,24 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [1.18.0] - 2026-12-25
+
+### Added
+- **CRM Intelligence Studio (Upcoming Itineraries v2.6 + Activity Intelligence / Talk KPI v7.14):** Migrated both legacy Excel VBA reporting workflows into server-authorized `.NET 10` Clean Architecture endpoints (`POST /api/v1/reporting/crm/upcoming-itineraries/analyze`, `/upcoming-itineraries/export`, `/activity-logs/analyze`, `/activity-logs/export`) and a dedicated Next.js workspace studio (`/reporting/crm-intelligence`).
+- **RBAC Permissions & Role Mapping:** Added `Reporting.AnalyzeCrmItineraries` and `Reporting.AnalyzeCrmActivityLogs` to `PermissionCatalog`, mapped them to `HRADMIN`, `FINANCE`, `AUDITOR`, and `GOVERNANCEADMIN` in `RoleCatalog` (`ADMIN` retains `*`), and seeded local PostgreSQL via `--seed-bootstrap`.
+- **Upcoming Itineraries Engine & Branded Exporters:** Added `UpcomingItinerariesEngine`, `UpcomingItinerariesClassifier`, `UpcomingItinerariesXlsxRenderer` (one-sheet `"Upcoming Itineraries"` workbook using the EduQuest Purple/Gold palette), and `UpcomingItinerariesPdfRenderer` (readability-first A3 Landscape PDF) with pre-metric configurable owner exclusions, internal-only `Task Id` duplicate detection, A–Z Task Owner grouping, and earliest-to-latest `DueDate` sorting.
+- **Activity Intelligence & Talk KPI Engine:** Added `CrmActivityEngine`, `CrmActivityActorBuilder`, `TalkKpiBurstClassifier` (Call/Event `Added` credit, standalone `Visit` in `Record Name` for `Added`/`Updated`, Clarence school-visit alias consolidation, 15-minute rolling burst deduplication, and `2026-10-12` / `2026-11-11` policy target stage labeling), `CrmActivityScheduleLoader`, `CrmActivityXlsxRenderer` (multi-sheet workbook plus per-actor sheets), and `CrmActivityPdfRenderer` (company-wide and `SelectedPerson` A3 Landscape PDF).
+- **Web CRM Intelligence Studio (`apps/web`):** Added `/reporting/crm-intelligence`, sidebar navigation entry (`CRM Intelligence`), link from `/reporting`, accessible WAI-ARIA tablist switching between Upcoming Itineraries and Activity Intelligence, interactive per-actor Talk KPI evidence drill-down, and one-click `.xlsx`/`.pdf` blob downloads.
+- **Automated Tests:** Added `CrmIntelligenceEngineUnitTests` (4 backend tests verifying both engines, exclusions, duplicate IDs, burst deduplication, school-visit alias consolidation, policy stages, and `.xlsx`/`.pdf` rendering) and `crm-intelligence-studio.unit.test.tsx` (2 Vitest tests).
+
+### Changed
+- Added `v1/reporting/crm/` to `no-store` cache directives in `apps/web/src/app/api/[...path]/route.ts`.
+- Exported updated OpenAPI specification (`apps/api/openapi/eduquest-api.v1.json`) and regenerated `apps/web/src/types/openapi.generated.ts` with zero drift.
+
+### Migration & Rollback Notes
+- Database Migrations: None introduced in this release. Run `dotenvx run -f .env -- dotnet run --project apps/api/src/EduQuest.Api/EduQuest.Api.csproj -- --seed-bootstrap` (or `--seed-permissions`) before or during deployment to ensure `Reporting.AnalyzeCrmItineraries` and `Reporting.AnalyzeCrmActivityLogs` exist in `identity.permissions`.
+- Rollback Target: Previous release `v1.17.1` (`983bf2c` on `main`).
+
 ## [1.17.0] - 2026-12-25
 
 ### Added
