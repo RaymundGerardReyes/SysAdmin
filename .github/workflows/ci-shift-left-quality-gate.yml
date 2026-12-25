@@ -1,0 +1,75 @@
+name: CI Shift-Left Quality Gate (API + Web + GAS)
+
+on:
+  pull_request:
+    branches: [main, SystemAdmin-Internal]
+  push:
+    branches: [main, SystemAdmin-Internal]
+
+permissions:
+  contents: read
+
+jobs:
+  dotnet-architecture-and-unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: bash scripts/enforce-max-lines-guard.sh
+      - run: dotnet restore apps/api/src/EduQuest.Api/EduQuest.Api.csproj
+      - run: dotnet restore apps/api/src/EduQuest.Migrations/EduQuest.Migrations.csproj
+      - run: dotnet restore apps/api/tests/EduQuest.Architecture.Tests/EduQuest.Architecture.Tests.csproj
+      - run: dotnet restore apps/api/tests/EduQuest.Integration.Tests/EduQuest.Integration.Tests.csproj
+      - run: dotnet build apps/api/src/EduQuest.Api/EduQuest.Api.csproj -c Release --no-restore -p:CI=true -p:SourceRevisionId=${{ github.sha }}
+      - run: dotnet build apps/api/src/EduQuest.Migrations/EduQuest.Migrations.csproj -c Release --no-restore -p:CI=true -p:SourceRevisionId=${{ github.sha }}
+      - run: dotnet build apps/api/tests/EduQuest.Architecture.Tests/EduQuest.Architecture.Tests.csproj -c Release --no-restore -p:CI=true -p:SourceRevisionId=${{ github.sha }}
+      - run: dotnet build apps/api/tests/EduQuest.Integration.Tests/EduQuest.Integration.Tests.csproj -c Release --no-restore -p:CI=true -p:SourceRevisionId=${{ github.sha }}
+      - run: dotnet test apps/api/tests/EduQuest.Architecture.Tests/EduQuest.Architecture.Tests.csproj -c Release --no-build
+      - run: dotnet test apps/api/tests/EduQuest.Integration.Tests/EduQuest.Integration.Tests.csproj -c Release --no-build --filter "FullyQualifiedName~UnitTests|FullyQualifiedName~NoticeSenderTests|FullyQualifiedName~RetentionOptionsTests"
+
+  web-typecheck-vitest-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.11.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: apps/web/pnpm-lock.yaml
+      - run: pnpm --dir apps/web install --frozen-lockfile
+      - run: pnpm --dir apps/web run check:openapi
+      - run: pnpm --dir apps/web run typecheck
+      - run: pnpm --dir apps/web run test
+      - run: pnpm --dir apps/web run build
+
+  web-playwright-e2e:
+    needs: web-typecheck-vitest-build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.11.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: apps/web/pnpm-lock.yaml
+      - run: pnpm --dir apps/web install --frozen-lockfile
+      - run: pnpm --dir apps/web exec playwright install --with-deps chromium
+      - run: pnpm --dir apps/web run build
+      - name: Run Playwright E2E & WCAG A11y suite against live Next.js server
+        run: |
+          pnpm --dir apps/web run start -- -H 127.0.0.1 -p 3000 > next-e2e.log 2>&1 &
+          NEXT_PID=$!
+          trap "kill $NEXT_PID || true" EXIT
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:3000/api/health >/dev/null; then break; fi
+            sleep 1
+          done
+          PLAYWRIGHT_BASE_URL=http://127.0.0.1:3000 pnpm --dir apps/web exec playwright test

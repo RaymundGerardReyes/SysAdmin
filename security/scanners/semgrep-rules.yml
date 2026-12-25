@@ -1,0 +1,20 @@
+rules:
+  - id: eduquest-no-raw-sql-interpolation
+    languages: [csharp]
+    severity: ERROR
+    message: Use parameterized FormattableString / EF Core parameters; never interpolate user input into SQL.
+    pattern-either:
+      - pattern: $CTX.Database.ExecuteSqlRaw($"...", ...)
+      - pattern: $CTX.Database.SqlQueryRaw<$T>($"...", ...)
+
+  - id: eduquest-no-dangerously-set-inner-html
+    languages: [typescript, tsx]
+    severity: ERROR
+    message: Avoid dangerouslySetInnerHTML in EduQuest Admin UI to preserve XSS resistance.
+    pattern: dangerouslySetInnerHTML
+
+  - id: eduquest-no-inline-secret-literals
+    languages: [csharp, typescript, javascript]
+    severity: ERROR
+    message: Do not hardcode credentials or tokens; use CredentialVaultReference / dotenvx.
+    pattern-regex: "(?i)(AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z\\-_]{35}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----)"

@@ -1,106 +1,32 @@
 <Project>
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14.0</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <AnalysisLevel>latest-recommended</AnalysisLevel>
-    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
-    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-    <NoWarn>$(NoWarn);CA1711;CA1000;CA1859;CA1707;CA1305;CA1822;CA1850;CA1861;CA1310</NoWarn>
-    <!-- Decoupled Semantic Versioning: Backend Scope -->
-    <BackendVersion Condition="'$(BackendVersion)' == ''">1.2.0</BackendVersion>
-    <Version>$(BackendVersion)</Version>
-    <AssemblyVersion>$(BackendVersion)</AssemblyVersion>
-    <FileVersion>$(BackendVersion)</FileVersion>
-    <InformationalVersion>$(BackendVersion)</InformationalVersion>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+
+    <!-- Single Source of Truth: read root VERSION file and split SemVer 2.0.0 cleanly -->
+    <_RootVersionFile>$([MSBuild]::GetPathOfFileAbove('VERSION', '$(MSBuildProjectDirectory)'))</_RootVersionFile>
+    <_RawSemVer Condition="Exists('$(_RootVersionFile)')">$([System.IO.File]::ReadAllText('$(_RootVersionFile)').Trim())</_RawSemVer>
+    <_RawSemVer Condition="'$(_RawSemVer)' == ''">0.1.0</_RawSemVer>
+
+    <!-- Strip optional +build metadata before computing VersionPrefix / VersionSuffix -->
+    <_PlusIndex>$(_RawSemVer.IndexOf('+'))</_PlusIndex>
+    <_SemVerNoMeta Condition="$(_PlusIndex) &gt;= 0">$(_RawSemVer.Substring(0, $(_PlusIndex)))</_SemVerNoMeta>
+    <_SemVerNoMeta Condition="$(_PlusIndex) &lt; 0">$(_RawSemVer)</_SemVerNoMeta>
+
+    <!-- Split MAJOR.MINOR.PATCH (VersionPrefix) from optional -prerelease (VersionSuffix) -->
+    <_DashIndex>$(_SemVerNoMeta.IndexOf('-'))</_DashIndex>
+    <VersionPrefix Condition="$(_DashIndex) &gt;= 0">$(_SemVerNoMeta.Substring(0, $(_DashIndex)))</VersionPrefix>
+    <VersionPrefix Condition="$(_DashIndex) &lt; 0">$(_SemVerNoMeta)</VersionPrefix>
+
+    <!-- Allow CI to override VersionSuffix via -p:VersionSuffix=dev.<sha>; otherwise inherit from VERSION -->
+    <VersionSuffix Condition="'$(VersionSuffix)' == '' and $(_DashIndex) &gt;= 0">$(_SemVerNoMeta.Substring($([MSBuild]::Add($(_DashIndex), 1))))</VersionSuffix>
+
+    <!-- Embed +sha.<git-commit> into AssemblyInformationalVersion without affecting SemVer precedence -->
+    <IncludeSourceRevisionInInformationalVersion>true</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
-
-  <ItemGroup>
-    <!-- Suppress transitive SQLite native binary advisory until upstream SQLitePCLRaw bundles patched SQLite -->
-    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-2m69-gcr7-jv3q" />
-    <NuGetAuditSuppress Include="GHSA-2m69-gcr7-jv3q" />
-  </ItemGroup>
-
-  <!-- Internals visibility for unit, security, integration and architecture test projects -->
-  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Pipeline.Application'">
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>Pipeline.Application.Tests</_Parameter1>
-    </AssemblyAttribute>
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>Pipeline.Security.Tests</_Parameter1>
-    </AssemblyAttribute>
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>Pipeline.Architecture.Tests</_Parameter1>
-    </AssemblyAttribute>
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>Pipeline.TestKit</_Parameter1>
-    </AssemblyAttribute>
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>DynamicProxyGenAssembly2</_Parameter1>
-    </AssemblyAttribute>
-  </ItemGroup>
-
-  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Pipeline.Infrastructure'">
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>Pipeline.Application.Tests</_Parameter1>
-    </AssemblyAttribute>
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>Pipeline.Infrastructure.Tests</_Parameter1>
-    </AssemblyAttribute>
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>Pipeline.Integration.Tests</_Parameter1>
-    </AssemblyAttribute>
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>Pipeline.Security.Tests</_Parameter1>
-    </AssemblyAttribute>
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>Pipeline.Architecture.Tests</_Parameter1>
-    </AssemblyAttribute>
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>Pipeline.Desktop.Host</_Parameter1>
-    </AssemblyAttribute>
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>Pipeline.LocalApi</_Parameter1>
-    </AssemblyAttribute>
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>Pipeline.TestKit</_Parameter1>
-    </AssemblyAttribute>
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>DynamicProxyGenAssembly2</_Parameter1>
-    </AssemblyAttribute>
-  </ItemGroup>
-
-  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Pipeline.Desktop.Host'">
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>Pipeline.Security.Tests</_Parameter1>
-    </AssemblyAttribute>
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>Pipeline.Architecture.Tests</_Parameter1>
-    </AssemblyAttribute>
-  </ItemGroup>
-
-  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Pipeline.LocalApi'">
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>Pipeline.Api.Tests</_Parameter1>
-    </AssemblyAttribute>
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>Pipeline.Security.Tests</_Parameter1>
-    </AssemblyAttribute>
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>Pipeline.Architecture.Tests</_Parameter1>
-    </AssemblyAttribute>
-  </ItemGroup>
-
-  <ItemGroup Condition="$(MSBuildProjectName.StartsWith('Integrations.'))">
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>Pipeline.Integration.Tests</_Parameter1>
-    </AssemblyAttribute>
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>Pipeline.Contract.Tests</_Parameter1>
-    </AssemblyAttribute>
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>Pipeline.Architecture.Tests</_Parameter1>
-    </AssemblyAttribute>
-  </ItemGroup>
 </Project>

@@ -1,33 +1,21 @@
-## Build and Output
+node_modules/
 bin/
 obj/
+.next/
 out/
 dist/
-build/
-.vs/
-.idea/
-.vscode/
-*.user
-*.suo
-
-## Test & Coverage
-TestResults/
 coverage/
-*.coverage
-*.opencover.xml
-.stryker-output/
+test-results/
+playwright-report/
+.env
+.env.local
+.env.*.local
+.env.keys
+.env.*.keys
+*.pem
+*.pfx
+*.zip
+google-service-account.json
 
-## Node / Frontend
-node_modules/
-.expo/
-.metro/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-## OS / Temp
-.DS_Store
-Thumbs.db
-*.tmp
-*.log
-.test_write
+# TypeScript incremental build caches
+*.tsbuildinfo

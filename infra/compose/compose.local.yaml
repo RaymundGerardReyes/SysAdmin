@@ -1,0 +1,34 @@
+name: eduquest-local
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: eduquest_dev
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${LOCAL_PG_SUPERUSER_PASSWORD:-local_dev_superuser_only}
+      EDUQUEST_MIGRATOR_PASSWORD: ${LOCAL_MIGRATOR_PASSWORD:-local_dev_migrator_only}
+      EDUQUEST_APP_PASSWORD: ${LOCAL_APP_PASSWORD:-local_dev_app_only}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - eduquest_pg_local:/var/lib/postgresql/data
+      - ../postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d eduquest_dev"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  otel-dashboard:
+    image: mcr.microsoft.com/dotnet/aspire-dashboard:10.0
+    restart: unless-stopped
+    environment:
+      DOTNET_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS: "true"
+    ports:
+      - "127.0.0.1:18888:18888" # Web UI for traces/logs/metrics
+      - "127.0.0.1:4317:18889"  # OTLP gRPC ingest (matches apps/api/.env.example)
+
+volumes:
+  eduquest_pg_local:

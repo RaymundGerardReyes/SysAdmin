@@ -1,0 +1,295 @@
+/* Floating bottom-right Google Chat FAB & anchored top-layer messenger popover */
+.eq-gchat-fab {
+  position: fixed;
+  inset-block-end: calc(1.25rem + env(safe-area-inset-bottom));
+  inset-inline-end: calc(1.25rem + env(safe-area-inset-right));
+  z-index: 40;
+  anchor-name: --eq-gchat-trigger;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-block-size: 48px;
+  min-inline-size: 48px;
+  padding: 0.65rem 1.05rem;
+  border-radius: 9999px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  background: var(--brand-accent);
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgb(15 23 42 / 0.24);
+  transition: box-shadow 150ms ease-out, scale 150ms ease-out, filter 150ms ease-out;
+}
+
+.eq-gchat-fab:hover {
+  box-shadow: 0 14px 32px rgb(15 23 42 / 0.32);
+  filter: brightness(1.06);
+}
+
+.eq-gchat-fab:active {
+  scale: 0.97;
+}
+
+.eq-gchat-fab-dot {
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 999px;
+  background: #4ade80;
+  box-shadow: 0 0 0 2px rgb(15 23 42 / 0.25);
+}
+
+.eq-gchat-fab-badge {
+  padding: 0.08rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: #ef4444;
+  color: #ffffff;
+}
+
+@media (pointer: coarse) {
+  .eq-gchat-fab {
+    min-block-size: 52px;
+    min-inline-size: 52px;
+  }
+}
+
+.eq-gchat-popover {
+  inline-size: min(24rem, calc(100vw - 2rem));
+  max-block-size: min(36rem, calc(100dvh - 6.5rem));
+  padding: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+  background: var(--surface-card);
+  color: var(--text-primary);
+  overscroll-behavior: contain;
+  transform-origin: bottom right;
+  opacity: 0;
+  box-shadow: 0 18px 44px rgb(15 23 42 / 0.28);
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.22s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+.eq-gchat-popover:is(:popover-open, .\:popover-open) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+  opacity: 1;
+}
+
+@starting-style {
+  .eq-gchat-popover:is(:popover-open, .\:popover-open) {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .eq-gchat-popover {
+    transform: translateY(0.5rem) scale(0.95);
+  }
+  .eq-gchat-popover:is(:popover-open, .\:popover-open) {
+    transform: translateY(0) scale(1);
+  }
+  @starting-style {
+    .eq-gchat-popover:is(:popover-open, .\:popover-open) {
+      transform: translateY(0.5rem) scale(0.95);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eq-gchat-popover {
+    transition-duration: 0.1s;
+  }
+}
+
+@supports (position-area: block-start) {
+  .eq-gchat-popover {
+    position-anchor: --eq-gchat-trigger;
+    inset: auto;
+    margin: 0 0 0.75rem 0;
+    position-area: block-start span-inline-start;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
+
+@supports not (position-area: block-start) {
+  .eq-gchat-popover {
+    position: fixed;
+    inset: auto calc(1.25rem + env(safe-area-inset-right)) calc(5.25rem + env(safe-area-inset-bottom)) auto;
+    margin: 0;
+  }
+}
+
+.eq-gchat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.8rem 0.9rem;
+  border-block-end: 1px solid var(--border-subtle);
+  background: var(--surface-muted);
+}
+
+.eq-gchat-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-inline-size: 0;
+}
+
+.eq-gchat-brand-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 0.625rem;
+  background: var(--brand-accent);
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.eq-gchat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+}
+
+.eq-gchat-pill[data-tone="live"] {
+  color: var(--status-success);
+  border-color: color-mix(in srgb, var(--status-success) 35%, transparent);
+}
+
+.eq-gchat-pill[data-tone="warn"] {
+  color: var(--status-warning);
+  border-color: color-mix(in srgb, var(--status-warning) 35%, transparent);
+}
+
+.eq-gchat-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: 0.5rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background-color 140ms ease-out, scale 140ms ease-out;
+}
+
+.eq-gchat-icon-btn:hover {
+  background: var(--surface-card);
+  border-color: var(--border-subtle);
+}
+
+.eq-gchat-icon-btn:active {
+  scale: 0.95;
+}
+
+.eq-gchat-body {
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.eq-gchat-card {
+  padding: 0.85rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.eq-gchat-space-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  inline-size: 100%;
+  padding: 0.55rem 0.65rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 140ms ease-out, border-color 140ms ease-out, scale 140ms ease-out;
+}
+
+.eq-gchat-space-row:hover {
+  background: var(--surface-muted);
+  border-color: var(--brand-accent);
+}
+
+.eq-gchat-space-row:active {
+  scale: 0.99;
+}
+
+.eq-gchat-avatar {
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: color-mix(in srgb, var(--brand-accent) 16%, var(--surface-card));
+  color: var(--brand-accent);
+  flex-shrink: 0;
+}
+
+.eq-gchat-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.6rem 0.85rem;
+  border-block-start: 1px solid var(--border-subtle);
+  background: var(--surface-muted);
+}
+
+.eq-gchat-footer-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-block-size: 36px;
+  padding: 0.35rem 0.65rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 140ms ease-out, scale 140ms ease-out;
+}
+
+.eq-gchat-footer-btn:hover {
+  border-color: var(--brand-accent);
+}
+
+.eq-gchat-footer-btn:active {
+  scale: 0.97;
+}
