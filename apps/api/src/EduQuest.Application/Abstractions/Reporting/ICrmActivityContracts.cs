@@ -14,7 +14,9 @@ public sealed record CrmActivityAnalysisInput(
     byte[]? ScheduleFileContent = null,
     bool PlanCompleteConfirmed = false,
     IReadOnlyList<string>? ExcludedDoneBy = null,
-    string? SelectedPerson = null);
+    string? SelectedPerson = null,
+    IReadOnlyList<string>? IncludedDoneBy = null,
+    IReadOnlyDictionary<string, string>? ActorPurposes = null);
 
 public sealed record CrmActorSummaryDto(
     string PersonName,
@@ -114,10 +116,15 @@ public sealed record CrmActivityReportDto(
     IReadOnlyList<CrmTaggedAuditEventDto> PeriodEvents,
     IReadOnlyList<CrmPlannedItemDto> QualifiedPlans,
     IReadOnlyList<CrmDataCheckIssueDto> DataChecks,
-    DateTimeOffset GeneratedAtUtc);
+    DateTimeOffset GeneratedAtUtc,
+    IReadOnlyList<CrmDiscoveredActorDto>? DiscoveredActors = null)
+{
+    public IReadOnlyList<CrmDiscoveredActorDto> DiscoveredActors { get; init; } = DiscoveredActors ?? [];
+}
 
 public interface ICrmActivityService
 {
     Result<CrmActivityReportDto> Analyze(CrmActivityAnalysisInput input);
+    Task<Result<CrmActivityReportDto>> AnalyzeAsync(CrmActivityAnalysisInput input, CancellationToken ct);
     Result<ReportFileDto> Export(CrmActivityAnalysisInput input, CrmBinaryExportFormat format);
 }

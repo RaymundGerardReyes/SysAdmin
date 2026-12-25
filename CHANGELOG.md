@@ -6,6 +6,25 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [1.19.0] - 2026-12-25
+
+### Added
+- **Interactive Per-User Inclusion / Exclusion & Purpose Filter Matrix (`apps/web` + API):** Added `CrmActorFilterHelper`, `CrmDirectoryMatcher` (matching CRM names against `core.employees`, `core.departments`, and `notifications.employee_chat_identities`), and `CrmActorFilterMatrix` (`<search>` presets + container-queried responsive table with inclusion checkboxes, `EMP-*` / email / `Chat Ready` badges, and per-user Purpose dropdowns) while preserving the full discovered roster across recalculations.
+- **CSV Export (`CrmBinaryExportFormat.Csv`):** Added RFC-4180 UTF-8 BOM formula-guarded CSV rendering (`CrmCsvRenderer`) for both filtered Upcoming Itineraries (omitting `Task Id`, including `Purpose`) and Activity Intelligence / Talk KPI summaries.
+- **Direct Google Chat `.xlsx` / `.csv` / `.pdf` Forwarding (`GoogleChatAttachmentUploader` & `CrmChatDistributionService`):** Implemented `multipart/related` media upload to `POST https://chat.googleapis.com/upload/v1/spaces/{space}/attachments:upload?uploadType=multipart` + deterministic `requestId` message creation via the operator's connected Personal Google Chat OAuth (`chat.messages.create`), plus live Space membership audit (`POST /api/v1/reporting/crm/spaces/{spaceId}/viewer-alignment`).
+- **Strict Email-Based View Control & Shared Vault Route:** Added `CrmReportDelivery` (`CRMDEL-00001` append-only ledger) + `CrmReportViewerGrant`, three explicit visibility modes (`RestrictedPortalVaultLink`, `DirectMessagePerAuthorizedEmail`, `DirectSpaceAttachmentWithMembershipAudit`), email-allowlist gated endpoints (`GET /api/v1/reporting/crm/shared/{deliveryId}` and `/download`), and `/reporting/crm-intelligence/shared/[deliveryId]` with view/download audit telemetry.
+- **Automated IANA Time-Frame Auto-Send Schedules:** Added `CrmAutoSendSchedule` (`CRMSCH-00001` sequence), `CrmScheduleTimeCalculator` (DST-safe IANA timezone `Once`/`Daily`/`Weekly`/`Monthly` + `EffectiveFrom`→`EffectiveUntil` windowing), `CrmAutoSendSchedulerWorker` (`PeriodicTimer` + `IServiceScopeFactory`), `CrmScheduledAutoSendRunner` (supporting both Staged `.csv`/`.xlsx` files and Linked Google Sheets via `IReadOnlySheetGateway`), `CrmReportDispatchOutboxHandler`, `CrmScheduleDueOutboxHandler`, and Tab 3 (`Auto-Send Schedules & Deliveries`) with Pause/Resume, Run Now, and OAuth health status.
+- **Database Migration & RBAC Permissions:** Added EF Core migration `20261225115607_AddCrmDistributionSchedulesAndDeliveries` (schema `reporting`, `NO CYCLE` sequences, role-guarded `eduquest_app` grants), registered `Reporting.ForwardCrmReportToChat`, `Reporting.ManageCrmAutoSendSchedules`, and `Reporting.ViewSharedCrmReport` (also in `SelfAuthenticatedOperations` with handler-level email allowlist enforcement), and extended `OperationalRetentionWorker` to prune expired delivery payloads.
+- **Automated Tests:** Added `CrmDistributionAndFilteringTests` (4 backend tests covering positive user inclusion + CSV export, IANA DST-safe schedule calculation, email viewer authorization, and `multipart/related` Google Chat attachment upload) and expanded `crm-intelligence-studio.unit.test.tsx`.
+
+### Changed
+- Aligned `ActivityActorDetailView` audit event and data-check field references with the live C# DTO JSON contract (`action`, `module`, `recordNumber`, `field`, `whatNeedsReview`, `suggestedNextStep`).
+- Updated `ConventionAndPipelineTests` outbox consumer count (`15` → `17`) and synchronized `apps/api/openapi/eduquest-api.v1.json` + `apps/web/src/types/openapi.generated.ts` with zero drift.
+
+### Migration & Rollback Notes
+- Database Migrations: Apply EF Core migration `20261225115607_AddCrmDistributionSchedulesAndDeliveries` and run `--seed-bootstrap` (or `--seed-permissions`) before deploying `v1.19.0` API binaries.
+- Rollback Target: Previous release `v1.18.0` (`5203a84` on `main`).
+
 ## [1.18.0] - 2026-12-25
 
 ### Added

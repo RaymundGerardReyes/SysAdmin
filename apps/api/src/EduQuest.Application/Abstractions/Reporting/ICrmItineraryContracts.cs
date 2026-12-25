@@ -5,15 +5,29 @@ namespace EduQuest.Application.Abstractions.Reporting;
 public enum CrmBinaryExportFormat
 {
     Xlsx = 1,
-    Pdf = 2
+    Pdf = 2,
+    Csv = 3
 }
+
+public sealed record CrmDiscoveredActorDto(
+    string CrmName,
+    bool IsIncluded,
+    string PurposeTag,
+    Guid? MatchedEmployeeId,
+    string? EmployeeBusinessId,
+    string? MatchedWorkEmail,
+    string? DepartmentName,
+    bool HasGoogleChatIdentity,
+    int MetricCount);
 
 public sealed record UpcomingItinerariesInput(
     string FileName,
     byte[] FileContent,
     DateOnly StartDate,
     DateOnly EndDate,
-    IReadOnlyList<string>? ExcludedOwners = null);
+    IReadOnlyList<string>? ExcludedOwners = null,
+    IReadOnlyList<string>? IncludedOwners = null,
+    IReadOnlyDictionary<string, string>? ActorPurposes = null);
 
 /// <summary>
 /// Single visible itinerary plan row. Source Task Id is intentionally omitted per contract.
@@ -69,10 +83,15 @@ public sealed record UpcomingItinerariesReportDto(
     UpcomingItinerariesSourceSummaryDto SourceSummary,
     IReadOnlyList<UpcomingItineraryOwnerSectionDto> OwnerSections,
     IReadOnlyList<UpcomingItinerarySourceCheckDto> SourceChecks,
-    DateTimeOffset GeneratedAtUtc);
+    DateTimeOffset GeneratedAtUtc,
+    IReadOnlyList<CrmDiscoveredActorDto>? DiscoveredActors = null)
+{
+    public IReadOnlyList<CrmDiscoveredActorDto> DiscoveredActors { get; init; } = DiscoveredActors ?? [];
+}
 
 public interface ICrmItineraryService
 {
     Result<UpcomingItinerariesReportDto> Analyze(UpcomingItinerariesInput input);
+    Task<Result<UpcomingItinerariesReportDto>> AnalyzeAsync(UpcomingItinerariesInput input, CancellationToken ct);
     Result<ReportFileDto> Export(UpcomingItinerariesInput input, CrmBinaryExportFormat format);
 }

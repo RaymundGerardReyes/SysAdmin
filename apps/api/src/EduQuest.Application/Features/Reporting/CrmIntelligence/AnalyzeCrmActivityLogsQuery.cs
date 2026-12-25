@@ -16,54 +16,57 @@ public sealed record AnalyzeCrmActivityLogsQuery(
     string? ScheduleFileName = null,
     byte[]? ScheduleFileContent = null,
     bool PlanCompleteConfirmed = false,
-    IReadOnlyList<string>? ExcludedDoneBy = null)
+    IReadOnlyList<string>? ExcludedDoneBy = null,
+    IReadOnlyList<string>? IncludedDoneBy = null,
+    IReadOnlyDictionary<string, string>? ActorPurposes = null)
     : IQuery<CrmActivityReportDto>
 {
     public string QueryName => "Reporting.AnalyzeCrmActivityLogs";
+    public string TargetEntityType => "CrmActivityReport";
+    public string TargetEntityId => "*";
 }
 
-public sealed class AnalyzeCrmActivityLogsValidator : AbstractValidator<AnalyzeCrmActivityLogsQuery>
+public sealed class AnalyzeCrmActivityLogsQueryValidator : AbstractValidator<AnalyzeCrmActivityLogsQuery>
 {
-    public AnalyzeCrmActivityLogsValidator()
+    public AnalyzeCrmActivityLogsQueryValidator()
     {
         RuleFor(x => x.AuditFileName).NotEmpty().MaximumLength(260);
         RuleFor(x => x.AuditFileContent)
-            .NotEmpty()
-            .Must(b => b.Length <= 25 * 1024 * 1024)
-            .WithMessage("Audit export file must not exceed 25 MB.");
+            .NotNull()
+            .Must(b => b.Length > 0 && b.Length <= 25 * 1024 * 1024)
+            .WithMessage("Audit log export must be non-empty and at most 25 MB.");
         RuleFor(x => x.ActivityDays).InclusiveBetween(1, 366);
-        RuleFor(x => x.LowThreshold).InclusiveBetween(1, 1000);
         RuleFor(x => x.PlanningEnd)
             .GreaterThanOrEqualTo(x => x.PlanningStart)
-            .WithMessage("The last planning date must be on or after the first planning date.");
-        RuleFor(x => x)
-            .Must(x => x.PlanningEnd.DayNumber - x.PlanningStart.DayNumber <= 365)
-            .WithMessage("Select a planning period of 366 calendar days or less.");
+            .WithMessage("Planning end date cannot be earlier than Planning start date.");
+        RuleFor(x => x.LowThreshold).InclusiveBetween(0, 500);
         RuleFor(x => x.ScheduleFileContent)
             .Must(b => b is null || b.Length <= 25 * 1024 * 1024)
-            .WithMessage("Optional schedule file must not exceed 25 MB.");
+            .WithMessage("Optional schedule export must be at most 25 MB.");
     }
 }
 
-public sealed class AnalyzeCrmActivityLogsHandler(ICrmActivityService activityService)
+public sealed class AnalyzeCrmActivityLogsQueryHandler(ICrmActivityService service)
     : IQueryHandler<AnalyzeCrmActivityLogsQuery, CrmActivityReportDto>
 {
     public Task<Result<CrmActivityReportDto>> HandleAsync(
         AnalyzeCrmActivityLogsQuery query,
-        CancellationToken ct)
-    {
-        var result = activityService.Analyze(new CrmActivityAnalysisInput(
-            query.AuditFileName,
-            query.AuditFileContent,
-            query.ActivityStart,
-            query.ActivityDays,
-            query.PlanningStart,
-            query.PlanningEnd,
-            query.LowThreshold,
-            query.ScheduleFileName,
-            query.ScheduleFileContent,
-            query.PlanCompleteConfirmed,
-            query.ExcludedDoneBy));
-        return Task.FromResult(result);
-    }
+        CancellationToken ct) =>
+        service.AnalyzeAsync(
+            new CrmActivityAnalysisInput(
+                query.AuditFileName,
+                query.AuditFileContent,
+                query.ActivityStart,
+                query.ActivityDays,
+                query.PlanningStart,
+                query.PlanningEnd,
+                query.LowThreshold,
+                query.ScheduleFileName,
+                query.ScheduleFileContent,
+                query.PlanCompleteConfirmed,
+                query.ExcludedDoneBy,
+                null,
+                query.IncludedDoneBy,
+                query.ActorPurposes),
+            ct);
 }

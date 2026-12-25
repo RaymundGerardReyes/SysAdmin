@@ -26,7 +26,8 @@ public static class CrmIntelligenceEndpoints
 
             var result = await queryDispatcher.QueryAsync(
                 new AnalyzeUpcomingItinerariesQuery(
-                    body.FileName, bytes, body.StartDate, body.EndDate, body.ExcludedOwners),
+                    body.FileName, bytes, body.StartDate, body.EndDate,
+                    body.ExcludedOwners, body.IncludedOwners, body.ActorPurposes),
                 ct);
             return result.ToHttpResult(actorContext.CorrelationId);
         })
@@ -49,7 +50,8 @@ public static class CrmIntelligenceEndpoints
 
             var result = await queryDispatcher.QueryAsync(
                 new ExportUpcomingItinerariesQuery(
-                    body.FileName, bytes, body.StartDate, body.EndDate, format, body.ExcludedOwners),
+                    body.FileName, bytes, body.StartDate, body.EndDate, format,
+                    body.ExcludedOwners, body.IncludedOwners, body.ActorPurposes),
                 ct);
 
             return result.IsFailure
@@ -77,7 +79,8 @@ public static class CrmIntelligenceEndpoints
                 new AnalyzeCrmActivityLogsQuery(
                     body.AuditFileName, auditBytes, body.ActivityStart, body.ActivityDays,
                     body.PlanningStart, body.PlanningEnd, body.LowThreshold,
-                    body.ScheduleFileName, scheduleBytes, body.PlanCompleteConfirmed, body.ExcludedDoneBy),
+                    body.ScheduleFileName, scheduleBytes, body.PlanCompleteConfirmed,
+                    body.ExcludedDoneBy, body.IncludedDoneBy, body.ActorPurposes),
                 ct);
             return result.ToHttpResult(actorContext.CorrelationId);
         })
@@ -106,7 +109,7 @@ public static class CrmIntelligenceEndpoints
                     body.AuditFileName, auditBytes, body.ActivityStart, body.ActivityDays,
                     body.PlanningStart, body.PlanningEnd, format, body.LowThreshold,
                     body.ScheduleFileName, scheduleBytes, body.PlanCompleteConfirmed,
-                    body.ExcludedDoneBy, body.SelectedPerson),
+                    body.ExcludedDoneBy, body.SelectedPerson, body.IncludedDoneBy, body.ActorPurposes),
                 ct);
 
             return result.IsFailure
@@ -121,7 +124,7 @@ public static class CrmIntelligenceEndpoints
         return group;
     }
 
-    private static bool TryDecodeOptionalBase64(string? raw, out byte[]? bytes)
+    internal static bool TryDecodeOptionalBase64(string? raw, out byte[]? bytes)
     {
         bytes = null;
         if (string.IsNullOrWhiteSpace(raw)) return true;
@@ -130,7 +133,7 @@ public static class CrmIntelligenceEndpoints
         return true;
     }
 
-    private static bool TryDecodeBase64(string? raw, out byte[] bytes)
+    internal static bool TryDecodeBase64(string? raw, out byte[] bytes)
     {
         bytes = [];
         if (string.IsNullOrWhiteSpace(raw)) return false;
@@ -151,7 +154,7 @@ public static class CrmIntelligenceEndpoints
         }
     }
 
-    private static bool TryParseBinaryFormat(string? raw, out CrmBinaryExportFormat format)
+    internal static bool TryParseBinaryFormat(string? raw, out CrmBinaryExportFormat format)
     {
         switch ((raw ?? string.Empty).Trim().ToLowerInvariant())
         {
@@ -161,17 +164,20 @@ public static class CrmIntelligenceEndpoints
             case "pdf":
                 format = CrmBinaryExportFormat.Pdf;
                 return true;
+            case "csv":
+                format = CrmBinaryExportFormat.Csv;
+                return true;
             default:
                 format = default;
                 return false;
         }
     }
 
-    private static IResult InvalidBase64Result(string correlationId) =>
+    internal static IResult InvalidBase64Result(string correlationId) =>
         Error.Validation("CRM_FILE_BASE64_INVALID", "Uploaded CRM file payload must be a valid non-empty Base64 string.")
             .ToProblemResult(correlationId);
 
-    private static IResult InvalidFormatResult(string correlationId) =>
-        Error.Validation("CRM_EXPORT_FORMAT_INVALID", "Supported export formats are: xlsx, pdf.")
+    internal static IResult InvalidFormatResult(string correlationId) =>
+        Error.Validation("CRM_EXPORT_FORMAT_INVALID", "Supported export formats are: xlsx, csv, pdf.")
             .ToProblemResult(correlationId);
 }

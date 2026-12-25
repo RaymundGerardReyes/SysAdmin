@@ -18,41 +18,40 @@ public sealed record ExportCrmActivityLogsQuery(
     byte[]? ScheduleFileContent = null,
     bool PlanCompleteConfirmed = false,
     IReadOnlyList<string>? ExcludedDoneBy = null,
-    string? SelectedPerson = null)
+    string? SelectedPerson = null,
+    IReadOnlyList<string>? IncludedDoneBy = null,
+    IReadOnlyDictionary<string, string>? ActorPurposes = null)
     : IQuery<ReportFileDto>
 {
     public string QueryName => "Reporting.AnalyzeCrmActivityLogs";
+    public string TargetEntityType => "CrmActivityReport";
+    public string TargetEntityId => "*";
 }
 
-public sealed class ExportCrmActivityLogsValidator : AbstractValidator<ExportCrmActivityLogsQuery>
+public sealed class ExportCrmActivityLogsQueryValidator : AbstractValidator<ExportCrmActivityLogsQuery>
 {
-    public ExportCrmActivityLogsValidator()
+    public ExportCrmActivityLogsQueryValidator()
     {
         RuleFor(x => x.AuditFileName).NotEmpty().MaximumLength(260);
         RuleFor(x => x.AuditFileContent)
-            .NotEmpty()
-            .Must(b => b.Length <= 25 * 1024 * 1024)
-            .WithMessage("Audit export file must not exceed 25 MB.");
-        RuleFor(x => x.Format).IsInEnum();
+            .NotNull()
+            .Must(b => b.Length > 0 && b.Length <= 25 * 1024 * 1024)
+            .WithMessage("Audit log export must be non-empty and at most 25 MB.");
         RuleFor(x => x.ActivityDays).InclusiveBetween(1, 366);
-        RuleFor(x => x.LowThreshold).InclusiveBetween(1, 1000);
-        RuleFor(x => x.PlanningEnd)
-            .GreaterThanOrEqualTo(x => x.PlanningStart)
-            .WithMessage("The last planning date must be on or after the first planning date.");
-        RuleFor(x => x)
-            .Must(x => x.PlanningEnd.DayNumber - x.PlanningStart.DayNumber <= 365)
-            .WithMessage("Select a planning period of 366 calendar days or less.");
+        RuleFor(x => x.PlanningEnd).GreaterThanOrEqualTo(x => x.PlanningStart);
+        RuleFor(x => x.LowThreshold).InclusiveBetween(0, 500);
+        RuleFor(x => x.Format).IsInEnum();
+        RuleFor(x => x.SelectedPerson).MaximumLength(160);
     }
 }
 
-public sealed class ExportCrmActivityLogsHandler(ICrmActivityService activityService)
+public sealed class ExportCrmActivityLogsQueryHandler(ICrmActivityService service)
     : IQueryHandler<ExportCrmActivityLogsQuery, ReportFileDto>
 {
     public Task<Result<ReportFileDto>> HandleAsync(
         ExportCrmActivityLogsQuery query,
-        CancellationToken ct)
-    {
-        var result = activityService.Export(
+        CancellationToken ct) =>
+        Task.FromResult(service.Export(
             new CrmActivityAnalysisInput(
                 query.AuditFileName,
                 query.AuditFileContent,
@@ -65,8 +64,8 @@ public sealed class ExportCrmActivityLogsHandler(ICrmActivityService activitySer
                 query.ScheduleFileContent,
                 query.PlanCompleteConfirmed,
                 query.ExcludedDoneBy,
-                query.SelectedPerson),
-            query.Format);
-        return Task.FromResult(result);
-    }
+                query.SelectedPerson,
+                query.IncludedDoneBy,
+                query.ActorPurposes),
+            query.Format));
 }

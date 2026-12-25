@@ -1,3 +1,4 @@
+using EduQuest.Domain.Reporting.CrmDistribution;
 using EduQuest.Infrastructure.Persistence.Context;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -97,6 +98,14 @@ public sealed class OperationalRetentionWorker(
                 m.DeadLetteredAtUtc == null &&
                 m.ProcessedAtUtc < outboxCutoff)
             .ExecuteDeleteAsync(ct);
+
+        await dbContext.CrmReportDeliveries
+            .Where(d => d.PayloadPrunedAtUtc == null && d.ExpiresAtUtc < utcNow)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(d => d.PrimaryFileBytes, (byte[]?)null)
+                .SetProperty(d => d.AdditionalArtifactsJson, (string?)null)
+                .SetProperty(d => d.PayloadPrunedAtUtc, utcNow)
+                .SetProperty(d => d.DeliveryStatus, CrmDeliveryStatus.Expired), ct);
 
         if (prunedSessions > 0 || prunedIdempotency > 0 || prunedOutbox > 0)
         {

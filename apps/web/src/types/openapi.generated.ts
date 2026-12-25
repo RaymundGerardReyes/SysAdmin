@@ -14,6 +14,8 @@ export interface components {
       readonly "scheduleFileBase64"?: string | null;
       readonly "planCompleteConfirmed"?: boolean;
       readonly "excludedDoneBy"?: ReadonlyArray<string> | null;
+      readonly "includedDoneBy"?: ReadonlyArray<string> | null;
+      readonly "actorPurposes"?: Record<string, string> | null;
     };
     readonly "AnalyzeUpcomingItinerariesRequest": {
       readonly "fileName": string;
@@ -21,6 +23,8 @@ export interface components {
       readonly "startDate": string;
       readonly "endDate": string;
       readonly "excludedOwners"?: ReadonlyArray<string> | null;
+      readonly "includedOwners"?: ReadonlyArray<string> | null;
+      readonly "actorPurposes"?: Record<string, string> | null;
     };
     readonly "ApplicationUserCreatedDto": {
       readonly "id": string;
@@ -150,6 +154,33 @@ export interface components {
       readonly "status": string;
       readonly "safetyVerdict": string;
       readonly "message": string;
+    };
+    readonly "CreateCrmAutoSendScheduleRequest": {
+      readonly "title": string;
+      readonly "purposeSummary": string;
+      readonly "reportKind": string;
+      readonly "sourceKind": string;
+      readonly "stagedFileName": string | null;
+      readonly "stagedFileBase64": string | null;
+      readonly "stagedScheduleFileName": string | null;
+      readonly "stagedScheduleFileBase64": string | null;
+      readonly "googleSheetId": string | null;
+      readonly "googleSheetTabName": string | null;
+      readonly "filter": components['schemas']["CrmDistributionFilterSnapshot"];
+      readonly "formats": ReadonlyArray<string>;
+      readonly "visibilityMode": string;
+      readonly "targetSpaceName": string | null;
+      readonly "authorizedViewerEmails": ReadonlyArray<string>;
+      readonly "selfScopePerRecipientDm": boolean;
+      readonly "coverMessageTemplate": string | null;
+      readonly "cadence": string;
+      readonly "daysOfWeekMask": unknown;
+      readonly "localSendTime": string;
+      readonly "ianaTimeZone": string;
+      readonly "effectiveFromDate": string;
+      readonly "effectiveUntilDate"?: string | null;
+      readonly "rollingWindowDays"?: unknown;
+      readonly "retentionDays"?: unknown;
     };
     readonly "CreateDepartmentRequest": {
       readonly "businessId": string | null;
@@ -301,6 +332,7 @@ export interface components {
       readonly "qualifiedPlans": ReadonlyArray<components['schemas']["CrmPlannedItemDto"]>;
       readonly "dataChecks": ReadonlyArray<components['schemas']["CrmDataCheckIssueDto"]>;
       readonly "generatedAtUtc": string;
+      readonly "discoveredActors"?: ReadonlyArray<components['schemas']["CrmDiscoveredActorDto"]> | null;
     };
     readonly "CrmActorSummaryDto": {
       readonly "personName": string;
@@ -337,6 +369,38 @@ export interface components {
       readonly "plannedLateWindowCount": unknown;
       readonly "latestPlanLabel": string | null;
     };
+    readonly "CrmAutoSendScheduleDto": {
+      readonly "id": string;
+      readonly "scheduleBusinessId": string;
+      readonly "title": string;
+      readonly "purposeSummary": string;
+      readonly "reportKind": string;
+      readonly "sourceKind": string;
+      readonly "stagedFileName": string | null;
+      readonly "googleSheetId": string | null;
+      readonly "googleSheetTabName": string | null;
+      readonly "formats": ReadonlyArray<string>;
+      readonly "visibilityMode": string;
+      readonly "targetSpaceName": string | null;
+      readonly "authorizedViewerEmails": ReadonlyArray<string>;
+      readonly "selfScopePerRecipientDm": boolean;
+      readonly "cadence": string;
+      readonly "daysOfWeekMask": unknown;
+      readonly "localSendTime": string;
+      readonly "ianaTimeZone": string;
+      readonly "effectiveFromDate": string;
+      readonly "effectiveUntilDate": string | null;
+      readonly "rollingWindowDays": unknown;
+      readonly "retentionDays": unknown;
+      readonly "nextRunAtUtc": string | null;
+      readonly "upcomingRunsUtc": ReadonlyArray<string>;
+      readonly "lastRunAtUtc": string | null;
+      readonly "lastRunStatus": string | null;
+      readonly "status": string;
+      readonly "ownerChatConnected": boolean;
+      readonly "ownerChatStatus": string;
+      readonly "createdAtUtc": string;
+    };
     readonly "CrmDataCheckIssueDto": {
       readonly "level": string;
       readonly "source": string;
@@ -345,6 +409,30 @@ export interface components {
       readonly "observedValue": string;
       readonly "whatNeedsReview": string;
       readonly "suggestedNextStep": string;
+    };
+    readonly "CrmDiscoveredActorDto": {
+      readonly "crmName": string;
+      readonly "isIncluded": boolean;
+      readonly "purposeTag": string;
+      readonly "matchedEmployeeId": string | null;
+      readonly "employeeBusinessId": string | null;
+      readonly "matchedWorkEmail": string | null;
+      readonly "departmentName": string | null;
+      readonly "hasGoogleChatIdentity": boolean;
+      readonly "metricCount": unknown;
+    };
+    readonly "CrmDistributionFilterSnapshot": {
+      readonly "startDate": string | null;
+      readonly "endDate": string | null;
+      readonly "activityStart": string | null;
+      readonly "activityDays": unknown | null;
+      readonly "planningStart": string | null;
+      readonly "planningEnd": string | null;
+      readonly "lowThreshold": unknown;
+      readonly "planCompleteConfirmed": boolean;
+      readonly "includedActors": ReadonlyArray<string>;
+      readonly "excludedActors": ReadonlyArray<string>;
+      readonly "actorPurposes": Record<string, string>;
     };
     readonly "CrmPlannedItemDto": {
       readonly "sourceRow": unknown;
@@ -355,6 +443,52 @@ export interface components {
       readonly "scheduledAtLabel": string;
       readonly "relatedTo": string;
       readonly "assessment": string;
+    };
+    readonly "CrmReportDeliveryDto": {
+      readonly "id": string;
+      readonly "deliveryBusinessId": string;
+      readonly "scheduleId": string | null;
+      readonly "senderDisplayName": string;
+      readonly "senderEmail": string;
+      readonly "reportKind": string;
+      readonly "title": string;
+      readonly "purposeSummary": string;
+      readonly "windowLabel": string;
+      readonly "includedActors": ReadonlyArray<string>;
+      readonly "visibilityMode": string;
+      readonly "targetSpaceName": string | null;
+      readonly "googleChatMessageName": string | null;
+      readonly "deliveryStatus": string;
+      readonly "failureDetail": string | null;
+      readonly "primaryFileName": string;
+      readonly "availableFormats": ReadonlyArray<string>;
+      readonly "expiresAtUtc": string;
+      readonly "createdAtUtc": string;
+      readonly "viewerGrants": ReadonlyArray<components['schemas']["CrmViewerGrantDto"]>;
+    };
+    readonly "CrmSharedReportDetailDto": {
+      readonly "deliveryId": string;
+      readonly "deliveryBusinessId": string;
+      readonly "title": string;
+      readonly "purposeSummary": string;
+      readonly "windowLabel": string;
+      readonly "senderDisplayName": string;
+      readonly "senderEmail": string;
+      readonly "reportKind": string;
+      readonly "includedActors": ReadonlyArray<string>;
+      readonly "reportSummaryJson": string;
+      readonly "primaryFileName": string;
+      readonly "availableFormats": ReadonlyArray<string>;
+      readonly "expiresAtUtc": string;
+      readonly "createdAtUtc": string;
+      readonly "isExpired": boolean;
+      readonly "viewerGrants": ReadonlyArray<components['schemas']["CrmViewerGrantDto"]>;
+    };
+    readonly "CrmSpaceViewerAlignmentDto": {
+      readonly "spaceId": string;
+      readonly "totalHumanMembers": unknown;
+      readonly "matchedMembers": ReadonlyArray<string>;
+      readonly "unlistedMembers": ReadonlyArray<string>;
     };
     readonly "CrmTaggedAuditEventDto": {
       readonly "sourceRow": unknown;
@@ -372,6 +506,15 @@ export interface components {
       readonly "isCoreActivity": boolean;
       readonly "isRepeatExtra": boolean;
       readonly "talkKpiStatus": string;
+    };
+    readonly "CrmViewerGrantDto": {
+      readonly "grantId": string;
+      readonly "normalizedEmail": string;
+      readonly "dmSpaceName": string | null;
+      readonly "deliveryStatus": string;
+      readonly "firstViewedAtUtc": string | null;
+      readonly "lastDownloadedAtUtc": string | null;
+      readonly "downloadCount": unknown;
     };
     readonly "CurrentSessionDetails": {
       readonly "sessionId": string;
@@ -679,6 +822,8 @@ export interface components {
       readonly "planCompleteConfirmed"?: boolean;
       readonly "excludedDoneBy"?: ReadonlyArray<string> | null;
       readonly "selectedPerson"?: string | null;
+      readonly "includedDoneBy"?: ReadonlyArray<string> | null;
+      readonly "actorPurposes"?: Record<string, string> | null;
     };
     readonly "ExportSummarySheetRequest": {
       readonly "reportKey": string;
@@ -692,6 +837,8 @@ export interface components {
       readonly "endDate": string;
       readonly "format": string;
       readonly "excludedOwners"?: ReadonlyArray<string> | null;
+      readonly "includedOwners"?: ReadonlyArray<string> | null;
+      readonly "actorPurposes"?: Record<string, string> | null;
     };
     readonly "ExternalAccountStatus": number;
     readonly "ExternalAccountStatusUpdatedDto": {
@@ -708,6 +855,23 @@ export interface components {
       readonly "status": components['schemas']["FieldRestoreDiffStatus"];
     };
     readonly "FieldRestoreDiffStatus": number;
+    readonly "ForwardCrmReportToChatRequest": {
+      readonly "reportKind": string;
+      readonly "title": string;
+      readonly "purposeSummary": string;
+      readonly "primaryFileName": string;
+      readonly "primaryFileBase64": string;
+      readonly "scheduleFileName": string | null;
+      readonly "scheduleFileBase64": string | null;
+      readonly "filter": components['schemas']["CrmDistributionFilterSnapshot"];
+      readonly "formats": ReadonlyArray<string>;
+      readonly "visibilityMode": string;
+      readonly "targetSpaceName": string | null;
+      readonly "authorizedViewerEmails": ReadonlyArray<string>;
+      readonly "selfScopePerRecipientDm"?: boolean;
+      readonly "coverMessage"?: string | null;
+      readonly "retentionDays"?: unknown;
+    };
     readonly "FutureDueSweepResultDto": {
       readonly "evaluatedDate": string;
       readonly "subscriptionsInspected": unknown;
@@ -805,6 +969,9 @@ export interface components {
       readonly "documentKey": string;
       readonly "selections": ReadonlyArray<components['schemas']["HideSectionSelection"]>;
       readonly "auditReason": string;
+    };
+    readonly "InspectSpaceViewerAlignmentRequest": {
+      readonly "allowlistedEmails": ReadonlyArray<string>;
     };
     readonly "InventoryRequest": {
       readonly "workbookId": string;
@@ -1347,6 +1514,9 @@ export interface components {
       readonly "expectedRowVersion": unknown;
       readonly "auditReason": string;
     };
+    readonly "ToggleScheduleStatusRequest": {
+      readonly "pause": boolean;
+    };
     readonly "TriageExceptionRequest": {
       readonly "disposition": components['schemas']["QualityDisposition"];
       readonly "resolutionNotes": string;
@@ -1370,6 +1540,7 @@ export interface components {
       readonly "ownerSections": ReadonlyArray<components['schemas']["UpcomingItineraryOwnerSectionDto"]>;
       readonly "sourceChecks": ReadonlyArray<components['schemas']["UpcomingItinerarySourceCheckDto"]>;
       readonly "generatedAtUtc": string;
+      readonly "discoveredActors"?: ReadonlyArray<components['schemas']["CrmDiscoveredActorDto"]> | null;
     };
     readonly "UpcomingItinerariesSourceSummaryDto": {
       readonly "totalSourceRows": unknown;
@@ -2227,6 +2398,67 @@ export interface paths {
       readonly operationId: "ExportCrmActivityLogs";
       readonly requestBody: components['schemas']["ExportCrmActivityLogsRequest"];
       readonly response: unknown;
+    };
+  };
+  readonly "/api/v1/reporting/crm/deliveries": {
+    readonly get: {
+      readonly operationId: "ListCrmReportDeliveries";
+      readonly requestBody: never;
+      readonly response: ReadonlyArray<components['schemas']["CrmReportDeliveryDto"]>;
+    };
+  };
+  readonly "/api/v1/reporting/crm/forward": {
+    readonly post: {
+      readonly operationId: "ForwardCrmReportToChat";
+      readonly requestBody: components['schemas']["ForwardCrmReportToChatRequest"];
+      readonly response: components['schemas']["CrmReportDeliveryDto"];
+    };
+  };
+  readonly "/api/v1/reporting/crm/schedules": {
+    readonly get: {
+      readonly operationId: "ListCrmAutoSendSchedules";
+      readonly requestBody: never;
+      readonly response: ReadonlyArray<components['schemas']["CrmAutoSendScheduleDto"]>;
+    };
+    readonly post: {
+      readonly operationId: "CreateCrmAutoSendSchedule";
+      readonly requestBody: components['schemas']["CreateCrmAutoSendScheduleRequest"];
+      readonly response: components['schemas']["CrmAutoSendScheduleDto"];
+    };
+  };
+  readonly "/api/v1/reporting/crm/schedules/{scheduleId}/run-now": {
+    readonly post: {
+      readonly operationId: "TriggerCrmAutoSendScheduleNow";
+      readonly requestBody: never;
+      readonly response: components['schemas']["CrmAutoSendScheduleDto"];
+    };
+  };
+  readonly "/api/v1/reporting/crm/schedules/{scheduleId}/status": {
+    readonly post: {
+      readonly operationId: "ToggleCrmAutoSendScheduleStatus";
+      readonly requestBody: components['schemas']["ToggleScheduleStatusRequest"];
+      readonly response: components['schemas']["CrmAutoSendScheduleDto"];
+    };
+  };
+  readonly "/api/v1/reporting/crm/shared/{deliveryId}": {
+    readonly get: {
+      readonly operationId: "GetSharedCrmReportById";
+      readonly requestBody: never;
+      readonly response: components['schemas']["CrmSharedReportDetailDto"];
+    };
+  };
+  readonly "/api/v1/reporting/crm/shared/{deliveryId}/download": {
+    readonly get: {
+      readonly operationId: "DownloadSharedCrmReportFile";
+      readonly requestBody: never;
+      readonly response: unknown;
+    };
+  };
+  readonly "/api/v1/reporting/crm/spaces/{spaceId}/viewer-alignment": {
+    readonly post: {
+      readonly operationId: "InspectChatSpaceViewerAlignment";
+      readonly requestBody: components['schemas']["InspectSpaceViewerAlignmentRequest"];
+      readonly response: components['schemas']["CrmSpaceViewerAlignmentDto"];
     };
   };
   readonly "/api/v1/reporting/crm/upcoming-itineraries/analyze": {

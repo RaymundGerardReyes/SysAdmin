@@ -25,6 +25,7 @@ public static class RoleCatalog
             [
                 "Reporting.GetWorkspaceOverview", "Reporting.ExecuteAuthorizedRankedSearch", "Reporting.ExportSummarySheet", "Reporting.ExportReportFiles",
                 "Reporting.AnalyzeCrmItineraries", "Reporting.AnalyzeCrmActivityLogs",
+                "Reporting.ForwardCrmReportToChat", "Reporting.ManageCrmAutoSendSchedules", "Reporting.ViewSharedCrmReport",
                 "Notifications.ListUserNotifications", "Notifications.MarkNotificationRead", "Notifications.DismissNotification", "Notifications.MarkAllNotificationsRead",
                 "Core.ListDepartments", "Core.GetDepartmentById", "Core.CreateDepartment", "Core.UpdateDepartment", "Core.AssignDepartmentHead", "Core.ClearDepartmentHead",
                 "Core.ListEmployees", "Core.GetEmployee360Profile", "Core.CreateEmployee", "Core.UpdateEmployeeDepartment", "Core.UpdateEmployeeStatus", "Core.ResolveDuplicatePerson", "Core.UpdateEmployeeProfile",
@@ -52,6 +53,7 @@ public static class RoleCatalog
             [
                 "Reporting.GetWorkspaceOverview", "Reporting.ExecuteAuthorizedRankedSearch", "Reporting.ExportSummarySheet", "Reporting.ExportReportFiles",
                 "Reporting.AnalyzeCrmItineraries", "Reporting.AnalyzeCrmActivityLogs",
+                "Reporting.ForwardCrmReportToChat", "Reporting.ManageCrmAutoSendSchedules", "Reporting.ViewSharedCrmReport",
                 "Notifications.ListUserNotifications", "Notifications.MarkNotificationRead", "Notifications.DismissNotification", "Notifications.MarkAllNotificationsRead",
                 "Billing.GetSubscriptionDueSummary", "Billing.CreateSubscription", "Billing.UpdateVerifiedNextDue", "Billing.GetSubscriptionById",
                 "Billing.UpdateSubscription", "Billing.ChangeSubscriptionStatus", "Billing.ListPaymentHistory", "Billing.RecordPaymentTransaction", "Billing.VoidPaymentTransaction"
@@ -63,6 +65,7 @@ public static class RoleCatalog
             [
                 "Reporting.GetWorkspaceOverview", "Reporting.ExecuteAuthorizedRankedSearch",
                 "Reporting.AnalyzeCrmItineraries", "Reporting.AnalyzeCrmActivityLogs",
+                "Reporting.ForwardCrmReportToChat", "Reporting.ManageCrmAutoSendSchedules", "Reporting.ViewSharedCrmReport",
                 "Notifications.ListUserNotifications", "Notifications.MarkNotificationRead", "Notifications.DismissNotification", "Notifications.MarkAllNotificationsRead",
                 "Core.ListDepartments", "Core.GetDepartmentById", "Core.ListEmployees", "Core.GetEmployee360Profile",
                 "Access.ListServices", "Access.GetServiceById", "Access.ListServiceAccounts", "Access.GetServiceAccountById",
@@ -78,6 +81,7 @@ public static class RoleCatalog
             [
                 "Reporting.GetWorkspaceOverview", "Reporting.ExecuteAuthorizedRankedSearch",
                 "Reporting.AnalyzeCrmItineraries", "Reporting.AnalyzeCrmActivityLogs",
+                "Reporting.ForwardCrmReportToChat", "Reporting.ManageCrmAutoSendSchedules", "Reporting.ViewSharedCrmReport",
                 "Notifications.ListUserNotifications", "Notifications.MarkNotificationRead", "Notifications.DismissNotification", "Notifications.MarkAllNotificationsRead",
                 "Notifications.ListNotificationRules", "Notifications.UpsertNotificationRule", "Notifications.DispatchEventNotification", "Notifications.EvaluateFutureDueNotifications",
                 "Governance.SearchAuditEvents", "Governance.GetAuditEventById", "Governance.CompareRecordVersionDiff", "Governance.SafeRestoreRecordFields",

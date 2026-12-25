@@ -59,10 +59,10 @@ export function ActivityActorDetailView({
                     <td className="px-3 py-2 whitespace-nowrap">{ev.auditedTimeLabel}</td>
                     <td className="px-3 py-2">
                       <Badge tone={ev.actionGroup === 'Added' ? 'success' : ev.actionGroup === 'Admin / export' ? 'warning' : 'neutral'}>
-                        {ev.rawAction}
+                        {ev.action}
                       </Badge>
                     </td>
-                    <td className="px-3 py-2">{ev.rawModule}</td>
+                    <td className="px-3 py-2">{ev.module}</td>
                     <td className="px-3 py-2 font-semibold">{ev.recordName || '—'}</td>
                     <td className="px-3 py-2 text-text-muted">{ev.relatedName || ev.accountName || '—'}</td>
                     <td className="px-3 py-2">
@@ -112,12 +112,12 @@ export function ActivityActorDetailView({
               </thead>
               <tbody>
                 {report.dataChecks.slice(0, 80).map((chk, idx) => (
-                  <tr key={`${chk.source}-${chk.sourceRow}-${idx}`} className="border-b border-border-subtle/50">
+                  <tr key={`${chk.source}-${chk.recordNumber}-${idx}`} className="border-b border-border-subtle/50">
                     <td className="px-2.5 py-1.5">{chk.source}</td>
-                    <td className="px-2.5 py-1.5 font-mono">{chk.sourceRow || '—'}</td>
-                    <td className="px-2.5 py-1.5">{chk.fieldName}</td>
-                    <td className="px-2.5 py-1.5 font-semibold">{chk.issue}</td>
-                    <td className="px-2.5 py-1.5 text-text-muted">{chk.handling}</td>
+                    <td className="px-2.5 py-1.5 font-mono">{chk.recordNumber || '—'}</td>
+                    <td className="px-2.5 py-1.5">{chk.field}</td>
+                    <td className="px-2.5 py-1.5 font-semibold">{chk.whatNeedsReview}</td>
+                    <td className="px-2.5 py-1.5 text-text-muted">{chk.suggestedNextStep}</td>
                   </tr>
                 ))}
               </tbody>

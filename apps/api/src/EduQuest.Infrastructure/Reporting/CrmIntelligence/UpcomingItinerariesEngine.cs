@@ -29,6 +29,8 @@ internal static class UpcomingItinerariesEngine
         }
 
         var excludedOwners = CrmTextAndDateRules.BuildExcludedSet(configuredExclusions, input.ExcludedOwners);
+        var includedAllowlist = CrmActorFilterHelper.BuildIncludedSet(input.IncludedOwners);
+        var discoveredCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         var seenTaskIds = new HashSet<string>(StringComparer.Ordinal);
         var checks = new List<UpcomingItinerarySourceCheckDto>();
         var ownerBuckets = new Dictionary<string, (string DisplayOwner, List<UpcomingItineraryItemDto> Items)>(StringComparer.OrdinalIgnoreCase);
@@ -51,8 +53,13 @@ internal static class UpcomingItinerariesEngine
             var rawDue = UpcomingItinerariesClassifier.Field(row, cols.DueDate);
             var rawStatus = UpcomingItinerariesClassifier.Field(row, cols.Status);
 
-            // Centralized owner exclusion happens BEFORE duplicate check, metrics, or grouping.
-            if (owner.Length > 0 && excludedOwners.Contains(owner))
+            if (owner.Length > 0)
+            {
+                discoveredCounts[owner] = discoveredCounts.GetValueOrDefault(owner) + 1;
+            }
+
+            // Centralized owner exclusion / inclusion filter happens BEFORE duplicate check, metrics, or grouping.
+            if (CrmActorFilterHelper.IsExcluded(owner, excludedOwners, includedAllowlist))
             {
                 excludedOwnerRows++;
                 continue;
@@ -157,6 +164,9 @@ internal static class UpcomingItinerariesEngine
 
         var windowLabel = $"{input.StartDate.ToString("dd MMM yyyy", CultureInfo.InvariantCulture)} - {input.EndDate.ToString("dd MMM yyyy", CultureInfo.InvariantCulture)}";
 
+        var discoveredActors = CrmActorFilterHelper.BuildDiscoveredRoster(
+            discoveredCounts, excludedOwners, includedAllowlist, input.ActorPurposes, "Weekly Itinerary Briefing");
+
         return new UpcomingItinerariesReportDto(
             SourceLabel: sheet.SourceLabel,
             StartDate: input.StartDate,
@@ -169,6 +179,7 @@ internal static class UpcomingItinerariesEngine
             SourceSummary: summary,
             OwnerSections: sections,
             SourceChecks: checks,
-            GeneratedAtUtc: utcNow);
+            GeneratedAtUtc: utcNow,
+            DiscoveredActors: discoveredActors);
     }
 }

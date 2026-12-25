@@ -5670,6 +5670,403 @@
         }
       }
     },
+    "/api/v1/reporting/crm/forward": {
+      "post": {
+        "tags": [
+          "Reporting.CrmDistribution"
+        ],
+        "operationId": "ForwardCrmReportToChat",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForwardCrmReportToChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrmReportDeliveryDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized (ProblemDetails)"
+          }
+        }
+      }
+    },
+    "/api/v1/reporting/crm/spaces/{spaceId}/viewer-alignment": {
+      "post": {
+        "tags": [
+          "Reporting.CrmDistribution"
+        ],
+        "operationId": "InspectChatSpaceViewerAlignment",
+        "parameters": [
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InspectSpaceViewerAlignmentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrmSpaceViewerAlignmentDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (ProblemDetails)"
+          },
+          "401": {
+            "description": "Unauthorized (ProblemDetails)"
+          },
+          "403": {
+            "description": "Forbidden (ProblemDetails)"
+          }
+        }
+      }
+    },
+    "/api/v1/reporting/crm/schedules": {
+      "get": {
+        "tags": [
+          "Reporting.CrmDistribution"
+        ],
+        "operationId": "ListCrmAutoSendSchedules",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CrmAutoSendScheduleDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (ProblemDetails)"
+          },
+          "401": {
+            "description": "Unauthorized (ProblemDetails)"
+          },
+          "403": {
+            "description": "Forbidden (ProblemDetails)"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Reporting.CrmDistribution"
+        ],
+        "operationId": "CreateCrmAutoSendSchedule",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCrmAutoSendScheduleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrmAutoSendScheduleDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (ProblemDetails)"
+          },
+          "401": {
+            "description": "Unauthorized (ProblemDetails)"
+          },
+          "403": {
+            "description": "Forbidden (ProblemDetails)"
+          }
+        }
+      }
+    },
+    "/api/v1/reporting/crm/schedules/{scheduleId}/status": {
+      "post": {
+        "tags": [
+          "Reporting.CrmDistribution"
+        ],
+        "operationId": "ToggleCrmAutoSendScheduleStatus",
+        "parameters": [
+          {
+            "name": "scheduleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ToggleScheduleStatusRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrmAutoSendScheduleDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (ProblemDetails)"
+          },
+          "401": {
+            "description": "Unauthorized (ProblemDetails)"
+          },
+          "403": {
+            "description": "Forbidden (ProblemDetails)"
+          }
+        }
+      }
+    },
+    "/api/v1/reporting/crm/schedules/{scheduleId}/run-now": {
+      "post": {
+        "tags": [
+          "Reporting.CrmDistribution"
+        ],
+        "operationId": "TriggerCrmAutoSendScheduleNow",
+        "parameters": [
+          {
+            "name": "scheduleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrmAutoSendScheduleDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (ProblemDetails)"
+          },
+          "401": {
+            "description": "Unauthorized (ProblemDetails)"
+          },
+          "403": {
+            "description": "Forbidden (ProblemDetails)"
+          }
+        }
+      }
+    },
+    "/api/v1/reporting/crm/deliveries": {
+      "get": {
+        "tags": [
+          "Reporting.CrmDistribution"
+        ],
+        "operationId": "ListCrmReportDeliveries",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CrmReportDeliveryDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (ProblemDetails)"
+          },
+          "401": {
+            "description": "Unauthorized (ProblemDetails)"
+          },
+          "403": {
+            "description": "Forbidden (ProblemDetails)"
+          }
+        }
+      }
+    },
+    "/api/v1/reporting/crm/shared/{deliveryId}": {
+      "get": {
+        "tags": [
+          "Reporting.CrmDistribution"
+        ],
+        "operationId": "GetSharedCrmReportById",
+        "parameters": [
+          {
+            "name": "deliveryId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrmSharedReportDetailDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (ProblemDetails)"
+          },
+          "401": {
+            "description": "Unauthorized (ProblemDetails)"
+          }
+        }
+      }
+    },
+    "/api/v1/reporting/crm/shared/{deliveryId}/download": {
+      "get": {
+        "tags": [
+          "Reporting.CrmDistribution"
+        ],
+        "operationId": "DownloadSharedCrmReportFile",
+        "parameters": [
+          {
+            "name": "deliveryId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (ProblemDetails)"
+          },
+          "401": {
+            "description": "Unauthorized (ProblemDetails)"
+          }
+        }
+      }
+    },
     "/api/v1/migration/contracts": {
       "get": {
         "tags": [
@@ -6770,6 +7167,24 @@
             "items": {
               "type": "string"
             }
+          },
+          "includedDoneBy": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "actorPurposes": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            }
           }
         }
       },
@@ -6802,6 +7217,24 @@
               "array"
             ],
             "items": {
+              "type": "string"
+            }
+          },
+          "includedOwners": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "actorPurposes": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
               "type": "string"
             }
           }
@@ -7430,6 +7863,162 @@
           },
           "message": {
             "type": "string"
+          }
+        }
+      },
+      "CreateCrmAutoSendScheduleRequest": {
+        "required": [
+          "title",
+          "purposeSummary",
+          "reportKind",
+          "sourceKind",
+          "stagedFileName",
+          "stagedFileBase64",
+          "stagedScheduleFileName",
+          "stagedScheduleFileBase64",
+          "googleSheetId",
+          "googleSheetTabName",
+          "filter",
+          "formats",
+          "visibilityMode",
+          "targetSpaceName",
+          "authorizedViewerEmails",
+          "selfScopePerRecipientDm",
+          "coverMessageTemplate",
+          "cadence",
+          "daysOfWeekMask",
+          "localSendTime",
+          "ianaTimeZone",
+          "effectiveFromDate"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "purposeSummary": {
+            "type": "string"
+          },
+          "reportKind": {
+            "type": "string"
+          },
+          "sourceKind": {
+            "type": "string"
+          },
+          "stagedFileName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "stagedFileBase64": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "stagedScheduleFileName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "stagedScheduleFileBase64": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "googleSheetId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "googleSheetTabName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "filter": {
+            "$ref": "#/components/schemas/CrmDistributionFilterSnapshot"
+          },
+          "formats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "visibilityMode": {
+            "type": "string"
+          },
+          "targetSpaceName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "authorizedViewerEmails": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "selfScopePerRecipientDm": {
+            "type": "boolean"
+          },
+          "coverMessageTemplate": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "cadence": {
+            "type": "string"
+          },
+          "daysOfWeekMask": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "localSendTime": {
+            "type": "string"
+          },
+          "ianaTimeZone": {
+            "type": "string"
+          },
+          "effectiveFromDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "effectiveUntilDate": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "rollingWindowDays": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 7
+          },
+          "retentionDays": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 30
           }
         }
       },
@@ -8215,6 +8804,15 @@
           "generatedAtUtc": {
             "type": "string",
             "format": "date-time"
+          },
+          "discoveredActors": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CrmDiscoveredActorDto"
+            }
           }
         }
       },
@@ -8498,6 +9096,188 @@
           }
         }
       },
+      "CrmAutoSendScheduleDto": {
+        "required": [
+          "id",
+          "scheduleBusinessId",
+          "title",
+          "purposeSummary",
+          "reportKind",
+          "sourceKind",
+          "stagedFileName",
+          "googleSheetId",
+          "googleSheetTabName",
+          "formats",
+          "visibilityMode",
+          "targetSpaceName",
+          "authorizedViewerEmails",
+          "selfScopePerRecipientDm",
+          "cadence",
+          "daysOfWeekMask",
+          "localSendTime",
+          "ianaTimeZone",
+          "effectiveFromDate",
+          "effectiveUntilDate",
+          "rollingWindowDays",
+          "retentionDays",
+          "nextRunAtUtc",
+          "upcomingRunsUtc",
+          "lastRunAtUtc",
+          "lastRunStatus",
+          "status",
+          "ownerChatConnected",
+          "ownerChatStatus",
+          "createdAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "scheduleBusinessId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "purposeSummary": {
+            "type": "string"
+          },
+          "reportKind": {
+            "type": "string"
+          },
+          "sourceKind": {
+            "type": "string"
+          },
+          "stagedFileName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "googleSheetId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "googleSheetTabName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "formats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "visibilityMode": {
+            "type": "string"
+          },
+          "targetSpaceName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "authorizedViewerEmails": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "selfScopePerRecipientDm": {
+            "type": "boolean"
+          },
+          "cadence": {
+            "type": "string"
+          },
+          "daysOfWeekMask": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "localSendTime": {
+            "type": "string"
+          },
+          "ianaTimeZone": {
+            "type": "string"
+          },
+          "effectiveFromDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "effectiveUntilDate": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "rollingWindowDays": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "retentionDays": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "nextRunAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "upcomingRunsUtc": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "lastRunAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "lastRunStatus": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "ownerChatConnected": {
+            "type": "boolean"
+          },
+          "ownerChatStatus": {
+            "type": "string"
+          },
+          "createdAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "CrmDataCheckIssueDto": {
         "required": [
           "level",
@@ -8530,6 +9310,158 @@
           },
           "suggestedNextStep": {
             "type": "string"
+          }
+        }
+      },
+      "CrmDiscoveredActorDto": {
+        "required": [
+          "crmName",
+          "isIncluded",
+          "purposeTag",
+          "matchedEmployeeId",
+          "employeeBusinessId",
+          "matchedWorkEmail",
+          "departmentName",
+          "hasGoogleChatIdentity",
+          "metricCount"
+        ],
+        "type": "object",
+        "properties": {
+          "crmName": {
+            "type": "string"
+          },
+          "isIncluded": {
+            "type": "boolean"
+          },
+          "purposeTag": {
+            "type": "string"
+          },
+          "matchedEmployeeId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "employeeBusinessId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "matchedWorkEmail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "departmentName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "hasGoogleChatIdentity": {
+            "type": "boolean"
+          },
+          "metricCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "CrmDistributionFilterSnapshot": {
+        "required": [
+          "startDate",
+          "endDate",
+          "activityStart",
+          "activityDays",
+          "planningStart",
+          "planningEnd",
+          "lowThreshold",
+          "planCompleteConfirmed",
+          "includedActors",
+          "excludedActors",
+          "actorPurposes"
+        ],
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "endDate": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "activityStart": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "activityDays": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "planningStart": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "planningEnd": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "lowThreshold": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "planCompleteConfirmed": {
+            "type": "boolean"
+          },
+          "includedActors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "excludedActors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "actorPurposes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
           }
         }
       },
@@ -8574,6 +9506,235 @@
           },
           "assessment": {
             "type": "string"
+          }
+        }
+      },
+      "CrmReportDeliveryDto": {
+        "required": [
+          "id",
+          "deliveryBusinessId",
+          "scheduleId",
+          "senderDisplayName",
+          "senderEmail",
+          "reportKind",
+          "title",
+          "purposeSummary",
+          "windowLabel",
+          "includedActors",
+          "visibilityMode",
+          "targetSpaceName",
+          "googleChatMessageName",
+          "deliveryStatus",
+          "failureDetail",
+          "primaryFileName",
+          "availableFormats",
+          "expiresAtUtc",
+          "createdAtUtc",
+          "viewerGrants"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deliveryBusinessId": {
+            "type": "string"
+          },
+          "scheduleId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "senderDisplayName": {
+            "type": "string"
+          },
+          "senderEmail": {
+            "type": "string"
+          },
+          "reportKind": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "purposeSummary": {
+            "type": "string"
+          },
+          "windowLabel": {
+            "type": "string"
+          },
+          "includedActors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "visibilityMode": {
+            "type": "string"
+          },
+          "targetSpaceName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "googleChatMessageName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "deliveryStatus": {
+            "type": "string"
+          },
+          "failureDetail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "primaryFileName": {
+            "type": "string"
+          },
+          "availableFormats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "expiresAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "viewerGrants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CrmViewerGrantDto"
+            }
+          }
+        }
+      },
+      "CrmSharedReportDetailDto": {
+        "required": [
+          "deliveryId",
+          "deliveryBusinessId",
+          "title",
+          "purposeSummary",
+          "windowLabel",
+          "senderDisplayName",
+          "senderEmail",
+          "reportKind",
+          "includedActors",
+          "reportSummaryJson",
+          "primaryFileName",
+          "availableFormats",
+          "expiresAtUtc",
+          "createdAtUtc",
+          "isExpired",
+          "viewerGrants"
+        ],
+        "type": "object",
+        "properties": {
+          "deliveryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deliveryBusinessId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "purposeSummary": {
+            "type": "string"
+          },
+          "windowLabel": {
+            "type": "string"
+          },
+          "senderDisplayName": {
+            "type": "string"
+          },
+          "senderEmail": {
+            "type": "string"
+          },
+          "reportKind": {
+            "type": "string"
+          },
+          "includedActors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reportSummaryJson": {
+            "type": "string"
+          },
+          "primaryFileName": {
+            "type": "string"
+          },
+          "availableFormats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "expiresAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isExpired": {
+            "type": "boolean"
+          },
+          "viewerGrants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CrmViewerGrantDto"
+            }
+          }
+        }
+      },
+      "CrmSpaceViewerAlignmentDto": {
+        "required": [
+          "spaceId",
+          "totalHumanMembers",
+          "matchedMembers",
+          "unlistedMembers"
+        ],
+        "type": "object",
+        "properties": {
+          "spaceId": {
+            "type": "string"
+          },
+          "totalHumanMembers": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "matchedMembers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "unlistedMembers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -8646,6 +9807,58 @@
           },
           "talkKpiStatus": {
             "type": "string"
+          }
+        }
+      },
+      "CrmViewerGrantDto": {
+        "required": [
+          "grantId",
+          "normalizedEmail",
+          "dmSpaceName",
+          "deliveryStatus",
+          "firstViewedAtUtc",
+          "lastDownloadedAtUtc",
+          "downloadCount"
+        ],
+        "type": "object",
+        "properties": {
+          "grantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "normalizedEmail": {
+            "type": "string"
+          },
+          "dmSpaceName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "deliveryStatus": {
+            "type": "string"
+          },
+          "firstViewedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "lastDownloadedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "downloadCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -10202,6 +11415,24 @@
               "null",
               "string"
             ]
+          },
+          "includedDoneBy": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "actorPurposes": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            }
           }
         }
       },
@@ -10260,6 +11491,24 @@
               "array"
             ],
             "items": {
+              "type": "string"
+            }
+          },
+          "includedOwners": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "actorPurposes": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
               "type": "string"
             }
           }
@@ -10335,6 +11584,95 @@
       },
       "FieldRestoreDiffStatus": {
         "type": "integer"
+      },
+      "ForwardCrmReportToChatRequest": {
+        "required": [
+          "reportKind",
+          "title",
+          "purposeSummary",
+          "primaryFileName",
+          "primaryFileBase64",
+          "scheduleFileName",
+          "scheduleFileBase64",
+          "filter",
+          "formats",
+          "visibilityMode",
+          "targetSpaceName",
+          "authorizedViewerEmails"
+        ],
+        "type": "object",
+        "properties": {
+          "reportKind": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "purposeSummary": {
+            "type": "string"
+          },
+          "primaryFileName": {
+            "type": "string"
+          },
+          "primaryFileBase64": {
+            "type": "string"
+          },
+          "scheduleFileName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "scheduleFileBase64": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "filter": {
+            "$ref": "#/components/schemas/CrmDistributionFilterSnapshot"
+          },
+          "formats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "visibilityMode": {
+            "type": "string"
+          },
+          "targetSpaceName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "authorizedViewerEmails": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "selfScopePerRecipientDm": {
+            "type": "boolean",
+            "default": false
+          },
+          "coverMessage": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "retentionDays": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 30
+          }
+        }
       },
       "FutureDueSweepResultDto": {
         "required": [
@@ -10803,6 +12141,20 @@
           },
           "auditReason": {
             "type": "string"
+          }
+        }
+      },
+      "InspectSpaceViewerAlignmentRequest": {
+        "required": [
+          "allowlistedEmails"
+        ],
+        "type": "object",
+        "properties": {
+          "allowlistedEmails": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -13501,6 +14853,17 @@
           }
         }
       },
+      "ToggleScheduleStatusRequest": {
+        "required": [
+          "pause"
+        ],
+        "type": "object",
+        "properties": {
+          "pause": {
+            "type": "boolean"
+          }
+        }
+      },
       "TriageExceptionRequest": {
         "required": [
           "disposition",
@@ -13634,6 +14997,15 @@
           "generatedAtUtc": {
             "type": "string",
             "format": "date-time"
+          },
+          "discoveredActors": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CrmDiscoveredActorDto"
+            }
           }
         }
       },
@@ -14545,6 +15917,9 @@
     },
     {
       "name": "Reporting.CrmIntelligence"
+    },
+    {
+      "name": "Reporting.CrmDistribution"
     },
     {
       "name": "Migration.ContractsAndQuality"

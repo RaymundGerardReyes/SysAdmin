@@ -110,6 +110,7 @@ app.MapEmployeeChatIdentityEndpoints();
 app.MapReportingEndpoints();
 app.MapReportingFileExportEndpoints();
 app.MapCrmIntelligenceEndpoints();
+app.MapCrmDistributionEndpoints();
 app.MapMigrationContractEndpoints();
 app.MapMigrationRehearsalEndpoints();
 app.MapLoginRegistrySyncEndpoints();

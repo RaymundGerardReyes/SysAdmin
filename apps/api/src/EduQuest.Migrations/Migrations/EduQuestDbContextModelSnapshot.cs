@@ -23,6 +23,10 @@ namespace EduQuest.Migrations.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.HasSequence("crm_delivery_business_id_seq", "reporting");
+
+            modelBuilder.HasSequence("crm_schedule_business_id_seq", "reporting");
+
             modelBuilder.HasSequence("department_business_id_seq", "core");
 
             modelBuilder.HasSequence("employee_business_id_seq", "core");
@@ -2333,6 +2337,409 @@ namespace EduQuest.Migrations.Migrations
                     b.ToTable("notification_rules", "notifications");
                 });
 
+            modelBuilder.Entity("EduQuest.Domain.Reporting.CrmDistribution.CrmAutoSendSchedule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AuthorizedViewerEmailsJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("authorized_viewer_emails_json");
+
+                    b.Property<int>("Cadence")
+                        .HasColumnType("integer")
+                        .HasColumnName("cadence");
+
+                    b.Property<string>("CoverMessageTemplate")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("cover_message_template");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("CreatedByActorId")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("created_by_actor_id");
+
+                    b.Property<int>("DaysOfWeekMask")
+                        .HasColumnType("integer")
+                        .HasColumnName("days_of_week_mask");
+
+                    b.Property<DateOnly>("EffectiveFromDate")
+                        .HasColumnType("date")
+                        .HasColumnName("effective_from_date");
+
+                    b.Property<DateOnly?>("EffectiveUntilDate")
+                        .HasColumnType("date")
+                        .HasColumnName("effective_until_date");
+
+                    b.Property<string>("FilterSnapshotJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("filter_snapshot_json");
+
+                    b.Property<string>("FormatListCsv")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("format_list_csv");
+
+                    b.Property<string>("GoogleSheetId")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("google_sheet_id");
+
+                    b.Property<string>("GoogleSheetTabName")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("google_sheet_tab_name");
+
+                    b.Property<string>("IanaTimeZone")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("iana_time_zone");
+
+                    b.Property<DateTimeOffset?>("LastRunAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_run_at_utc");
+
+                    b.Property<string>("LastRunStatus")
+                        .HasMaxLength(240)
+                        .HasColumnType("character varying(240)")
+                        .HasColumnName("last_run_status");
+
+                    b.Property<TimeOnly>("LocalSendTime")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("local_send_time");
+
+                    b.Property<DateTimeOffset?>("NextRunAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("next_run_at_utc");
+
+                    b.Property<Guid>("OwnerApplicationUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("owner_application_user_id");
+
+                    b.Property<string>("PurposeSummary")
+                        .IsRequired()
+                        .HasMaxLength(320)
+                        .HasColumnType("character varying(320)")
+                        .HasColumnName("purpose_summary");
+
+                    b.Property<int>("ReportKind")
+                        .HasColumnType("integer")
+                        .HasColumnName("report_kind");
+
+                    b.Property<int>("RetentionDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("retention_days");
+
+                    b.Property<int>("RollingWindowDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("rolling_window_days");
+
+                    b.Property<long>("RowVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("row_version");
+
+                    b.Property<string>("ScheduleBusinessId")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("schedule_business_id");
+
+                    b.Property<bool>("SelfScopePerRecipientDm")
+                        .HasColumnType("boolean")
+                        .HasColumnName("self_scope_per_recipient_dm");
+
+                    b.Property<int>("SourceKind")
+                        .HasColumnType("integer")
+                        .HasColumnName("source_kind");
+
+                    b.Property<byte[]>("StagedFileBytes")
+                        .HasColumnType("bytea")
+                        .HasColumnName("staged_file_bytes");
+
+                    b.Property<string>("StagedFileName")
+                        .HasMaxLength(260)
+                        .HasColumnType("character varying(260)")
+                        .HasColumnName("staged_file_name");
+
+                    b.Property<byte[]>("StagedScheduleFileBytes")
+                        .HasColumnType("bytea")
+                        .HasColumnName("staged_schedule_file_bytes");
+
+                    b.Property<string>("StagedScheduleFileName")
+                        .HasMaxLength(260)
+                        .HasColumnType("character varying(260)")
+                        .HasColumnName("staged_schedule_file_name");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer")
+                        .HasColumnName("status");
+
+                    b.Property<string>("TargetSpaceName")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("target_space_name");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("title");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<string>("UpdatedByActorId")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("updated_by_actor_id");
+
+                    b.Property<int>("VisibilityMode")
+                        .HasColumnType("integer")
+                        .HasColumnName("visibility_mode");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ScheduleBusinessId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "NextRunAtUtc");
+
+                    b.ToTable("crm_autosend_schedules", "reporting");
+                });
+
+            modelBuilder.Entity("EduQuest.Domain.Reporting.CrmDistribution.CrmReportDelivery", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AdditionalArtifactsJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("additional_artifacts_json");
+
+                    b.Property<string>("CoverMessage")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("cover_message");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("CreatedByActorId")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("created_by_actor_id");
+
+                    b.Property<string>("DeliveryBusinessId")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("delivery_business_id");
+
+                    b.Property<int>("DeliveryStatus")
+                        .HasColumnType("integer")
+                        .HasColumnName("delivery_status");
+
+                    b.Property<DateTimeOffset>("ExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at_utc");
+
+                    b.Property<string>("FailureDetail")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("failure_detail");
+
+                    b.Property<string>("GoogleChatMessageName")
+                        .HasMaxLength(260)
+                        .HasColumnType("character varying(260)")
+                        .HasColumnName("google_chat_message_name");
+
+                    b.Property<string>("IncludedActorsJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("included_actors_json");
+
+                    b.Property<Guid>("OwnerApplicationUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("owner_application_user_id");
+
+                    b.Property<DateTimeOffset?>("PayloadPrunedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("payload_pruned_at_utc");
+
+                    b.Property<string>("PrimaryContentType")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("primary_content_type");
+
+                    b.Property<byte[]>("PrimaryFileBytes")
+                        .HasColumnType("bytea")
+                        .HasColumnName("primary_file_bytes");
+
+                    b.Property<string>("PrimaryFileName")
+                        .IsRequired()
+                        .HasMaxLength(260)
+                        .HasColumnType("character varying(260)")
+                        .HasColumnName("primary_file_name");
+
+                    b.Property<string>("PrimaryFileSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("primary_file_sha256");
+
+                    b.Property<string>("PurposeSummary")
+                        .IsRequired()
+                        .HasMaxLength(320)
+                        .HasColumnType("character varying(320)")
+                        .HasColumnName("purpose_summary");
+
+                    b.Property<int>("ReportKind")
+                        .HasColumnType("integer")
+                        .HasColumnName("report_kind");
+
+                    b.Property<string>("ReportSummaryJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("report_summary_json");
+
+                    b.Property<long>("RowVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("row_version");
+
+                    b.Property<Guid?>("ScheduleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("schedule_id");
+
+                    b.Property<bool>("SelfScopePerRecipientDm")
+                        .HasColumnType("boolean")
+                        .HasColumnName("self_scope_per_recipient_dm");
+
+                    b.Property<string>("SenderDisplayName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("sender_display_name");
+
+                    b.Property<string>("SenderEmail")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("sender_email");
+
+                    b.Property<string>("TargetSpaceName")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("target_space_name");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(220)
+                        .HasColumnType("character varying(220)")
+                        .HasColumnName("title");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<string>("UpdatedByActorId")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("updated_by_actor_id");
+
+                    b.Property<int>("VisibilityMode")
+                        .HasColumnType("integer")
+                        .HasColumnName("visibility_mode");
+
+                    b.Property<string>("WindowLabel")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("window_label");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DeliveryBusinessId")
+                        .IsUnique();
+
+                    b.HasIndex("ExpiresAtUtc");
+
+                    b.HasIndex("ScheduleId");
+
+                    b.ToTable("crm_report_deliveries", "reporting");
+                });
+
+            modelBuilder.Entity("EduQuest.Domain.Reporting.CrmDistribution.CrmReportViewerGrant", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("DeliveryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("delivery_id");
+
+                    b.Property<string>("DeliveryStatus")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("delivery_status");
+
+                    b.Property<string>("DmMessageName")
+                        .HasMaxLength(260)
+                        .HasColumnType("character varying(260)")
+                        .HasColumnName("dm_message_name");
+
+                    b.Property<string>("DmSpaceName")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("dm_space_name");
+
+                    b.Property<int>("DownloadCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("download_count");
+
+                    b.Property<DateTimeOffset?>("FirstViewedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("first_viewed_at_utc");
+
+                    b.Property<DateTimeOffset?>("LastDownloadedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_downloaded_at_utc");
+
+                    b.Property<string>("NormalizedEmail")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("normalized_email");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DeliveryId", "NormalizedEmail")
+                        .IsUnique();
+
+                    b.ToTable("crm_report_viewer_grants", "reporting");
+                });
+
             modelBuilder.Entity("EduQuest.Infrastructure.Persistence.Outbox.IdempotencyRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2618,6 +3025,15 @@ namespace EduQuest.Migrations.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("EduQuest.Domain.Reporting.CrmDistribution.CrmReportViewerGrant", b =>
+                {
+                    b.HasOne("EduQuest.Domain.Reporting.CrmDistribution.CrmReportDelivery", null)
+                        .WithMany("ViewerGrants")
+                        .HasForeignKey("DeliveryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("EduQuest.Domain.Governance.Audit.AuditEvent", b =>
                 {
                     b.Navigation("Changes");
@@ -2633,6 +3049,11 @@ namespace EduQuest.Migrations.Migrations
             modelBuilder.Entity("EduQuest.Domain.Notifications.Deliveries.Notification", b =>
                 {
                     b.Navigation("Deliveries");
+                });
+
+            modelBuilder.Entity("EduQuest.Domain.Reporting.CrmDistribution.CrmReportDelivery", b =>
+                {
+                    b.Navigation("ViewerGrants");
                 });
 #pragma warning restore 612, 618
         }

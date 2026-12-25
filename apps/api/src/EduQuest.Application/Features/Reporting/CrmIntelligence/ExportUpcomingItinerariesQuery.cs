@@ -11,46 +11,46 @@ public sealed record ExportUpcomingItinerariesQuery(
     DateOnly StartDate,
     DateOnly EndDate,
     CrmBinaryExportFormat Format,
-    IReadOnlyList<string>? ExcludedOwners = null)
+    IReadOnlyList<string>? ExcludedOwners = null,
+    IReadOnlyList<string>? IncludedOwners = null,
+    IReadOnlyDictionary<string, string>? ActorPurposes = null)
     : IQuery<ReportFileDto>
 {
     public string QueryName => "Reporting.AnalyzeCrmItineraries";
+    public string TargetEntityType => "CrmItineraryReport";
+    public string TargetEntityId => "*";
 }
 
-public sealed class ExportUpcomingItinerariesValidator : AbstractValidator<ExportUpcomingItinerariesQuery>
+public sealed class ExportUpcomingItinerariesQueryValidator : AbstractValidator<ExportUpcomingItinerariesQuery>
 {
-    public ExportUpcomingItinerariesValidator()
+    public ExportUpcomingItinerariesQueryValidator()
     {
         RuleFor(x => x.FileName).NotEmpty().MaximumLength(260);
         RuleFor(x => x.FileContent)
-            .NotEmpty()
-            .Must(b => b.Length <= 25 * 1024 * 1024)
-            .WithMessage("Task export file must not exceed 25 MB.");
-        RuleFor(x => x.Format).IsInEnum();
+            .NotNull()
+            .Must(b => b.Length > 0 && b.Length <= 25 * 1024 * 1024)
+            .WithMessage("Uploaded CRM file must be non-empty and at most 25 MB.");
         RuleFor(x => x.EndDate)
             .GreaterThanOrEqualTo(x => x.StartDate)
-            .WithMessage("The last itinerary date must be on or after the first itinerary date.");
-        RuleFor(x => x)
-            .Must(x => x.EndDate.DayNumber - x.StartDate.DayNumber <= 365)
-            .WithMessage("Select an itinerary range of 366 calendar days or less.");
+            .WithMessage("End date cannot be earlier than Start date.");
+        RuleFor(x => x.Format).IsInEnum();
     }
 }
 
-public sealed class ExportUpcomingItinerariesHandler(ICrmItineraryService itineraryService)
+public sealed class ExportUpcomingItinerariesQueryHandler(ICrmItineraryService service)
     : IQueryHandler<ExportUpcomingItinerariesQuery, ReportFileDto>
 {
     public Task<Result<ReportFileDto>> HandleAsync(
         ExportUpcomingItinerariesQuery query,
-        CancellationToken ct)
-    {
-        var result = itineraryService.Export(
+        CancellationToken ct) =>
+        Task.FromResult(service.Export(
             new UpcomingItinerariesInput(
                 query.FileName,
                 query.FileContent,
                 query.StartDate,
                 query.EndDate,
-                query.ExcludedOwners),
-            query.Format);
-        return Task.FromResult(result);
-    }
+                query.ExcludedOwners,
+                query.IncludedOwners,
+                query.ActorPurposes),
+            query.Format));
 }
