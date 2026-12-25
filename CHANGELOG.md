@@ -6,6 +6,20 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [1.17.0] - 2026-12-25
+
+### Added
+- `SecurityHeadersMiddleware` emitting `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, and `Strict-Transport-Security` (outside Development over HTTPS).
+- `RateLimitingExtensions` registering ASP.NET Core `AddRateLimiter` (`Security:RateLimiting`) with per-IP fixed-window policies (`auth-strict`, `credential-redeem`, `gchat-write`) and RFC 7807 `429 Too Many Requests` responses (`RATE_LIMIT_EXCEEDED`, `Retry-After`, `correlationId`).
+- `EdgeSecurityHardeningTests` verifying baseline security headers and `429 ProblemDetails` rate-limit enforcement.
+- Dedicated `dotnet-postgres-integration` job (`postgres:17-alpine` service container) in `.github/workflows/ci-shift-left-quality-gate.yml` executing all 48 integration tests on every push/PR.
+- `scripts/run-integration-tests.sh` (`100755`, LF) auto-loading encrypted `.env` via `dotenvx` and preflighting `eduquest_app` misconfiguration for no-Docker local PostgreSQL integration runs.
+
+### Changed
+- Refactored `PostgresTestFixture` with least-privilege sequence grants (`core`, `identity`, `access`, `billing`), `NpgsqlConnection.ClearAllPools()` + parameterized `pg_stat_activity` teardown, and explicit diagnostics for `DockerUnavailableException` and `42501`.
+- Placed `UseRateLimiter()` ahead of `CloudflareRealIpAndJwtMiddleware` in `Program.cs` so unauthenticated floods are throttled before JWT/DB work.
+- Updated `AGENTS.md` with the no-Docker `EDUQUEST_TEST_POSTGRES_ADMIN_CONNECTION_STRING` integration test guardrail.
+
 ## [1.16.0] - 2026-12-25
 
 ### Added
