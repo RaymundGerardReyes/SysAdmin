@@ -29,6 +29,34 @@ jobs:
       - run: dotnet test apps/api/tests/EduQuest.Architecture.Tests/EduQuest.Architecture.Tests.csproj -c Release --no-build
       - run: dotnet test apps/api/tests/EduQuest.Integration.Tests/EduQuest.Integration.Tests.csproj -c Release --no-build --filter "FullyQualifiedName~UnitTests|FullyQualifiedName~NoticeSenderTests|FullyQualifiedName~RetentionOptionsTests"
 
+  dotnet-postgres-integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: eduquest_migrator
+          POSTGRES_PASSWORD: ci_test_only_password
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet restore apps/api/tests/EduQuest.Integration.Tests/EduQuest.Integration.Tests.csproj
+      - run: dotnet build apps/api/tests/EduQuest.Integration.Tests/EduQuest.Integration.Tests.csproj -c Release --no-restore -p:CI=true -p:SourceRevisionId=${{ github.sha }}
+      - name: Run full PostgreSQL integration suite (all 46 tests)
+        env:
+          EDUQUEST_TEST_POSTGRES_ADMIN_CONNECTION_STRING: Host=127.0.0.1;Port=5432;Database=postgres;Username=eduquest_migrator;Password=ci_test_only_password
+        run: dotnet test apps/api/tests/EduQuest.Integration.Tests/EduQuest.Integration.Tests.csproj -c Release --no-build --verbosity minimal
+
   web-typecheck-vitest-build:
     runs-on: ubuntu-latest
     steps:

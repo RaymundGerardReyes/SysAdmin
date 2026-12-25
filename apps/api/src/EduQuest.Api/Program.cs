@@ -48,6 +48,7 @@ builder.Services.AddOpenApi(options =>
 });
 builder.Services.AddEduQuestApplication();
 builder.Services.AddEduQuestInfrastructure(builder.Configuration);
+builder.Services.AddEduQuestRateLimiting(builder.Configuration);
 if (isOpenApiExport)
 {
     builder.Services.RemoveAll<IHostedService>();
@@ -74,10 +75,12 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 
 var app = builder.Build();
 
-// Exact edge middleware order: Proxy -> 0b Correlation -> 1 Exceptions -> 2 Cloudflare JWT/IP -> 3 Session Revocation
+// Exact edge middleware order: Proxy -> 0b Correlation -> 0c Security Headers -> 1 Exceptions -> 1b Rate Limiter -> 2 Cloudflare JWT/IP -> 3 Session Revocation
 app.UseForwardedHeaders();
 app.UseMiddleware<CorrelationIdMiddleware>();
+app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseMiddleware<UnderstandableExceptionMiddleware>();
+app.UseRateLimiter();
 app.UseMiddleware<CloudflareRealIpAndJwtMiddleware>();
 app.UseMiddleware<SessionRevocationValidationMiddleware>();
 

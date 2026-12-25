@@ -134,6 +134,7 @@ public static class CredentialReleaseEndpoints
                 claimed.ConsumedAtUtc));
         })
         .WithName("RedeemCredentialRelease")
+        .RequireRateLimiting(RateLimitingExtensions.CredentialRedeemPolicy)
         .Produces<CredentialReleaseRedeemedResponse>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status403Forbidden)
         .ProducesProblem(StatusCodes.Status409Conflict);
