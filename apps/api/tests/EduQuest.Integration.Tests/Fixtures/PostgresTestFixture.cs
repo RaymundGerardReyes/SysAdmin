@@ -1,3 +1,4 @@
+using DotNet.Testcontainers.Builders;
 using EduQuest.Infrastructure.Persistence.Context;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
@@ -8,6 +9,8 @@ namespace EduQuest.Integration.Tests.Fixtures;
 
 public sealed class PostgresTestFixture : IAsyncLifetime
 {
+    public const string AdminConnectionEnvVar = "EDUQUEST_TEST_POSTGRES_ADMIN_CONNECTION_STRING";
+
     private PostgreSqlContainer? _container;
     private string? _adminConnectionString;
     private string? _ephemeralDatabaseName;
@@ -17,7 +20,17 @@ public sealed class PostgresTestFixture : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        var externalAdminConn = Environment.GetEnvironmentVariable("EDUQUEST_TEST_POSTGRES_ADMIN_CONNECTION_STRING");
+        ConnectionString = await ProvisionDatabaseAsync();
+        DataSource = new NpgsqlDataSourceBuilder(ConnectionString).Build();
+
+        await EnsureSchemasAndRoleAsync();
+        await ApplyMigrationsAsync();
+        await ApplyLeastPrivilegeGrantsAsync();
+    }
+
+    private async Task<string> ProvisionDatabaseAsync()
+    {
+        var externalAdminConn = Environment.GetEnvironmentVariable(AdminConnectionEnvVar);
         if (!string.IsNullOrWhiteSpace(externalAdminConn))
         {
             _adminConnectionString = externalAdminConn;
@@ -26,7 +39,19 @@ public sealed class PostgresTestFixture : IAsyncLifetime
             await using (var adminDs = NpgsqlDataSource.Create(_adminConnectionString))
             await using (var createDbCmd = adminDs.CreateCommand($"CREATE DATABASE \"{candidateDb}\";"))
             {
-                await createDbCmd.ExecuteNonQueryAsync();
+                try
+                {
+                    await createDbCmd.ExecuteNonQueryAsync();
+                }
+                catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.InsufficientPrivilege)
+                {
+                    var role = new NpgsqlConnectionStringBuilder(_adminConnectionString).Username;
+                    throw new InvalidOperationException(
+                        $"'{AdminConnectionEnvVar}' connected as role '{role}', which lacks CREATEDB/superuser privileges (42501). " +
+                        "Configure a PostgreSQL admin/superuser role (e.g., Database=postgres;Username=postgres;Password=<postgres_password>) " +
+                        "— never the least-privilege runtime role 'eduquest_app'.",
+                        ex);
+                }
             }
 
             _ephemeralDatabaseName = candidateDb;
@@ -35,9 +60,10 @@ public sealed class PostgresTestFixture : IAsyncLifetime
             {
                 Database = _ephemeralDatabaseName
             };
-            ConnectionString = csb.ConnectionString;
+            return csb.ConnectionString;
         }
-        else
+
+        try
         {
             _container = new PostgreSqlBuilder("postgres:17-alpine")
                 .WithDatabase("eduquest_test")
@@ -46,13 +72,24 @@ public sealed class PostgresTestFixture : IAsyncLifetime
                 .Build();
 
             await _container.StartAsync();
-            ConnectionString = _container.GetConnectionString();
+            return _container.GetConnectionString();
         }
+        catch (DockerUnavailableException ex)
+        {
+            throw new InvalidOperationException(
+                "PostgreSQL integration tests require either a running Docker daemon (Docker Desktop) " +
+                $"or an admin PostgreSQL connection string in '{AdminConnectionEnvVar}' " +
+                "(e.g., Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=<pw>). " +
+                "To run only no-Docker unit tests, pass: " +
+                "--filter \"FullyQualifiedName~UnitTests|FullyQualifiedName~NoticeSenderTests|FullyQualifiedName~RetentionOptionsTests\".",
+                ex);
+        }
+    }
 
-        DataSource = new NpgsqlDataSourceBuilder(ConnectionString).Build();
-
+    private async Task EnsureSchemasAndRoleAsync()
+    {
         // Ensure least-privilege eduquest_app role and all module schemas exist before applying migrations.
-        await using (var cmd = DataSource.CreateCommand("""
+        await using var cmd = DataSource.CreateCommand("""
             DO $$
             BEGIN
               IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'eduquest_app') THEN
@@ -69,11 +106,12 @@ public sealed class PostgresTestFixture : IAsyncLifetime
             CREATE SCHEMA IF NOT EXISTS notifications;
             CREATE SCHEMA IF NOT EXISTS migration;
             GRANT USAGE ON SCHEMA outbox, governance, identity, core, access, billing, notifications, migration TO eduquest_app;
-            """))
-        {
-            await cmd.ExecuteNonQueryAsync();
-        }
+            """);
+        await cmd.ExecuteNonQueryAsync();
+    }
 
+    private async Task ApplyMigrationsAsync()
+    {
         var options = new DbContextOptionsBuilder<EduQuestDbContext>()
             .UseNpgsql(DataSource, o => o.MigrationsAssembly("EduQuest.Migrations"))
             .Options;
@@ -87,19 +125,22 @@ public sealed class PostgresTestFixture : IAsyncLifetime
         {
             await db.Database.EnsureCreatedAsync();
         }
+    }
 
-        // Apply default least-privilege table grants so tests can SET LOCAL ROLE eduquest_app to verify append-only protection.
-        await using (var grantCmd = DataSource.CreateCommand("""
+    private async Task ApplyLeastPrivilegeGrantsAsync()
+    {
+        // Apply default least-privilege table & sequence grants so tests can SET LOCAL ROLE eduquest_app
+        // to verify append-only protection and server-side sequence generation.
+        await using var grantCmd = DataSource.CreateCommand("""
             GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA outbox, identity, core, access, billing, notifications, migration TO eduquest_app;
+            GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA core, identity, access, billing TO eduquest_app;
             GRANT SELECT, INSERT ON ALL TABLES IN SCHEMA governance TO eduquest_app;
             GRANT UPDATE ON governance.document_section_visibility TO eduquest_app;
             REVOKE UPDATE, DELETE, TRUNCATE ON governance.audit_events, governance.audit_changes, governance.record_versions FROM eduquest_app;
             GRANT UPDATE (id) ON governance.audit_events TO eduquest_app;
             REVOKE UPDATE, DELETE, TRUNCATE ON billing.payments FROM eduquest_app;
-            """))
-        {
-            await grantCmd.ExecuteNonQueryAsync();
-        }
+            """);
+        await grantCmd.ExecuteNonQueryAsync();
     }
 
     public async Task ResetOutboxTablesAsync()
@@ -119,9 +160,12 @@ public sealed class PostgresTestFixture : IAsyncLifetime
         }
         else if (!string.IsNullOrWhiteSpace(_adminConnectionString) && !string.IsNullOrWhiteSpace(_ephemeralDatabaseName))
         {
+            NpgsqlConnection.ClearAllPools();
             await using var adminDs = NpgsqlDataSource.Create(_adminConnectionString);
-            await using (var termCmd = adminDs.CreateCommand($"SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '{_ephemeralDatabaseName}' AND pid <> pg_backend_pid();"))
+            await using (var termCmd = adminDs.CreateCommand(
+                "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = @dbName AND pid <> pg_backend_pid();"))
             {
+                termCmd.Parameters.AddWithValue("dbName", _ephemeralDatabaseName);
                 await termCmd.ExecuteNonQueryAsync();
             }
             await using (var dropCmd = adminDs.CreateCommand($"DROP DATABASE IF EXISTS \"{_ephemeralDatabaseName}\";"))

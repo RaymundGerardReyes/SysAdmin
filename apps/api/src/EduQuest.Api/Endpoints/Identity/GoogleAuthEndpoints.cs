@@ -14,7 +14,8 @@ public static class GoogleAuthEndpoints
     public static RouteGroupBuilder MapGoogleAuthEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var group = endpoints.MapGroup("/api/v1/auth/google")
-            .WithTags("Identity.GoogleAuth");
+            .WithTags("Identity.GoogleAuth")
+            .RequireRateLimiting(RateLimitingExtensions.AuthStrictPolicy);
 
         group.MapPost("/bind-first-login", async (
             [FromBody] GoogleTokenRequest body,
