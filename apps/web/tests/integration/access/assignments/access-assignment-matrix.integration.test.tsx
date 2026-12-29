@@ -50,17 +50,18 @@ describe('AccessAssignmentMatrix integration', () => {
       />
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /Remove seat for Carlo Mendoza/i }));
-    expect(screen.getByText(/Shared Vendor Credential Safeguard/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Remove access for Carlo Mendoza/i }));
+    expect(screen.getByText(/Other people still use this login/i)).toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText(/Revocation Audit Reason/i), {
+    fireEvent.change(screen.getByLabelText(/Why are you removing access/i), {
       target: { value: 'Department transfer completed.' }
     });
-    fireEvent.click(screen.getByRole('button', { name: /Revoke Employee Seat/i }));
+    fireEvent.click(screen.getByLabelText(/does not sign them out/i));
+    fireEvent.click(screen.getByRole('button', { name: /^Remove access$/i }));
 
     await waitFor(() => {
-      expect(screen.getByText('Employee Seat: Removed')).toBeInTheDocument();
-      expect(screen.getByText('Provider Account: Active')).toBeInTheDocument();
+      expect(screen.getByText('Access: Removed')).toBeInTheDocument();
+      expect(screen.getByText('Login: Active')).toBeInTheDocument();
     });
   });
 
@@ -81,7 +82,7 @@ describe('AccessAssignmentMatrix integration', () => {
               accountIdentifier: 'design-team@canva.internal',
               displayLabel: 'Canva Design Shared',
               isSharedAccount: true,
-              credentialVaultRef: null,
+              hasStoredPassword: false,
               externalStatus: 'Active',
               verificationStatus: 'Verified',
               verifiedAtUtc: '2026-09-01T00:00:00Z',
@@ -152,10 +153,10 @@ describe('AccessAssignmentMatrix integration', () => {
 
     render(<AccessAssignmentMatrix initialAssignments={[]} />);
 
-    fireEvent.click(screen.getByRole('button', { name: /Grant Employee Seat/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Give people access/i }));
 
     // Wait for lookups to resolve
-    const saInput = await screen.findByRole('combobox', { name: /Service Account/i });
+    const saInput = await screen.findByRole('combobox', { name: /^Login/i });
     fireEvent.focus(saInput);
     fireEvent.change(saInput, { target: { value: 'Canva' } });
     fireEvent.click(await screen.findByRole('option', { name: /Canva Design Shared/i }));
@@ -170,8 +171,8 @@ describe('AccessAssignmentMatrix integration', () => {
     fireEvent.change(empInput, { target: { value: 'EMP-102' } });
     fireEvent.click(await screen.findByRole('option', { name: /Ana Reyes/i }));
 
-    fireEvent.change(screen.getByLabelText(/Seat Role/i), { target: { value: 'Editor' } });
-    fireEvent.click(screen.getByRole('button', { name: /Grant Seat/i }));
+    fireEvent.change(screen.getByLabelText(/Role in this service/i), { target: { value: 'Editor' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Give access' }));
 
     await waitFor(() => {
       // Real metadata renders immediately without EMP-NEW placeholder

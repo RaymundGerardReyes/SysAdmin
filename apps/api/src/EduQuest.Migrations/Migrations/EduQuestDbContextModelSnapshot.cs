@@ -130,6 +130,46 @@ namespace EduQuest.Migrations.Migrations
                     b.ToTable("service_accounts", "access");
                 });
 
+            modelBuilder.Entity("EduQuest.Domain.Access.Accounts.ServiceAccountPassword", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("service_account_id");
+
+                    b.Property<byte[]>("Ciphertext")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("ciphertext");
+
+                    b.Property<int>("KeyVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("key_version");
+
+                    b.Property<byte[]>("Nonce")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("bytea")
+                        .HasColumnName("nonce");
+
+                    b.Property<Guid>("PasswordVersion")
+                        .HasColumnType("uuid")
+                        .HasColumnName("password_version");
+
+                    b.Property<byte[]>("Tag")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("bytea")
+                        .HasColumnName("tag");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("service_account_passwords", "access");
+                });
+
             modelBuilder.Entity("EduQuest.Domain.Access.Assignments.AccessAssignment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2872,6 +2912,15 @@ namespace EduQuest.Migrations.Migrations
                         .WithMany()
                         .HasForeignKey("ServiceId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("EduQuest.Domain.Access.Accounts.ServiceAccountPassword", b =>
+                {
+                    b.HasOne("EduQuest.Domain.Access.Accounts.ServiceAccount", null)
+                        .WithOne()
+                        .HasForeignKey("EduQuest.Domain.Access.Accounts.ServiceAccountPassword", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 

@@ -10,14 +10,10 @@ import { createEmployee, type EmployeeCreatedDto } from '../api/employees.client
 import { createEmployeeSchema, derivePreviewFullName } from '../schemas/employee-form.schema';
 import { EmployeeFormFields, type EmployeeFormValues } from './employee-form-fields';
 
-function getTodayIsoDate(): string {
-  return new Date().toISOString().slice(0, 10);
-}
-
 export interface EmployeeEditFormProps {
   readonly defaultDepartmentId?: string;
   readonly departmentOptions?: ReadonlyArray<EntityComboboxOption>;
-  readonly onCreated?: (created: EmployeeCreatedDto) => void;
+  readonly onCreated?: (created: EmployeeCreatedDto, values: EmployeeFormValues) => void;
 }
 
 export function EmployeeEditForm({
@@ -26,7 +22,6 @@ export function EmployeeEditForm({
   onCreated
 }: EmployeeEditFormProps) {
   const [values, setValues] = useState<EmployeeFormValues>(() => ({
-    businessId: '',
     firstName: '',
     middleName: '',
     lastName: '',
@@ -34,7 +29,7 @@ export function EmployeeEditForm({
     workEmail: '',
     departmentId: defaultDepartmentId,
     jobTitle: '',
-    startDate: getTodayIsoDate(),
+    startDate: '',
     endDate: ''
   }));
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -67,7 +62,7 @@ export function EmployeeEditForm({
     setIsSubmitting(true);
     try {
       const created = await createEmployee({
-        businessId: parsed.data.businessId,
+        businessId: null,
         firstName: parsed.data.firstName,
         middleName: parsed.data.middleName || null,
         lastName: parsed.data.lastName,
@@ -79,7 +74,7 @@ export function EmployeeEditForm({
         endDate: parsed.data.endDate || null
       });
       setErrors({});
-      onCreated?.(created);
+      onCreated?.(created, values);
     } catch (err) {
       if (err instanceof ApiClientError) {
         setApiError(err.translated);
@@ -100,20 +95,10 @@ export function EmployeeEditForm({
     <form
       onSubmit={handleSubmit}
       noValidate
-      aria-labelledby="emp-form-heading"
-      style={{
-        background: 'var(--surface-card)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: '0.75rem',
-        padding: '1.25rem',
-        marginBlockEnd: '1.5rem'
-      }}
+      aria-label="Employee details"
     >
-      <h2 id="emp-form-heading" style={{ margin: '0 0 0.5rem', fontSize: '1.125rem' }}>
-        Onboard Employee Master Record
-      </h2>
-      <p style={{ margin: '0 0 1rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-        Server-derived Full Name Preview: <output aria-live="off"><strong>{previewName || '-'}</strong></output>
+      <p className="mb-4 text-text-muted">Employee IDs are assigned when you save.</p>
+      <p className="mb-4">Full name preview <output aria-live="off"><strong>{previewName || '-'}</strong></output>
       </p>
 
       <UnderstandableErrorSummary error={apiError} />

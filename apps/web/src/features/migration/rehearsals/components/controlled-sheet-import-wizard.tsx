@@ -1,11 +1,9 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { AccessibleField } from '@/components/forms/accessible-field';
 import { UnderstandableErrorSummary } from '@/components/forms/understandable-error-summary';
 import { AlertBanner } from '@/components/ui/alert-banner';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { ApiClientError } from '@/lib/api/browser-client';
 import { translateProblemDetails, type TranslatedUiError } from '@/lib/api/error-translator';
 import {
@@ -15,84 +13,95 @@ import {
   type ContractSafetyGateResultDto,
   type MigrationReconciliationScorecardDto
 } from '../../api/migration.client';
-
+import { cutoverRequirements, runVerdict, type RehearsalInputs } from '../cutover-policy';
 import { ControlledCutoverFields } from './controlled-cutover-fields';
+import { CountFields, GateFields, SourceFields } from './rehearsal-fields';
+import { RehearsalStep, RowBalance } from './rehearsal-step';
 
 export interface ControlledSheetImportWizardProps {
   readonly onCompleted?: (scorecard: MigrationReconciliationScorecardDto) => void;
+  readonly onGateEvaluated?: (result: ContractSafetyGateResultDto) => void;
 }
 
-export function ControlledSheetImportWizard({ onCompleted }: ControlledSheetImportWizardProps) {
-  const [workbookId, setWorkbookId] = useState('');
-  const [contractKey, setContractKey] = useState('ThirdPartyCompactV2');
-  const [manifestHash, setManifestHash] = useState('');
-  const [sourceRowCount, setSourceRowCount] = useState('');
-  const [stagedValidCount, setStagedValidCount] = useState('');
-  const [quarantinedCount, setQuarantinedCount] = useState('');
-  const [emptyCount, setEmptyCount] = useState('');
+const EMPTY_INPUTS: RehearsalInputs = {
+  workbookId: '', contractKey: 'ThirdPartyCompactV2', manifestHash: '',
+  sourceRowCount: '', stagedValidCount: '', quarantinedCount: '', emptyCount: ''
+};
+
+const toUiError = (err: unknown, fallback: string) =>
+  err instanceof ApiClientError ? err.translated : translateProblemDetails({ detail: fallback }, 500);
+
+export function ControlledSheetImportWizard({ onCompleted, onGateEvaluated }: ControlledSheetImportWizardProps) {
+  const [inputs, setInputs] = useState(EMPTY_INPUTS);
   const [sheetTabName, setSheetTabName] = useState('');
   const [sheetHeaders, setSheetHeaders] = useState('');
   const [rehearsedContract, setRehearsedContract] = useState('');
-  const [isDryRun, setIsDryRun] = useState(true);
   const [cutoverAuditReason, setCutoverAuditReason] = useState('');
   const [reasonError, setReasonError] = useState<string | null>(null);
-  const [isCuttingOver, setIsCuttingOver] = useState(false);
+  const [busy, setBusy] = useState<'gate' | 'rehearsal' | 'cutover' | null>(null);
   const [apiError, setApiError] = useState<TranslatedUiError | null>(null);
   const [gateResult, setGateResult] = useState<ContractSafetyGateResultDto | null>(null);
   const [lastScorecard, setLastScorecard] = useState<MigrationReconciliationScorecardDto | null>(null);
   const [cutoverScorecard, setCutoverScorecard] = useState<MigrationReconciliationScorecardDto | null>(null);
 
-  const isCutoverEligible = Boolean(
-    lastScorecard &&
-      lastScorecard.workbookId === workbookId.trim() &&
-      lastScorecard.manifestHash === manifestHash.trim() &&
-      rehearsedContract === contractKey.trim() &&
-      lastScorecard.isDryRun &&
-      lastScorecard.status === 'Passed' &&
-      lastScorecard.isCountEquationBalanced &&
-      Number(lastScorecard.unresolvedBlockingCount ?? 0) === 0
-  );
+  const requirements = cutoverRequirements(inputs, lastScorecard, rehearsedContract, gateResult);
+  const observedHeaders = sheetHeaders.split(',').map((header) => header.trim()).filter(Boolean);
+
+  const updateInputs = (patch: Partial<RehearsalInputs>) => {
+    setInputs((current) => ({ ...current, ...patch }));
+    // A gate verdict only describes the contract it was run for.
+    if (patch.contractKey) setGateResult(null);
+  };
 
   const handleRunSafetyGate = async () => {
+    if (busy) return;
+    setBusy('gate');
     setApiError(null);
+    setGateResult(null);
     try {
       const res = await executeContractSafetyGate({
-        contractKey: contractKey.trim(),
-        sheetTabName: sheetTabName.trim(),
-        observedHeaders: sheetHeaders.split(',').map((header) => header.trim()).filter(Boolean)
+        contractKey: inputs.contractKey, sheetTabName: sheetTabName.trim(), observedHeaders
       });
       setGateResult(res);
+      onGateEvaluated?.(res);
     } catch (err) {
-      if (err instanceof ApiClientError) setApiError(err.translated);
+      setApiError(toUiError(err, 'The contract safety gate could not be run.'));
+    } finally {
+      setBusy(null);
     }
   };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (busy) return;
+    setBusy('rehearsal');
     setApiError(null);
     setCutoverScorecard(null);
     try {
       const result = await executeMigrationRehearsal({
-        workbookId: workbookId.trim(),
-        contractKey: contractKey.trim(),
-        manifestHash: manifestHash.trim(),
-        isDryRun,
-        sourceRowCount: Number(sourceRowCount),
-        stagedValidCount: Number(stagedValidCount),
-        quarantinedExceptionCount: Number(quarantinedCount),
-        skippedEmptyCount: Number(emptyCount),
+        workbookId: inputs.workbookId.trim(),
+        contractKey: inputs.contractKey,
+        manifestHash: inputs.manifestHash.trim(),
+        // A rehearsal never writes business records. Only step 4 commits.
+        isDryRun: true,
+        sourceRowCount: Number(inputs.sourceRowCount),
+        stagedValidCount: Number(inputs.stagedValidCount),
+        quarantinedExceptionCount: Number(inputs.quarantinedCount),
+        skippedEmptyCount: Number(inputs.emptyCount),
         provenanceSample: []
       });
       setLastScorecard(result);
-      setRehearsedContract(contractKey.trim());
+      setRehearsedContract(inputs.contractKey);
       onCompleted?.(result);
     } catch (err) {
-      if (err instanceof ApiClientError) setApiError(err.translated);
+      setApiError(toUiError(err, 'The rehearsal could not be recorded.'));
+    } finally {
+      setBusy(null);
     }
   };
 
   const handleExecuteCutover = async () => {
-    if (!lastScorecard || !isCutoverEligible || isCuttingOver) return;
+    if (!lastScorecard || busy || !requirements.every((requirement) => requirement.met)) return;
 
     const reason = cutoverAuditReason.trim();
     if (reason.length < 10) {
@@ -102,11 +111,11 @@ export function ControlledSheetImportWizard({ onCompleted }: ControlledSheetImpo
 
     setReasonError(null);
     setApiError(null);
-    setIsCuttingOver(true);
+    setBusy('cutover');
     try {
       const res = await executeControlledCutover({
         workbookId: lastScorecard.workbookId,
-        contractKey: contractKey.trim(),
+        contractKey: rehearsedContract,
         manifestHash: lastScorecard.manifestHash,
         auditReason: reason
       });
@@ -114,115 +123,70 @@ export function ControlledSheetImportWizard({ onCompleted }: ControlledSheetImpo
       setCutoverAuditReason('');
       onCompleted?.(res);
     } catch (err) {
-      setApiError(
-        err instanceof ApiClientError
-          ? err.translated
-          : translateProblemDetails({ detail: 'Failed to execute controlled live cutover.' }, 500)
-      );
+      setApiError(toUiError(err, 'Failed to execute controlled live cutover.'));
     } finally {
-      setIsCuttingOver(false);
+      setBusy(null);
     }
   };
 
+  const gateAllowed = gateResult?.safetyVerdict === 'ALLOW';
   return (
-    <section
-      style={{
-        background: 'var(--surface-card)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: '0.75rem',
-        padding: '1.25rem',
-        marginBlockEnd: '1.5rem'
-      }}
-    >
-      <h2 style={{ margin: '0 0 1rem', fontSize: '1.125rem' }}>
-        Controlled Sheet Migration Rehearsal &amp; Live Cutover
-      </h2>
+    <section id="rehearsal" className="eq-panel" aria-labelledby="rehearsal-heading">
+      <h2 id="rehearsal-heading">Controlled Sheet Migration Rehearsal &amp; Live Cutover</h2>
+      <p className="mt-1 mb-5 text-text-muted">
+        Work through the four steps in order. Steps 1 and 2 never write business records.
+      </p>
       <UnderstandableErrorSummary error={apiError} />
-      {gateResult ? (
-        <AlertBanner
-          tone={gateResult.safetyVerdict === 'ALLOW' ? 'success' : 'danger'}
-          title={`Contract Safety Gate: ${gateResult.safetyVerdict} (${gateResult.contractKey})`}
-        >
-          {gateResult.message}
-        </AlertBanner>
-      ) : null}
-      {lastScorecard ? (
-        <AlertBanner
-          tone={lastScorecard.status === 'Passed' ? 'success' : 'warning'}
-          title={`Rehearsal ${lastScorecard.status}: ${lastScorecard.runId}`}
-        >
-          {lastScorecard.summaryNotes}
-        </AlertBanner>
-      ) : null}
       {cutoverScorecard ? (
-        <AlertBanner
-          tone="success"
-          title={`Live Cutover ${cutoverScorecard.status}: ${cutoverScorecard.runId}`}
-        >
+        <AlertBanner tone="success" title={`Live Cutover ${cutoverScorecard.status}: ${cutoverScorecard.runId}`}>
           Committed {String(cutoverScorecard.stagedValidCount)} record(s) from manifest{' '}
           <code>{cutoverScorecard.manifestHash}</code>.
         </AlertBanner>
       ) : null}
 
       <form onSubmit={handleSubmit}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(13rem, 1fr))', gap: '0 1rem' }}>
-          <AccessibleField id="mig-wb" label="Workbook ID" required>
-            {(p) => <Input {...p} name="workbookId" disableAutocorrect value={workbookId} onChange={(e) => setWorkbookId(e.target.value)} required />}
-          </AccessibleField>
-          <AccessibleField id="mig-ck" label="Contract Key" required>
-            {(p) => <Input {...p} name="contractKey" disableAutocorrect value={contractKey} onChange={(e) => setContractKey(e.target.value)} required />}
-          </AccessibleField>
-          <AccessibleField id="mig-mh" label="Manifest Hash" required>
-            {(p) => <Input {...p} name="manifestHash" disableAutocorrect placeholder="sha256-..." value={manifestHash} onChange={(e) => setManifestHash(e.target.value)} required />}
-          </AccessibleField>
-          <AccessibleField id="mig-src" label="Source Row Count" required>
-            {(p) => <Input {...p} name="sourceRowCount" type="number" min={0} step={1} value={sourceRowCount} onChange={(e) => setSourceRowCount(e.target.value)} required />}
-          </AccessibleField>
-          <AccessibleField id="mig-stg" label="Staged Valid Count" required>
-            {(p) => <Input {...p} name="stagedValidCount" type="number" min={0} step={1} value={stagedValidCount} onChange={(e) => setStagedValidCount(e.target.value)} required />}
-          </AccessibleField>
-          <AccessibleField id="mig-quarantined" label="Quarantined Row Count" required>
-            {(p) => <Input {...p} type="number" min={0} step={1} value={quarantinedCount} onChange={(e) => setQuarantinedCount(e.target.value)} required />}
-          </AccessibleField>
-          <AccessibleField id="mig-empty" label="Skipped Empty Row Count" required>
-            {(p) => <Input {...p} type="number" min={0} step={1} value={emptyCount} onChange={(e) => setEmptyCount(e.target.value)} required />}
-          </AccessibleField>
-          <AccessibleField id="mig-tab" label="Safety Gate Sheet Tab">
-            {(p) => <Input {...p} value={sheetTabName} onChange={(e) => setSheetTabName(e.target.value)} />}
-          </AccessibleField>
-          <AccessibleField id="mig-headers" label="Safety Gate Observed Headers (comma-separated)">
-            {(p) => <Input {...p} value={sheetHeaders} onChange={(e) => setSheetHeaders(e.target.value)} />}
-          </AccessibleField>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBlockEnd: '1rem' }}>
-          <input
-            id="mig-dry-run"
-            type="checkbox"
-            checked={isDryRun}
-            onChange={(e) => setIsDryRun(e.target.checked)}
-          />
-          <label htmlFor="mig-dry-run">Dry-run verification only (no production writes)</label>
-        </div>
-
-        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-          <Button
-            type="button"
-            onClick={() => void handleRunSafetyGate()}
-            disabled={!contractKey.trim() || !sheetTabName.trim() || !sheetHeaders.split(',').some((header) => header.trim())}
-          >
-            1. Run Contract Safety Gate
+        <SourceFields inputs={inputs} onChange={updateInputs} />
+        <RehearsalStep step={1} title="Contract safety gate"
+          description="Confirms the sheet still has the columns this contract expects."
+          status={gateResult
+            ? { label: gateAllowed ? 'Allowed' : 'Blocked', tone: gateAllowed ? 'success' : 'danger' }
+            : undefined}>
+          <GateFields contractKey={inputs.contractKey} tab={sheetTabName} headers={sheetHeaders}
+            onTabChange={(value) => { setSheetTabName(value); setGateResult(null); }}
+            onHeadersChange={(value) => { setSheetHeaders(value); setGateResult(null); }} />
+          {gateResult ? (
+            <AlertBanner tone={gateAllowed ? 'success' : 'danger'}
+              title={`Contract Safety Gate: ${gateResult.safetyVerdict} (${gateResult.contractKey})`}>
+              {gateResult.message}
+            </AlertBanner>
+          ) : null}
+          <Button type="button" onClick={() => void handleRunSafetyGate()}
+            disabled={busy !== null || !sheetTabName.trim() || observedHeaders.length === 0}>
+            {busy === 'gate' ? 'Checking Contract...' : '1. Run Contract Safety Gate'}
           </Button>
-          <Button type="submit" variant="primary">
-            2. Execute Migration Rehearsal
+        </RehearsalStep>
+
+        <RehearsalStep step={2} title="Dry-run rehearsal"
+          description="Records the row counts as evidence. Nothing is imported."
+          status={lastScorecard ? runVerdict(lastScorecard) : undefined}>
+          <CountFields inputs={inputs} onChange={updateInputs} />
+          <RowBalance inputs={inputs} />
+          {lastScorecard ? (
+            <AlertBanner tone={lastScorecard.status === 'Passed' ? 'success' : 'warning'}
+              title={`Rehearsal ${lastScorecard.status}: ${lastScorecard.runId}`}>
+              {lastScorecard.summaryNotes}
+            </AlertBanner>
+          ) : null}
+          <Button type="submit" variant="primary" disabled={busy !== null}>
+            {busy === 'rehearsal' ? 'Recording Rehearsal...' : '2. Execute Migration Rehearsal'}
           </Button>
-        </div>
+        </RehearsalStep>
       </form>
 
       <ControlledCutoverFields
         manifestHash={lastScorecard?.manifestHash}
-        disabled={!isCutoverEligible || isCuttingOver}
-        isCuttingOver={isCuttingOver}
+        requirements={requirements}
+        isCuttingOver={busy === 'cutover'}
         reason={cutoverAuditReason}
         reasonError={reasonError}
         onReasonChange={(value) => {

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { WorkspaceDataError } from '@/components/ui/workspace-panel';
+import { PageHeading, WorkspaceDataError } from '@/components/ui/workspace-panel';
 import { serverApiFetch } from '@/lib/api/server-fetch';
 import { AlertBanner } from '@/components/ui/alert-banner';
 import { Badge } from '@/components/ui/badge';
@@ -39,7 +39,7 @@ export default async function SafeRestoreEntityPage({
   >(`/api/v1/governance/safe-restore/versions?${qs.toString()}`);
 
   const versions = versionsData ?? [];
-  const selectedVersionId = versionId ?? versions[0]?.id ?? null;
+  const selectedVersionId = versionId ? versions.find((v) => v.id === versionId)?.id : undefined;
 
   const { data: diffData, error: diffError } = selectedVersionId
     ? await serverApiFetch<ApiSchema<'RecordVersionDiffDto'>>(
@@ -59,9 +59,11 @@ export default async function SafeRestoreEntityPage({
       <p style={{ marginBlockStart: 0 }}>
         <Link href="/governance/audit">Back to Audit Trail</Link>
       </p>
-      <h1 id="main-heading" tabIndex={-1} style={{ marginBlockStart: 0 }}>
-        Safe Field Restore: {entityType}
-      </h1>
+      <PageHeading title={'Review ' + entityType + ' restore'} tag="Audit & versions / Field-level restore"
+        description="Choose a historical version and review each field against the live record." />
+      {versionId && !selectedVersionId && <AlertBanner tone="warning" title="Version unavailable">
+        Choose a version from this record’s history.
+      </AlertBanner>}
 
       <section className="eq-panel" aria-labelledby="version-history-heading" style={{ marginBlockEnd: '1.25rem' }}>
         <h2 id="version-history-heading" style={{ fontSize: '1rem', margin: '0 0 0.5rem' }}>
@@ -95,8 +97,11 @@ export default async function SafeRestoreEntityPage({
       </section>
 
       <WorkspaceDataError error={diffError} />
-      {selectedVersionId && diffData ? (
-        <SafeFieldRestoreWizard
+      {selectedVersionId && diffData && (diffData.entityId !== entityId || diffData.entityType !== entityType ||
+        diffData.targetVersionId !== selectedVersionId) ? (
+        <AlertBanner tone="warning" title="This version does not match the selected record." />
+      ) : selectedVersionId && diffData ? (
+        <SafeFieldRestoreWizard key={selectedVersionId}
           entityType={entityType}
           entityId={entityId}
           targetVersionId={selectedVersionId}

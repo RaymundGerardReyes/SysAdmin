@@ -28,6 +28,8 @@ export interface EntityComboboxProps {
   readonly onChange: (value: string) => void;
   readonly options: ReadonlyArray<EntityComboboxOption>;
   readonly mentionTrigger?: ComboboxMentionTrigger;
+  /** Multi-pick use: the caller stores each choice, so the search resets and stays open for the next one. */
+  readonly clearOnSelect?: boolean;
   readonly onQueryChange?: (query: string) => void;
   readonly placeholder?: string;
   readonly loading?: boolean;
@@ -47,6 +49,7 @@ export function EntityCombobox({
   onChange,
   options,
   mentionTrigger = false,
+  clearOnSelect = false,
   onQueryChange,
   placeholder = 'Type to search...',
   loading = false,
@@ -110,6 +113,11 @@ export function EntityCombobox({
   const selectOption = (option: EntityComboboxOption) => {
     if (option.disabled) return;
     onChange(option.value);
+    if (clearOnSelect) {
+      setQuery('');
+      onQueryChange?.('');
+      return;
+    }
     setQuery(option.label);
     setIsOpen(false);
   };

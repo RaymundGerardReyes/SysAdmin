@@ -11,18 +11,17 @@ import { createDepartment, type DepartmentCreatedDto } from '../api/departments.
 import { createDepartmentSchema } from '../schemas/department-form.schema';
 
 export interface DepartmentFormProps {
-  readonly onCreated?: (created: DepartmentCreatedDto) => void;
+  readonly onCreated?: (created: DepartmentCreatedDto, description: string) => void;
 }
 
 export function DepartmentForm({ onCreated }: DepartmentFormProps) {
-  const [businessId, setBusinessId] = useState('');
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [apiError, setApiError] = useState<TranslatedUiError | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const validateSingle = (field: 'businessId' | 'name', value: string) => {
+  const validateSingle = (field: 'name', value: string) => {
     const partial = createDepartmentSchema.shape[field].safeParse(value);
     setFieldErrors((prev) => ({
       ...prev,
@@ -36,7 +35,6 @@ export function DepartmentForm({ onCreated }: DepartmentFormProps) {
     setApiError(null);
 
     const parsed = createDepartmentSchema.safeParse({
-      businessId,
       name,
       description,
       parentDepartmentId: ''
@@ -55,16 +53,15 @@ export function DepartmentForm({ onCreated }: DepartmentFormProps) {
     setIsSubmitting(true);
     try {
       const created = await createDepartment({
-        businessId: parsed.data.businessId,
+        businessId: null,
         name: parsed.data.name,
         description: parsed.data.description || null,
         parentDepartmentId: null
       });
-      setBusinessId('');
       setName('');
       setDescription('');
       setFieldErrors({});
-      onCreated?.(created);
+      onCreated?.(created, parsed.data.description ?? '');
     } catch (err) {
       if (err instanceof ApiClientError) {
         setApiError(err.translated);
@@ -85,45 +82,10 @@ export function DepartmentForm({ onCreated }: DepartmentFormProps) {
     <form
       onSubmit={handleSubmit}
       noValidate
-      aria-labelledby="create-dept-heading"
-      style={{
-        background: 'var(--surface-card)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: '0.75rem',
-        padding: '1.25rem',
-        marginBlockEnd: '1.5rem'
-      }}
+      aria-label="Department details"
     >
-      <h2 id="create-dept-heading" style={{ margin: '0 0 1rem', fontSize: '1.125rem' }}>
-        Register Department
-      </h2>
+      <p className="mb-4 text-text-muted">Department IDs are assigned when you save.</p>
       <UnderstandableErrorSummary error={apiError} />
-
-      <AccessibleField
-        id="dept-business-id"
-        label="Department Business ID"
-        hint="Canonical code format: DEPT-ENG01"
-        error={fieldErrors.businessId || null}
-        required
-      >
-        {(ariaProps) => (
-          <Input
-            {...ariaProps}
-            name="businessId"
-            disableAutocorrect
-            value={businessId}
-            onBlur={() => {
-              if (businessId) validateSingle('businessId', businessId);
-            }}
-            onChange={(e) => {
-              setBusinessId(e.target.value);
-              if (fieldErrors.businessId) setFieldErrors((prev) => ({ ...prev, businessId: '' }));
-            }}
-            required
-          />
-        )}
-      </AccessibleField>
-
       <AccessibleField
         id="dept-name"
         label="Department Name"

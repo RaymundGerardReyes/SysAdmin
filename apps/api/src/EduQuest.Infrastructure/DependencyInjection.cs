@@ -67,6 +67,8 @@ public static class DependencyInjection
             sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<CredentialReleaseOptions>>().Value);
         services.Configure<SecretVaultOptions>(
             configuration.GetSection(SecretVaultOptions.SectionName));
+        services.Configure<AccountPasswordVaultOptions>(
+            configuration.GetSection(AccountPasswordVaultOptions.SectionName));
         services.Configure<GoogleSheetsOptions>(
             configuration.GetSection(GoogleSheetsOptions.SectionName));
         services.AddSingleton<IGoogleChatAccessTokenProvider, GoogleChatBotAccessTokenProvider>();
@@ -164,6 +166,7 @@ public static class DependencyInjection
         services.AddScoped<IAccessAssignmentRepository, AccessAssignmentRepository>();
         services.AddScoped<ICredentialReleaseRepository, CredentialReleaseRepository>();
         services.AddScoped<IEmployeeChatIdentityRepository, EmployeeChatIdentityRepository>();
+        services.AddScoped<IAccountPasswordVault, DatabaseAccountPasswordVault>();
         services.AddScoped<ICredentialRedemptionSecretBuffer, CredentialRedemptionSecretBuffer>();
         services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
         services.AddScoped<IPaymentRepository, PaymentRepository>();
@@ -193,6 +196,7 @@ public static class DependencyInjection
         services.AddScoped<ISessionRevocationChecker, PostgresSessionRevocationChecker>();
         services.AddScoped<IServerAuthorizationService, ServerAuthorizationService>();
         services.AddScoped<IAuditTrailWriter, PostgresAuditTrailWriter>();
+        services.AddSingleton<ISchemaContractCatalog, SchemaContractCatalog>();
         services.AddScoped<ISchemaContractDetector, SchemaContractDetector>();
 
         // Outbox processor, cross-context handlers, and background workers

@@ -97,9 +97,15 @@ test.describe('Subscription Billing & Append-Only Payment Ledger', () => {
     await expect(page.getByText(/Upcoming.*\(2026-12-15\)/i)).toBeVisible();
 
     await page.goto('/billing/subscriptions/44444444-4444-4444-8444-444444444444/payments');
-    await expect(page.getByText(/REVOKE UPDATE, DELETE, TRUNCATE ON billing\.payments/i)).toBeVisible();
+    await expect(page.getByText(/Entries are permanent/i)).toBeVisible();
     await page.getByRole('button', { name: /Record Payment/i }).click();
-    await page.getByRole('button', { name: /Record ₱2,500\.00/i }).click();
+    await page.getByLabel(/Amount \(/i).fill('2500');
+    await page.getByLabel(/Period Start/i).fill('2026-11-01');
+    await page.getByLabel(/Period End/i).fill('2026-11-30');
+    await page.getByLabel(/Paid On Date/i).fill('2026-11-05');
+    await page.getByLabel(/Payment Method/i).fill('Corporate Card');
+    await page.getByRole('button', { name: 'Review payment' }).click();
+    await page.getByRole('button', { name: 'Confirm payment' }).click();
 
     await expect(page.getByText('PAY-202601')).toBeVisible();
     expect(paymentIdemKey).toMatch(/^pay-record-/);

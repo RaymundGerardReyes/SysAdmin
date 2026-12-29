@@ -32,9 +32,9 @@ public sealed class ChangeSetAuditCollector
             var schema = entry.Metadata.GetSchema();
             var table = entry.Metadata.GetTableName();
 
-            // Skip outbox/idempotency, append-only audit/version rows, and encrypted OAuth token tables.
+            // Skip outbox/idempotency, append-only audit/version rows, and encrypted token/password tables.
             if (string.Equals(schema, "outbox", StringComparison.OrdinalIgnoreCase) ||
-                table is "audit_events" or "audit_changes" or "record_versions" or "google_chat_connections")
+                table is "audit_events" or "audit_changes" or "record_versions" or "google_chat_connections" or "service_account_passwords")
             {
                 continue;
             }

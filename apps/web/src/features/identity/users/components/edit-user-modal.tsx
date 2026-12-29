@@ -158,9 +158,6 @@ export function EditUserModal({ user, onClose, onUpdated }: EditUserModalProps) 
               />
             )}
           </AccessibleField>
-          <AccessibleField id="usr-edit-vault" label="Credential Vault URI (Optional)" hint="vault://, dotenvx://, or env://" error={fieldErrors.credentialVaultUri}>
-            {(aria) => <Input {...aria} isCodeOrIdentifier value={credentialVaultUri} onChange={(e) => setCredentialVaultUri(e.target.value)} />}
-          </AccessibleField>
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginBlockStart: '1rem' }}>
             <Button type="button" disabled={isSubmitting} onClick={onClose}>Cancel</Button>
             <Button type="submit" variant="primary" disabled={isSubmitting}>

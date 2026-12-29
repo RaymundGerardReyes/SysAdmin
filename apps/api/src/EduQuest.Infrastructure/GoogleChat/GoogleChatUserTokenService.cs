@@ -23,6 +23,7 @@ public sealed class GoogleChatUserTokenService(
     private static readonly ConcurrentDictionary<Guid, SemaphoreSlim> RefreshLocks = new();
 
     public bool IsEnabled => oauthService.IsEnabled;
+    public string? ActiveGcpProjectNumber => oauthService.ActiveGcpProjectNumber;
 
     public static bool HasMessageWriteScope(string? grantedScopes)
     {

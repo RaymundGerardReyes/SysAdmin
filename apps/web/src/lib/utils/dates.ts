@@ -20,3 +20,18 @@ export function daysUntilDate(targetIsoDate: string, referenceIsoDate?: string):
   const targetUtc = Date.UTC(y, m - 1, d);
   return Math.round((targetUtc - refMidnightUtc) / 86_400_000);
 }
+
+/** Date and time in the reader's own time zone, e.g. "Dec 29, 2026, 11:16 AM". */
+export function formatLocalDateTime(isoUtc: string | null | undefined, timeZone?: string): string {
+  return formatLocal(isoUtc, { dateStyle: 'medium', timeStyle: 'short', timeZone });
+}
+
+export function formatLocalDate(isoUtc: string | null | undefined, timeZone?: string): string {
+  return formatLocal(isoUtc, { dateStyle: 'medium', timeZone });
+}
+
+function formatLocal(isoUtc: string | null | undefined, options: Intl.DateTimeFormatOptions): string {
+  if (!isoUtc) return '—';
+  const parsed = new Date(isoUtc);
+  return Number.isNaN(parsed.getTime()) ? isoUtc : new Intl.DateTimeFormat('en-US', options).format(parsed);
+}

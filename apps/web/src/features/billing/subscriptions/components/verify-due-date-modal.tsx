@@ -28,7 +28,7 @@ export function VerifyDueDateModal({
   onClose,
   onVerified
 }: VerifyDueDateModalProps) {
-  const [dueDate, setDueDate] = useState('2026-12-15');
+  const [dueDate, setDueDate] = useState('');
   const [notes, setNotes] = useState('');
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [apiError, setApiError] = useState<TranslatedUiError | null>(null);
@@ -87,7 +87,7 @@ export function VerifyDueDateModal({
           {(p) => (
             <Input
               {...p}
-              name="verifiedNextDueDate"
+              type="date" name="verifiedNextDueDate"
               disableAutocorrect
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}

@@ -1,3 +1,4 @@
+import { PageHeading, WorkspaceDataError } from '@/components/ui/workspace-panel';
 import Link from 'next/link';
 import { serverApiFetch } from '@/lib/api/server-fetch';
 import { ServiceAccountTable } from '@/features/access/accounts/components/service-account-table';
@@ -9,22 +10,22 @@ export default async function ServiceAccountsPage({
   readonly params: Promise<{ serviceId: string }>;
 }) {
   const { serviceId } = await params;
-  const { data } = await serverApiFetch<ReadonlyArray<ApiSchema<'ServiceAccountDto'>>>(
-    `/api/v1/access/service-accounts?serviceId=${encodeURIComponent(serviceId)}`
-  );
+  const id = encodeURIComponent(serviceId);
+  const [service, accounts] = await Promise.all([
+    serverApiFetch<ApiSchema<'ServiceDto'>>('/api/v1/access/services/' + id),
+    serverApiFetch<ReadonlyArray<ApiSchema<'ServiceAccountDto'>>>('/api/v1/access/service-accounts?serviceId=' + id)
+  ]);
 
   return (
     <div>
-      <p style={{ marginBlockStart: 0 }}>
-        <Link href={`/access/services/${encodeURIComponent(serviceId)}`}>Back to Service Overview</Link>
-      </p>
-      <h1 id="main-heading" tabIndex={-1}>
-        Vendor Service Accounts
-      </h1>
-      <p style={{ color: 'var(--text-muted)', marginBlockEnd: '1.25rem' }}>
-        Credentials store vault references only; shared accounts require explicit protection before deactivation.
-      </p>
-      <ServiceAccountTable initialAccounts={data ?? []} />
+      <Link href="/access/services">Back to services</Link>
+      <PageHeading tag="Services / Logins" title={service.data ? `Logins for ${service.data.name}` : 'Service unavailable'}
+        description="Save the email address and password people use. Passwords are encrypted, and only the employee you send one to can open it." />
+      <WorkspaceDataError error={service.error ?? accounts.error} />
+      {service.data && accounts.data && <div className="eq-panel">
+        <Link href={'/access/services/' + id}>See who has access</Link>
+        <ServiceAccountTable key={serviceId} initialAccounts={accounts.data} service={service.data} />
+      </div>}
     </div>
   );
 }

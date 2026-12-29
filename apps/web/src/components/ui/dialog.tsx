@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 
 export interface DialogProps {
+  readonly preventCancel?: boolean;
   readonly open: boolean;
   readonly onClose: (returnValue?: string) => void;
   readonly title: string;
@@ -18,7 +19,7 @@ export interface DialogProps {
  * - Uses `<h1 id={titleId}>` for modal independent heading outline
  * - Animates via CSS `@starting-style` + `transition-behavior: allow-discrete` + `overlay`
  */
-export function Dialog({ open, onClose, title, description, children }: DialogProps) {
+export function Dialog({ open, onClose, title, description, children, preventCancel }: DialogProps) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const titleId = useId();
   const descId = useId();
@@ -51,6 +52,7 @@ export function Dialog({ open, onClose, title, description, children }: DialogPr
   return (
     <dialog
       ref={dialogRef}
+      onCancel={(event) => { if (preventCancel) event.preventDefault(); }}
       className="eq-modal-dialog"
       aria-labelledby={titleId}
       aria-describedby={description ? descId : undefined}

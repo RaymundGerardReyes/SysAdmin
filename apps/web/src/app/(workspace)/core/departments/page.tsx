@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { WorkspaceDataError } from '@/components/ui/workspace-panel';
+import { PageHeading, WorkspaceDataError } from '@/components/ui/workspace-panel';
 import { serverApiFetch } from '@/lib/api/server-fetch';
 import { DepartmentListTable } from '@/features/core/departments/components/department-list-table';
 import { DepartmentDetailActions } from '@/features/core/departments/components/department-detail-actions';
@@ -19,10 +19,8 @@ export default async function DepartmentListPage({
 
   return (
     <div>
-      <header>
-        <h1 id="main-heading" tabIndex={-1}>Departments</h1>
-        <p className="mt-2 text-sm text-text-muted">Maintain department records, department heads, and employee relationships.</p>
-      </header>
+      <PageHeading tag="People / Department master" title="Departments"
+        description="Manage department heads and choose which departments can accept employees." />
       <WorkspaceDataError error={list.error} />
       <div className={selectedId ? 'eq-detail-split' : undefined}>
         {list.data ? <DepartmentListTable initialDepartments={list.data.items} /> : <div />}

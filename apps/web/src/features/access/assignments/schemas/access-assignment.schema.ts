@@ -3,8 +3,10 @@ import { auditReasonSchema, rowVersionSchema } from '@/lib/validation/common.sch
 
 export const grantAccessSchema = z.object({
   serviceAccountId: z.string().uuid('Select a valid service account from the list.'),
-  employeeId: z.string().uuid('Select an active employee from the list.'),
-  accessRole: z.string().trim().min(2, 'Specify the seat role (e.g., Member, Admin).').max(80)
+  employeeIds: z
+    .array(z.string().uuid('Select an active employee from the list.'))
+    .min(1, 'Add at least one active employee from the list.'),
+  accessRole: z.string().trim().min(2, 'Enter the role (e.g., Member, Admin).').max(80)
 });
 
 export const removeAccessSchema = z.object({

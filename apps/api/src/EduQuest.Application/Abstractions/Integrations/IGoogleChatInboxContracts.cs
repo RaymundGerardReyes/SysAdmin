@@ -69,6 +69,7 @@ public interface IGoogleChatOAuthService
 {
     bool IsEnabled { get; }
     IReadOnlyList<string> RequiredScopes { get; }
+    string? ActiveGcpProjectNumber => null;
 
     Task<Result<GoogleChatOAuthExchangeResult>> ExchangeAuthorizationCodeAsync(
         string authorizationCode,

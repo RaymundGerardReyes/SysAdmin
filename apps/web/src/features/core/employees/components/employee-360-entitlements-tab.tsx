@@ -13,9 +13,9 @@ export function Employee360EntitlementsTab({ entitlements }: Employee360Entitlem
   const pendingOffboarding = Number(entitlements?.pendingOffboardingCount ?? 0);
 
   return (
-    <section className="eq-panel" aria-labelledby="entitlements-heading" style={{ marginBlockStart: '1.25rem' }}>
+    <section className="eq-panel" aria-labelledby="entitlements-heading">
       <h2 id="entitlements-heading" style={{ marginBlockStart: 0 }}>
-        Assigned Vendor Services & Seats ({assignments.length})
+        Services this person can use ({assignments.length})
       </h2>
 
       {pendingOffboarding > 0 ? (
@@ -30,11 +30,11 @@ export function Employee360EntitlementsTab({ entitlements }: Employee360Entitlem
         getRowKey={(a) => a.assignmentId}
         columns={[
           { key: 'service', header: 'Service', isRowHeader: true, render: (a) => `${a.serviceName} (${a.serviceBusinessId})` },
-          { key: 'account', header: 'Vendor Account', render: (a) => a.accountIdentifier },
-          { key: 'role', header: 'Seat Role', render: (a) => a.accessRole },
+          { key: 'account', header: 'Login', render: (a) => a.accountIdentifier },
+          { key: 'role', secondary: true, header: 'Role', render: (a) => a.accessRole },
           {
             key: 'status',
-            header: 'Account vs Seat Status',
+            header: 'Status',
             render: (a) => (
               <AccountVsAccessBadge
                 externalAccountStatus={a.externalAccountStatus}

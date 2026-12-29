@@ -145,7 +145,7 @@ public sealed class V180RegressionTests(PostgresTestFixture fixture)
             Assert.Equal($"SecOps_{suffix}", routed.RecipientScope);
 
             // M3a: Live SchemaContractDetector detects drifted live headers
-            var detector = new SchemaContractDetector(new MigrationRepository(db), new DriftedSheetGatewayStub());
+            var detector = new SchemaContractDetector(new MigrationRepository(db), new DriftedSheetGatewayStub(), new SchemaContractCatalog());
             var gate = await detector.EvaluateAsync("EmployeesV1", "live-sheet-01", CancellationToken.None);
             Assert.Equal(SchemaContractGateStatus.DriftDetected, gate.Status);
 

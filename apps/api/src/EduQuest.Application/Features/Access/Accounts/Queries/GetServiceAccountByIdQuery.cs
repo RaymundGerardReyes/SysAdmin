@@ -19,7 +19,7 @@ public sealed record ServiceAccountDetailDto(
     string AccountIdentifier,
     string DisplayLabel,
     bool IsSharedAccount,
-    string? CredentialVaultRef,
+    bool HasStoredPassword,
     string ExternalStatus,
     string VerificationStatus,
     long RowVersion);
@@ -51,7 +51,7 @@ public sealed class GetServiceAccountByIdHandler(IServiceAccountRepository servi
             account.AccountIdentifier.Value,
             account.DisplayLabel,
             account.IsSharedAccount,
-            account.CredentialVaultRef?.ReferenceUri,
+            account.HasStoredPassword,
             account.ExternalStatus.ToString(),
             account.VerificationStatus.ToString(),
             account.RowVersion);

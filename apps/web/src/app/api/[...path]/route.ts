@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiBaseUrl, apiUnavailable } from '@/lib/api/upstream.server';
 
 async function proxyToBackend(request: NextRequest, pathSegments: string[]): Promise<NextResponse> {
-  const baseUrl = process.env.EDUQUEST_API_BASE_URL ?? 'http://127.0.0.1:8080';
+  const baseUrl = apiBaseUrl();
+  if (!baseUrl) return NextResponse.json(apiUnavailable, { status: 503 });
   const upstreamUrl = new URL(`/api/${pathSegments.join('/')}${request.nextUrl.search}`, baseUrl);
 
   const outboundHeaders = new Headers();
@@ -29,7 +31,8 @@ async function proxyToBackend(request: NextRequest, pathSegments: string[]): Pro
     headers: outboundHeaders,
     body: bodyBuffer && bodyBuffer.byteLength > 0 ? bodyBuffer : undefined,
     cache: 'no-store'
-  });
+  }).catch(() => null);
+  if (!upstreamResponse) return NextResponse.json(apiUnavailable, { status: 503 });
 
   const responseBody = await upstreamResponse.arrayBuffer();
   const responseHeaders = new Headers();

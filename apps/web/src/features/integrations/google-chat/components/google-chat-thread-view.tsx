@@ -9,7 +9,7 @@ interface GoogleChatThreadViewProps {
   readonly isLoading: boolean;
   readonly isSending: boolean;
   readonly onBack: () => void;
-  readonly onSend: (text: string) => Promise<void>;
+  readonly onSend: (text: string) => Promise<boolean>;
 }
 
 function formatMessageTime(iso: string): string {
@@ -39,8 +39,10 @@ export function GoogleChatThreadView({
     e.preventDefault();
     if (!draft.trim() || isSending) return;
     const text = draft.trim();
-    setDraft('');
-    await onSend(text);
+    const ok = await onSend(text);
+    if (ok) {
+      setDraft('');
+    }
   };
 
   const handleInsertPageLink = () => {

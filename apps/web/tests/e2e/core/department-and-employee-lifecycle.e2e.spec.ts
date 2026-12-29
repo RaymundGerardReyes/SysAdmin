@@ -8,7 +8,7 @@ const AUTH_COOKIE = {
 };
 
 test.describe('Department & Employee 360 Lifecycle', () => {
-  test('validates DEPT-* format and creates department with Idempotency-Key', async ({ page }) => {
+  test('uses server-assigned IDs and creates department with Idempotency-Key', async ({ page }) => {
     await page.context().addCookies([AUTH_COOKIE]);
 
     let idemKey: string | null = null;
@@ -34,12 +34,8 @@ test.describe('Department & Employee 360 Lifecycle', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Departments' })).toBeVisible();
 
     await page.getByText('Add department', { exact: true }).click();
-    await page.getByLabel(/Department Business ID/i).fill('invalid');
+    await expect(page.getByLabel(/Department Business ID/i)).toHaveCount(0);
     await page.getByLabel(/Department Name/i).fill('Operations');
-    await page.getByRole('button', { name: /Create Department/i }).click();
-    await expect(page.getByText(/Must match DEPT-<ALPHANUMERIC> format/i)).toBeVisible();
-
-    await page.getByLabel(/Department Business ID/i).fill('DEPT-OPS01');
     await page.getByRole('button', { name: /Create Department/i }).click();
     await expect(page.getByRole('link', { name: 'DEPT-OPS01' })).toBeVisible();
     expect(idemKey).toMatch(/^dept-create-/);
@@ -52,12 +48,12 @@ test.describe('Department & Employee 360 Lifecycle', () => {
     await page.goto('/core/employees');
     await expect(page.getByRole('heading', { level: 1, name: 'Employees' })).toBeVisible();
 
+    await page.getByRole('button', { name: 'Add employee' }).click();
     await page.getByLabel(/First Name/i).fill('Maria');
     await page.getByLabel(/Middle Name/i).fill('Santos');
     await page.getByLabel(/Last Name/i).fill('Reyes');
     await expect(page.getByText('Maria Santos Reyes')).toBeVisible();
 
-    await page.getByLabel(/Employee ID/i).fill('EMP-1001');
     await page.getByLabel(/Work Email/i).fill('maria@eduquest.internal');
     const employeeForm = page.locator('form').filter({ has: page.getByRole('button', { name: /Save Employee Record/i }) });
     await employeeForm.getByRole('combobox', { name: /Department/i }).click();

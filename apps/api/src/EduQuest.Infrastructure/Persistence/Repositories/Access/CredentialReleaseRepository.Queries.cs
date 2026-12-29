@@ -126,6 +126,7 @@ public sealed partial class CredentialReleaseRepository
             assignment.Status == EmployeeAccessStatus.Active &&
             account.ExternalStatus is not (ExternalAccountStatus.Suspended or ExternalAccountStatus.Deactivated) &&
             account.CredentialVaultRef is not null &&
+            account.HasStoredPassword &&
             string.Equals(
                 account.CredentialVaultRef.ReferenceUri,
                 release.CredentialVaultReferenceSnapshot.ReferenceUri,
@@ -140,7 +141,7 @@ public sealed partial class CredentialReleaseRepository
             account.AccountIdentifier.Value,
             account.DisplayLabel,
             account.IsSharedAccount,
-            account.CredentialVaultRef is not null,
+            account.HasStoredPassword,
             release.RecipientEmployeeId,
             employee.BusinessId.Value,
             employee.Name.DerivedFullName,

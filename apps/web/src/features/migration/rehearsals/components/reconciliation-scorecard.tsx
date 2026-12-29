@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import { DataTable } from '@/components/tables/data-table';
 import { Badge } from '@/components/ui/badge';
+import { formatUtcTimestamp } from '@/lib/utils/dates';
 import type { MigrationReconciliationScorecardDto } from '../../api/migration.client';
+import { runDifference, runVerdict } from '../cutover-policy';
 
 export interface ReconciliationScorecardProps {
   readonly runs: ReadonlyArray<MigrationReconciliationScorecardDto>;
@@ -11,6 +13,7 @@ export function ReconciliationScorecard({ runs }: ReconciliationScorecardProps) 
   return (
     <DataTable
       caption="Migration Rehearsal Count-Equation Reconciliation Scorecards"
+      emptyMessage="No rehearsal is recorded yet. Complete step 2 above to add the first run."
       rows={runs}
       getRowKey={(r) => r.runId}
       columns={[
@@ -24,7 +27,8 @@ export function ReconciliationScorecard({ runs }: ReconciliationScorecardProps) 
             </Link>
           )
         },
-        { key: 'mode', header: 'Mode', render: (r) => (r.isDryRun ? 'Dry-Run' : 'Staging Apply') },
+        { key: 'completed', header: 'Completed', render: (r) => formatUtcTimestamp(r.completedAtUtc) },
+        { key: 'mode', header: 'Mode', render: (r) => (r.isDryRun ? 'Dry run' : 'Non-dry run') },
         {
           key: 'counts',
           header: 'Source = Staged + Quarantined + Empty',
@@ -35,17 +39,18 @@ export function ReconciliationScorecard({ runs }: ReconciliationScorecardProps) 
           key: 'balanced',
           header: 'Equation',
           render: (r) => (
-            <Badge tone={r.isCountEquationBalanced ? 'success' : 'danger'}>
-              {r.isCountEquationBalanced ? 'Balanced' : 'Mismatch'}
+            <Badge tone={r.isCountEquationBalanced ? 'success' : 'danger'} className="whitespace-nowrap">
+              {r.isCountEquationBalanced ? 'Balanced' : `Off by ${Math.abs(runDifference(r))}`}
             </Badge>
           )
         },
         {
           key: 'status',
           header: 'Verdict',
-          render: (r) => (
-            <Badge tone={r.status === 'Passed' ? 'success' : 'danger'}>{r.status}</Badge>
-          )
+          render: (r) => {
+            const verdict = runVerdict(r);
+            return <Badge tone={verdict.tone} className="whitespace-nowrap">{verdict.label}</Badge>;
+          }
         }
       ]}
     />

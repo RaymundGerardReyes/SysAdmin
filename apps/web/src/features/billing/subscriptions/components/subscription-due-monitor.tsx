@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { monthlyReserve } from '../monthly-reserve';
+import { FilterToolbar } from '@/components/tables/filter-toolbar';
 import { DataTable } from '@/components/tables/data-table';
 import { BillingDueBadge } from '@/components/status/billing-due-badge';
 import { CreatorAttribution } from '@/components/status/creator-attribution';
@@ -23,124 +25,132 @@ export function SubscriptionDueMonitor({ initialSubscriptions }: SubscriptionDue
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [dueStatus, setDueStatus] = useState('');
-  const activeSubscriptions = subscriptions.filter((item) => item.subscriptionStatus === 'Active');
-  const metrics = [
-    { label: 'Active subscriptions', count: activeSubscriptions.length },
-    { label: 'Overdue', count: activeSubscriptions.filter((item) => item.calculatedDueStatus === 'Overdue').length },
-    { label: 'Needs verification', count: activeSubscriptions.filter((item) => item.verificationStatus !== 'Verified').length }
-  ];
-  const statusOptions = Array.from(new Set(subscriptions.map((item) => item.calculatedDueStatus)));
-  const filtered = subscriptions.filter((item) =>
-    (!dueStatus || item.calculatedDueStatus === dueStatus) &&
-    [item.serviceName, item.businessId, item.planName].some((value) => value.toLowerCase().includes(query.trim().toLowerCase()))
+  const [cycle, setCycle] = useState('');
+  const clear = () => { setQuery(''); setCycle(''); setDueStatus(''); };
+  const matches = subscriptions.filter((item) =>
+    (!cycle || item.cycle === cycle) && [item.serviceName, item.businessId, item.planName]
+      .some((value) => value.toLowerCase().includes(query.trim().toLowerCase()))
   );
-
+  const active = matches.filter((item) => item.subscriptionStatus === 'Active');
+  const metrics = [
+    ['Active subscriptions', active.length],
+    ['Overdue', active.filter((item) => item.calculatedDueStatus === 'Overdue').length],
+    ['Needs verification', active.filter((item) => item.verificationStatus !== 'Verified').length],
+    ['Monthly reserve', monthlyReserve(active)]
+  ];
+  const filtered = matches.filter((item) => !dueStatus || item.calculatedDueStatus === dueStatus);
+  const statuses = Array.from(new Set(matches.map((item) => item.calculatedDueStatus)));
   return (
     <div className="eq-screen">
-      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBlockEnd: '1rem' }}>
-        <Button type="button" variant="primary" onClick={() => setIsCreateOpen(true)}>
-          Register Subscription
-        </Button>
-      </div>
-      <div className="grid gap-4 sm:grid-cols-3">
-        {metrics.map(({ label, count }) => (
+      <div className="eq-metrics">
+        {metrics.map(([label, count]) => (
           <div key={label} className="eq-panel">
-            <p className="text-sm text-text-muted">{label}</p>
-            <p className="mt-2 text-3xl font-bold tabular-nums">{count}</p>
+            <p className="text-text-muted">{label}</p>
+            <p className="eq-metric">{count}</p>
           </div>
         ))}
       </div>
-      <div className="eq-panel flex flex-wrap gap-4">
-        <label className="grid min-w-0 flex-1 gap-1 text-sm">
-          Search by service or subscription ID
-          <input className="eq-input" type="search" value={query} onChange={(event) => setQuery(event.target.value)} />
-        </label>
-        <label className="grid gap-1 text-sm">
-          Due status
-          <select className="eq-select" value={dueStatus} onChange={(event) => setDueStatus(event.target.value)}>
-            <option value="">All statuses</option>
-            {statusOptions.map((option) => <option key={option}>{option}</option>)}
-          </select>
-        </label>
-      </div>
-      <DataTable
-        caption="Subscription Billing & Due-Date Truth Monitor"
-        rows={filtered}
-        getRowKey={(s) => s.id}
-        columns={[
-          {
-            key: 'service',
-            header: 'Subscription',
-            isRowHeader: true,
-            render: (s) => (
-              <Link href={`/billing/subscriptions/${encodeURIComponent(s.id)}`}>
-                {s.serviceName} — {s.planName} ({s.businessId})
-              </Link>
-            )
-          },
-          { key: 'cycle', header: 'Cycle', render: (s) => s.cycle },
-          {
-            key: 'amount',
-            header: 'Expected Amount',
-            align: 'end',
-            render: (s) => formatCurrency(Number(s.expectedAmount ?? 0), s.currencyCode)
-          },
-          {
-            key: 'verification',
-            header: 'Verification',
-            render: (s) => <VerificationStatusBadge status={s.verificationStatus} />
-          },
-          {
-            key: 'dueStatus',
-            header: 'Calculated Due State',
-            render: (s) => (
-              <BillingDueBadge
-                calculatedDueStatus={s.calculatedDueStatus}
-                verificationStatus={s.verificationStatus}
-                verifiedNextDueDate={s.verifiedNextDueDate}
-              />
-            )
-          },
-          {
-            key: 'addedBy',
-            header: 'Added By',
-            render: (s) => (
-              <CreatorAttribution
-                displayName={s.createdByDisplayName}
-                actorId={s.createdByActorId}
-                createdAtUtc={s.createdAtUtc}
-              />
-            )
-          },
-          {
-            key: 'actions',
-            header: 'Billing Actions',
-            render: (s) => (
-              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                <Button
-                  type="button"
-                  aria-label={`Verify due date for ${s.businessId}`}
-                  onClick={() => setVerifyTarget(s)}
-                >
-                  Verify Due Date
-                </Button>
-                <Link
-                  href={`/billing/subscriptions/${encodeURIComponent(s.id)}/payments`}
-                  className="eq-btn"
-                  style={{ textDecoration: 'none' }}
-                >
-                  Ledger
+      <div className="eq-panel eq-register">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2>Subscription register</h2>
+          <Button variant="primary" onClick={() => setIsCreateOpen(true)}>Register Subscription</Button>
+        </div>
+        <FilterToolbar searchLabel="Search by service, plan or subscription ID" query={query}
+          onQueryChange={(value) => { setQuery(value); setDueStatus(''); }} onReset={clear}
+          extraControls={<label className="grid gap-1">Billing cycle
+            <select className="eq-select" value={cycle} onChange={(e) => { setCycle(e.target.value); setDueStatus(''); }}>
+              <option value="">All cycles</option>
+              {Array.from(new Set(subscriptions.map((item) => item.cycle))).map((value) => <option key={value}>{value}</option>)}
+            </select>
+          </label>} />
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Due status">
+          {['', ...statuses].map((status) => (
+            <Button key={status} aria-pressed={dueStatus === status} variant={dueStatus === status ? 'primary' : 'secondary'}
+              onClick={() => setDueStatus(status)}>
+              {status || 'All'} · {matches.filter((s) => !status || s.calculatedDueStatus === status).length}
+            </Button>
+          ))}
+        </div>
+        <DataTable
+          caption="Subscription billing and due dates"
+          rows={filtered}
+          getRowKey={(s) => s.id}
+          columns={[
+            {
+              key: 'service',
+              header: 'Subscription',
+              isRowHeader: true,
+              render: (s) => (
+                <Link href={`/billing/subscriptions/${encodeURIComponent(s.id)}`}>
+                  {s.serviceName} — {s.planName} ({s.businessId})
                 </Link>
-              </div>
-            )
-          }
-        ]}
-      />
+              )
+            },
+            { key: 'cycle', secondary: true, header: 'Cycle', render: (s) => s.cycle },
+            {
+              key: 'amount',
+              header: 'Expected Amount',
+              align: 'end',
+              render: (s) => formatCurrency(Number(s.expectedAmount ?? 0), s.currencyCode)
+            },
+            {
+              key: 'verification', secondary: true,
+              header: 'Verification',
+              render: (s) => <VerificationStatusBadge status={s.verificationStatus} />
+            },
+            {
+              key: 'dueStatus',
+              header: 'Calculated Due State',
+              render: (s) => (
+                <BillingDueBadge
+                  calculatedDueStatus={s.calculatedDueStatus}
+                  verificationStatus={s.verificationStatus}
+                  verifiedNextDueDate={s.verifiedNextDueDate}
+                />
+              )
+            },
+            {
+              key: 'addedBy', secondary: true,
+              header: 'Added By',
+              render: (s) => (
+                <CreatorAttribution
+                  displayName={s.createdByDisplayName}
+                  actorId={s.createdByActorId}
+                  createdAtUtc={s.createdAtUtc}
+                />
+              )
+            },
+            {
+              key: 'actions',
+              header: 'Billing Actions',
+              render: (s) => (
+                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                  <Button
+                    type="button"
+                    aria-label={`Verify due date for ${s.businessId}`}
+                    onClick={() => setVerifyTarget(s)}
+                  >
+                    Verify Due Date
+                  </Button>
+                  <Link
+                    href={`/billing/subscriptions/${encodeURIComponent(s.id)}/payments`}
+                    className="eq-btn"
+                    style={{ textDecoration: 'none' }}
+                  >
+                    Ledger
+                  </Link>
+                </div>
+              )
+            }
+          ]}
+        />
 
-      <VerifyDueDateModal
+      </div>
+      <VerifyDueDateModal key={verifyTarget?.id}
         subscription={verifyTarget}
         onClose={() => setVerifyTarget(null)}
-        onVerified={(u) =>
+        onVerified={(u) => {
+          setDueStatus('');
           setSubscriptions((prev) =>
             prev.map((s) =>
               s.id === u.subscriptionId
@@ -153,14 +163,14 @@ export function SubscriptionDueMonitor({ initialSubscriptions }: SubscriptionDue
                   }
                 : s
             )
-          )
-        }
+          );
+        }}
       />
 
-      <CreateSubscriptionModal
-        open={isCreateOpen}
+      {isCreateOpen && <CreateSubscriptionModal open
         onClose={() => setIsCreateOpen(false)}
-        onCreated={(created) =>
+        onCreated={(created) => {
+          clear();
           setSubscriptions((prev) => [
             {
               id: created.id,
@@ -181,9 +191,9 @@ export function SubscriptionDueMonitor({ initialSubscriptions }: SubscriptionDue
               createdAtUtc: created.createdAtUtc
             },
             ...prev
-          ])
-        }
-      />
+          ]);
+        }}
+      />}
     </div>
   );
 }

@@ -36,10 +36,10 @@ export default async function SectionVisibilityPage() {
   return (
     <div>
       <h1 id="main-heading" tabIndex={-1} style={{ marginBlockStart: 0 }}>
-        Heading-Based Section Visibility
+        Hidden sections
       </h1>
       <p style={{ color: 'var(--text-muted)', marginBlockEnd: '1.25rem' }}>
-        Select root or nested headings to hide with automatic descendant cascade and parent-first restore checks.
+        Choose which document sections to hide. Hiding a section also hides everything inside it.
       </p>
       <HiddenSectionsDrawer
         documentKey={DEFAULT_DOCUMENT_KEY}

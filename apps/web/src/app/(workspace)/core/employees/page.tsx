@@ -1,4 +1,4 @@
-import { WorkspaceDataError } from '@/components/ui/workspace-panel';
+import { PageHeading, WorkspaceDataError } from '@/components/ui/workspace-panel';
 import { serverApiFetch } from '@/lib/api/server-fetch';
 import { EmployeeListTable } from '@/features/core/employees/components/employee-list-table';
 import type { ApiSchema } from '@/types/openapi.generated';
@@ -11,12 +11,8 @@ export default async function EmployeesPage() {
 
   return (
     <div>
-      <h1 id="main-heading" tabIndex={-1} style={{ marginBlockStart: 0 }}>
-        Employees
-      </h1>
-      <p style={{ color: 'var(--text-muted)', marginBlockEnd: '1.25rem' }}>
-        Canonical HR master records with server-derived full names, duplicate detection, and offboarding hooks.
-      </p>
+      <PageHeading tag="People / Employee directory" title="Employees"
+        description="Find a colleague, review their access or add an employee. Sign-in accounts are managed separately." />
       <WorkspaceDataError error={employeesRes.error} />
       {employeesRes.data ? <EmployeeListTable
         initialEmployees={employeesRes.data?.items ?? []}

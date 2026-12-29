@@ -79,6 +79,7 @@ describe('Register Vendor Subscription (SUB-00001 + UUIDv7) & Floating Google Ch
     const option = await screen.findByText(/ChatGPT/i);
     fireEvent.click(option);
 
+    fireEvent.change(screen.getByLabelText(/Expected Amount/i), { target: { value: '2500' } });
     fireEvent.change(screen.getByLabelText(/Plan Name/i), { target: { value: 'Team Pro' } });
     fireEvent.click(screen.getByRole('button', { name: 'Register Subscription' }));
 

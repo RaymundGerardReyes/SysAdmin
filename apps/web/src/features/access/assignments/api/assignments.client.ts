@@ -16,11 +16,15 @@ export function getServicesByEmployee(employeeId: string) {
   );
 }
 
-export function grantEmployeeAccess(payload: ApiSchema<'GrantEmployeeAccessRequest'>) {
+export function grantEmployeeAccess(
+  payload: ApiSchema<'GrantEmployeeAccessRequest'>,
+  idempotencyKey?: string
+) {
   return browserApiFetch<ApiSchema<'EmployeeAccessGrantedDto'>>('/api/v1/access/assignments/grant', {
     method: 'POST',
     body: payload,
-    idempotencyPrefix: 'acc-grant'
+    idempotencyPrefix: 'acc-grant',
+    idempotencyKey
   });
 }
 

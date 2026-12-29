@@ -1,3 +1,5 @@
+import { resolveServerSession } from '@/lib/auth/session.server';
+import { hasPermission } from '@/lib/auth/permission-guard';
 import Link from 'next/link';
 import { serverApiFetch } from '@/lib/api/server-fetch';
 import { AlertBanner } from '@/components/ui/alert-banner';
@@ -13,6 +15,7 @@ export default async function Employee360Page({
   readonly params: Promise<{ employeeId: string }>;
 }) {
   const { employeeId } = await params;
+  const canInspect = hasPermission(await resolveServerSession(), 'Governance.SearchAuditEvents');
   const { data, error } = await serverApiFetch<ApiSchema<'Employee360ProfileDto'>>(
     `/api/v1/core/employees/${encodeURIComponent(employeeId)}/360`
   );
@@ -21,14 +24,16 @@ export default async function Employee360Page({
     <div>
       <p style={{ marginBlockStart: 0 }}>
         <Link href="/core/employees">Back to Employees</Link>
+        {data && canInspect && <Link className="ml-5"
+          href={'/governance/audit?entityType=Employee&entityId=' + encodeURIComponent(data.id)}>View history →</Link>}
       </p>
       {error || !data ? (
         <>
           <h1 id="main-heading" tabIndex={-1}>
-            Employee 360 Profile
+            Employee unavailable
           </h1>
           <AlertBanner tone="warning" title={error?.summary ?? 'Employee profile unavailable'}>
-            {error?.actionableGuidance ?? 'Verify the employee UUID and backend API connectivity.'}
+            {error?.actionableGuidance ?? 'Return to the directory and choose an available employee.'}
           </AlertBanner>
         </>
       ) : (
@@ -40,7 +45,7 @@ export default async function Employee360Page({
             expectedRowVersion={Number(data.rowVersion ?? 1)}
           />
           <Employee360Header profile={data} />
-          <Employee360LifecycleActions
+          <Employee360LifecycleActions profile={data} key={data.id}
             employeeId={data.id}
             currentStatus={data.status}
             currentDepartmentId={data.departmentId}

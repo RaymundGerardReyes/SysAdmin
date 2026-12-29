@@ -1,14 +1,15 @@
 using EduQuest.Application.Abstractions.Messaging;
 using EduQuest.Application.Abstractions.Persistence;
+using EduQuest.Application.Abstractions.Security;
 using EduQuest.Domain.Access.Accounts;
 using EduQuest.Domain.Common;
-using EduQuest.Domain.Identity.Users;
 
 namespace EduQuest.Application.Features.Access.Accounts.Commands.CreateServiceAccount;
 
 public sealed class CreateServiceAccountHandler(
     IServiceRepository serviceRepository,
-    IServiceAccountRepository accountRepository)
+    IServiceAccountRepository accountRepository,
+    IAccountPasswordVault passwordVault)
     : IControlledCommandHandler<CreateServiceAccountCommand, ServiceAccountCreatedDto>
 {
     public async Task<Result<ServiceAccountCreatedDto>> HandleAsync(
@@ -31,16 +32,18 @@ public sealed class CreateServiceAccountHandler(
                 $"Service account '{identifier.Value}' already exists under service '{service.BusinessId.Value}'.");
         }
 
-        var vaultRef = string.IsNullOrWhiteSpace(command.CredentialVaultRef)
-            ? null
-            : CredentialVaultReference.Create(command.CredentialVaultRef);
-
         var account = ServiceAccount.Create(
             service.Id,
             identifier,
             command.DisplayLabel,
-            command.IsSharedAccount,
-            vaultRef);
+            command.IsSharedAccount);
+
+        if (command.Password is not null)
+        {
+            account.UpdateDetails(
+                account.DisplayLabel,
+                await passwordVault.StoreAsync(account.Id, command.Password.Value, ct));
+        }
 
         await accountRepository.AddAsync(account, ct);
 
@@ -52,6 +55,7 @@ public sealed class CreateServiceAccountHandler(
             account.IsSharedAccount,
             account.ExternalStatus.ToString(),
             account.VerificationStatus.ToString(),
-            account.RowVersion);
+            account.RowVersion,
+            account.HasStoredPassword);
     }
 }

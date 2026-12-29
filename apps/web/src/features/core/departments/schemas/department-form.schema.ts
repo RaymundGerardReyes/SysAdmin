@@ -1,8 +1,7 @@
 import { z } from 'zod';
-import { businessIdSchema, rowVersionSchema } from '@/lib/validation/common.schema';
+import { rowVersionSchema } from '@/lib/validation/common.schema';
 
 export const createDepartmentSchema = z.object({
-  businessId: businessIdSchema('DEPT'),
   name: z
     .string()
     .trim()

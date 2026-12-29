@@ -8,18 +8,18 @@ import { Select } from '@/components/ui/select';
 import { AccessibleField } from '@/components/forms/accessible-field';
 import { UnderstandableErrorSummary } from '@/components/forms/understandable-error-summary';
 import { ApiClientError } from '@/lib/api/browser-client';
-import type { TranslatedUiError } from '@/lib/api/error-translator';
+import { translateProblemDetails, type TranslatedUiError } from '@/lib/api/error-translator';
 import { runDataQualityProfiler, runWorkbookInventory } from '../../api/migration.client';
+import { CONTRACT_OPTIONS, contractStatus, expectedTab } from '../contract-catalog';
 
-const CONTRACT_OPTIONS = [
-  { value: 'EmployeesV1', label: 'EmployeesV1' },
-  { value: 'DepartmentsV1', label: 'DepartmentsV1' },
-  { value: 'ApplicationUsersV1', label: 'ApplicationUsersV1' },
-  { value: 'ThirdPartyCompactV2', label: 'ThirdPartyCompactV2' },
-  { value: 'BillingMonitorV1', label: 'BillingMonitorV1' }
-];
+export interface WorkbookDiagnosticsPanelProps {
+  readonly onRecorded?: () => void;
+}
 
-export function WorkbookDiagnosticsPanel() {
+const toUiError = (err: unknown, fallback: string) =>
+  err instanceof ApiClientError ? err.translated : translateProblemDetails({ detail: fallback }, 500);
+
+export function WorkbookDiagnosticsPanel({ onRecorded }: WorkbookDiagnosticsPanelProps) {
   const [workbookId, setWorkbookId] = useState('');
   const [tabName, setTabName] = useState('');
   const [contractKey, setContractKey] = useState('EmployeesV1');
@@ -35,6 +35,7 @@ export function WorkbookDiagnosticsPanel() {
 
   const [busy, setBusy] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [statusTone, setStatusTone] = useState<'success' | 'warning' | 'danger'>('success');
   const [apiError, setApiError] = useState<TranslatedUiError | null>(null);
 
   const handleInventory = async (e: FormEvent) => {
@@ -49,11 +50,14 @@ export function WorkbookDiagnosticsPanel() {
         tabs: [{ tabName: tabName.trim(), contractKey, headers, nonEmptyRowCount: Number(rowCount) }]
       });
       const first = report.tabs[0];
+      const verdict = first ? contractStatus(first.status) : null;
+      setStatusTone(verdict?.tone === 'danger' || verdict?.tone === 'warning' ? verdict.tone : 'success');
       setStatusMsg(
-        `Inventory recorded for ${report.workbookId}: ${String(report.totalTabs)} tab(s), ${String(report.totalRows)} row(s)${first ? ` (${first.contractKey}: ${first.status})` : ''}.`
+        `Inventory recorded for ${report.workbookId}: ${String(report.totalTabs)} tab(s), ${String(report.totalRows)} row(s)${first ? ` (${first.contractKey}: ${verdict?.label ?? first.status})` : ''}.`
       );
+      onRecorded?.();
     } catch (err) {
-      if (err instanceof ApiClientError) setApiError(err.translated);
+      setApiError(toUiError(err, 'The inventory could not be recorded.'));
     } finally {
       setBusy(false);
     }
@@ -80,11 +84,13 @@ export function WorkbookDiagnosticsPanel() {
           }
         ]
       });
+      setStatusTone(result.gateVerdict === 'BLOCK' ? 'warning' : 'success');
       setStatusMsg(
         `Quality profiler recorded ${String(result.totalFindingsRecorded)} finding(s) — Gate verdict: ${result.gateVerdict} (Blocking: ${String(result.blockingCount)}, Warnings: ${String(result.warningCount)}).`
       );
+      onRecorded?.();
     } catch (err) {
-      if (err instanceof ApiClientError) setApiError(err.translated);
+      setApiError(toUiError(err, 'The finding could not be recorded.'));
     } finally {
       setBusy(false);
     }
@@ -93,27 +99,21 @@ export function WorkbookDiagnosticsPanel() {
   return (
     <section
       aria-labelledby="wb-diag-heading"
-      style={{
-        background: 'var(--surface-card)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: '0.75rem',
-        padding: '1.25rem',
-        marginBlockEnd: '1.5rem'
-      }}
+      className="border-t border-border-subtle pt-5"
     >
-      <h2 id="wb-diag-heading" style={{ margin: '0 0 0.75rem', fontSize: '1.125rem' }}>
+      <h3 id="wb-diag-heading" className="mb-4 text-base font-semibold">
         Workbook Inventory &amp; Data Quality Profiler
-      </h2>
+      </h3>
       <UnderstandableErrorSummary error={apiError} />
-      {statusMsg ? <AlertBanner tone="success" title={statusMsg} /> : null}
+      {statusMsg ? <AlertBanner tone={statusTone} title={statusMsg} /> : null}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(18rem, 1fr))', gap: '1.25rem' }}>
+      <div className="grid gap-8 lg:grid-cols-2">
         <form onSubmit={handleInventory}>
-          <h3 style={{ margin: '0 0 0.5rem', fontSize: '1rem' }}>1. Snapshot Tab Fingerprint</h3>
+          <h4 className="mb-3 font-semibold">1. Snapshot Tab Fingerprint</h4>
           <AccessibleField id="inv-wb" label="Workbook ID" required>
             {(p) => <Input {...p} name="workbookId" disableAutocorrect value={workbookId} onChange={(e) => setWorkbookId(e.target.value)} required />}
           </AccessibleField>
-          <AccessibleField id="inv-tab" label="Sheet Tab Name" required>
+          <AccessibleField id="inv-tab" label="Sheet Tab Name" hint={`${contractKey} reads the ${expectedTab(contractKey)} tab. Checking it replaces any earlier result.`} required>
             {(p) => <Input {...p} name="tabName" value={tabName} onChange={(e) => setTabName(e.target.value)} required />}
           </AccessibleField>
           <AccessibleField id="inv-key" label="Schema Contract" required>
@@ -129,7 +129,7 @@ export function WorkbookDiagnosticsPanel() {
         </form>
 
         <form onSubmit={handleProfile}>
-          <h3 style={{ margin: '0 0 0.5rem', fontSize: '1rem' }}>2. Record Data Quality Finding</h3>
+          <h4 className="mb-3 font-semibold">2. Record Data Quality Finding</h4>
           <AccessibleField id="prof-rule" label="Quality Rule Code" required>
             {(p) => <Input {...p} name="ruleCode" disableAutocorrect value={ruleCode} onChange={(e) => setRuleCode(e.target.value)} required />}
           </AccessibleField>

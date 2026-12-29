@@ -12,21 +12,44 @@ import { ApiClientError } from '@/lib/api/browser-client';
 import type { TranslatedUiError } from '@/lib/api/error-translator';
 import { formatCurrency } from '@/lib/utils/currency';
 import { formatIsoDate } from '@/lib/utils/dates';
-import { voidPaymentTransaction, type PaymentLedgerItemDto } from '../api/payments.client';
+import type { SubscriptionDueSummaryDto } from '../../subscriptions/api/subscriptions.client';
+import { listPaymentHistory, voidPaymentTransaction, type PaymentLedgerItemDto } from '../api/payments.client';
 import { RecordPaymentModal } from './record-payment-modal';
 
 export interface PaymentLedgerTableProps {
   readonly subscriptionId: string;
+  readonly subscription?: SubscriptionDueSummaryDto;
+  readonly nextCursor?: string | null;
+  readonly hasMore?: boolean;
   readonly initialEntries: ReadonlyArray<PaymentLedgerItemDto>;
 }
 
-export function PaymentLedgerTable({ subscriptionId, initialEntries }: PaymentLedgerTableProps) {
+export function PaymentLedgerTable({ subscriptionId, initialEntries, subscription, nextCursor, hasMore }: PaymentLedgerTableProps) {
   const [entries, setEntries] = useState<ReadonlyArray<PaymentLedgerItemDto>>(initialEntries);
+  const [cursor, setCursor] = useState(nextCursor);
+  const [incomplete, setIncomplete] = useState(hasMore);
+  const [loading, setLoading] = useState(false);
   const [isRecordOpen, setIsRecordOpen] = useState(false);
   const [voidTarget, setVoidTarget] = useState<PaymentLedgerItemDto | null>(null);
   const [voidBusinessId, setVoidBusinessId] = useState('PAY-VOID01');
   const [auditReason, setAuditReason] = useState('');
   const [apiError, setApiError] = useState<TranslatedUiError | null>(null);
+
+  const loadMore = async () => {
+    if (loading || !cursor) return;
+    setLoading(true);
+    setApiError(null);
+    try {
+      const page = await listPaymentHistory(subscriptionId, cursor);
+      setEntries((prev) => [...prev, ...page.items.filter((item) => !prev.some((p) => p.id === item.id))]);
+      setCursor(page.nextCursor);
+      setIncomplete(page.hasMore);
+    } catch (err) {
+      if (err instanceof ApiClientError) setApiError(err.translated);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleVoid = async (e: FormEvent) => {
     e.preventDefault();
@@ -64,15 +87,15 @@ export function PaymentLedgerTable({ subscriptionId, initialEntries }: PaymentLe
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '1rem' }}>
-        <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '0.875rem' }}>
-          PostgreSQL role-enforced append-only ledger (<code>REVOKE UPDATE, DELETE, TRUNCATE ON billing.payments</code>).
-        </p>
-        <Button type="button" variant="primary" onClick={() => setIsRecordOpen(true)}>
-          Record Payment
-        </Button>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2>Payment history</h2>
+          <p className="text-text-muted">Entries are permanent. Post a void to correct an existing entry.</p>
+        </div>
+        {subscription?.verificationStatus === 'Verified' && subscription.verifiedNextDueDate
+          ? <Button variant="primary" onClick={() => setIsRecordOpen(true)}>Record Payment</Button>
+          : <p>Verify the next due date before recording a payment.</p>}
       </div>
-
       <UnderstandableErrorSummary error={apiError} />
 
       <DataTable
@@ -92,7 +115,7 @@ export function PaymentLedgerTable({ subscriptionId, initialEntries }: PaymentLe
             header: 'Billing Period',
             render: (p) => `${formatIsoDate(p.periodStartDate)} → ${formatIsoDate(p.periodEndDate)}`
           },
-          { key: 'paidOn', header: 'Paid Date', render: (p) => formatIsoDate(p.paidOnDate) },
+          { key: 'paidOn', secondary: true, header: 'Paid Date', render: (p) => formatIsoDate(p.paidOnDate) },
           {
             key: 'status',
             header: 'Ledger Status',
@@ -106,14 +129,14 @@ export function PaymentLedgerTable({ subscriptionId, initialEntries }: PaymentLe
             key: 'actions',
             header: 'Compensating Action',
             render: (p) =>
-              p.entryStatus === 'Recorded' ? (
+              p.entryStatus === 'Recorded' && !entries.some((v) => v.voidedPaymentId === p.id) ? (
                 <Button
                   type="button"
                   variant="danger"
                   aria-label={`Post compensating void for ${p.businessId}`}
                   onClick={() => setVoidTarget(p)}
                 >
-                  Post Void Entry
+                  Post compensating void
                 </Button>
               ) : (
                 <span style={{ color: 'var(--text-muted)' }}>Compensated</span>
@@ -122,34 +145,13 @@ export function PaymentLedgerTable({ subscriptionId, initialEntries }: PaymentLe
         ]}
       />
 
-      <RecordPaymentModal
-        open={isRecordOpen}
-        subscriptionId={subscriptionId}
+      {cursor && <Button className="mt-3" disabled={loading} onClick={loadMore}>Load older payments</Button>}
+      {isRecordOpen && subscription && <RecordPaymentModal
+        subscription={subscription}
+        entries={incomplete ? null : entries}
         onClose={() => setIsRecordOpen(false)}
-        onRecorded={(created) =>
-          setEntries((prev) => [
-            {
-              id: created.id,
-              businessId: created.businessId,
-              subscriptionId,
-              subscriptionBusinessId: 'SUB-ACTIVE',
-              amount: created.amount,
-              currencyCode: created.currencyCode,
-              periodStartDate: '2026-11-01',
-              periodEndDate: '2026-11-30',
-              paidOnDate: created.paidOnDate,
-              paymentMethod: 'Corporate Card',
-              referenceNumber: null,
-              entryStatus: created.entryStatus,
-              voidedPaymentId: null,
-              voidReason: null,
-              recordedAtUtc: new Date().toISOString(),
-              recordedByActorId: 'current-admin'
-            },
-            ...prev
-          ])
-        }
-      />
+        onRecorded={(created) => setEntries((prev) => [created, ...prev])}
+      />}
 
       <ModalDialog
         open={voidTarget !== null}

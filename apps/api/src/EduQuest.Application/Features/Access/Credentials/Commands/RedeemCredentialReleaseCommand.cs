@@ -52,7 +52,7 @@ public sealed class RedeemCredentialReleaseHandler(
     IAccessAssignmentRepository assignmentRepository,
     IServiceAccountRepository accountRepository,
     IServiceRepository serviceRepository,
-    ISecretVaultResolver secretVaultResolver,
+    IAccountPasswordVault passwordVault,
     ICredentialRedemptionSecretBuffer secretBuffer,
     ICurrentActorContext actorContext,
     TimeProvider timeProvider,
@@ -147,7 +147,8 @@ public sealed class RedeemCredentialReleaseHandler(
         var account = await accountRepository.GetByIdAsync(release.ServiceAccountId, ct);
         if (account is null ||
             account.ExternalStatus is ExternalAccountStatus.Suspended or ExternalAccountStatus.Deactivated ||
-            account.CredentialVaultRef is null)
+            account.CredentialVaultRef is null ||
+            !account.HasStoredPassword)
         {
             return Error.BusinessRule(
                 "SERVICE_ACCOUNT_NOT_ELIGIBLE",
@@ -161,7 +162,7 @@ public sealed class RedeemCredentialReleaseHandler(
         {
             return Error.BusinessRule(
                 "CREDENTIAL_RELEASE_VAULT_ROTATED",
-                "The service account credential reference has rotated since this release was issued. Request a new release.");
+                "The account password changed after this link was sent. Ask your administrator for a new link.");
         }
 
         var service = await serviceRepository.GetByIdAsync(account.ServiceId, ct);
@@ -191,7 +192,8 @@ public sealed class RedeemCredentialReleaseHandler(
         string resolvedSecret;
         try
         {
-            resolvedSecret = await secretVaultResolver.ResolveSecretAsync(
+            resolvedSecret = await passwordVault.ReadAsync(
+                account.Id,
                 release.CredentialVaultReferenceSnapshot,
                 ct);
         }
@@ -203,7 +205,7 @@ public sealed class RedeemCredentialReleaseHandler(
                 ex.GetType().Name);
             return Error.Unexpected(
                 "CREDENTIAL_VAULT_RESOLUTION_FAILED",
-                "Unable to retrieve the credential from the configured secret vault provider. Your release was not consumed; please retry shortly or contact IT Operations.");
+                "Unable to retrieve the credential from the password store. Your release was not consumed; please retry shortly or contact IT Operations.");
         }
 
         // 9. Hand secret to request-scoped memory buffer only (never serialized to DB/idempotency/audit)

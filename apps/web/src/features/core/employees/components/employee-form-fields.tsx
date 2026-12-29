@@ -5,7 +5,6 @@ import { EntityCombobox, type EntityComboboxOption } from '@/components/ui/entit
 import { Input } from '@/components/ui/input';
 
 export interface EmployeeFormValues {
-  readonly businessId: string;
   readonly firstName: string;
   readonly middleName: string;
   readonly lastName: string;
@@ -31,20 +30,7 @@ export function EmployeeFormFields({
   onChange
 }: EmployeeFormFieldsProps) {
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(14rem, 1fr))', gap: '0 1rem' }}>
-      <AccessibleField id="emp-business-id" label="Employee ID" hint="Format: EMP-1001" error={errors.businessId} required>
-        {(p) => (
-          <Input
-            {...p}
-            name="businessId"
-            disableAutocorrect
-            value={values.businessId}
-            onChange={(e) => onChange('businessId', e.target.value)}
-            required
-          />
-        )}
-      </AccessibleField>
-
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 14rem), 1fr))', gap: '0 1rem' }}>
       <AccessibleField id="emp-email" label="Work Email" error={errors.workEmail} required>
         {(p) => (
           <Input
@@ -108,31 +94,22 @@ export function EmployeeFormFields({
 
       <AccessibleField
         id="emp-dept-id"
-        label={departmentOptions ? 'Department' : 'Department UUID'}
+        label="Department"
         error={errors.departmentId}
         required
       >
         {(p) =>
-          departmentOptions ? (
+          (
             <EntityCombobox
               id={p.id}
               name="departmentId"
               value={values.departmentId}
-              options={departmentOptions}
+              options={departmentOptions ?? []}
               placeholder="Search department..."
               aria-describedby={p['aria-describedby']}
               aria-invalid={p['aria-invalid'] ? true : undefined}
               required
               onChange={(val) => onChange('departmentId', val)}
-            />
-          ) : (
-            <Input
-              {...p}
-              name="departmentId"
-              disableAutocorrect
-              value={values.departmentId}
-              onChange={(e) => onChange('departmentId', e.target.value)}
-              required
             />
           )
         }
@@ -154,7 +131,7 @@ export function EmployeeFormFields({
         {(p) => (
           <Input
             {...p}
-            name="startDate"
+            type="date" name="startDate"
             value={values.startDate}
             onChange={(e) => onChange('startDate', e.target.value)}
             required
@@ -166,7 +143,7 @@ export function EmployeeFormFields({
         {(p) => (
           <Input
             {...p}
-            name="endDate"
+            type="date" name="endDate"
             value={values.endDate}
             onChange={(e) => onChange('endDate', e.target.value)}
           />

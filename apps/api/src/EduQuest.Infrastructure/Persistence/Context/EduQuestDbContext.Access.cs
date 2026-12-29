@@ -10,6 +10,7 @@ public sealed partial class EduQuestDbContext
 {
     public DbSet<Service> Services => Set<Service>();
     public DbSet<ServiceAccount> ServiceAccounts => Set<ServiceAccount>();
+    public DbSet<ServiceAccountPassword> ServiceAccountPasswords => Set<ServiceAccountPassword>();
     public DbSet<AccessAssignment> AccessAssignments => Set<AccessAssignment>();
     public DbSet<CredentialRelease> CredentialReleases => Set<CredentialRelease>();
 }

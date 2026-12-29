@@ -1,4 +1,4 @@
-import { WorkspaceDataError } from '@/components/ui/workspace-panel';
+import { PageHeading, WorkspaceDataError } from '@/components/ui/workspace-panel';
 import { serverApiFetch } from '@/lib/api/server-fetch';
 import { SubscriptionDueMonitor } from '@/features/billing/subscriptions/components/subscription-due-monitor';
 import type { ApiSchema } from '@/types/openapi.generated';
@@ -10,12 +10,8 @@ export default async function SubscriptionsPage() {
 
   return (
     <div>
-      <h1 id="main-heading" tabIndex={-1} style={{ marginBlockStart: 0 }}>
-        Subscriptions
-      </h1>
-      <p style={{ color: 'var(--text-muted)', marginBlockEnd: '1.25rem' }}>
-        Unverified next due dates remain distinct from Current standing until verified against vendor invoices.
-      </p>
+      <PageHeading tag="Finance / Subscription monitoring" title="Subscriptions"
+        description="Track planned charges, payment history and due dates." />
       <WorkspaceDataError error={error} />
       {data ? <SubscriptionDueMonitor initialSubscriptions={data} /> : null}
     </div>

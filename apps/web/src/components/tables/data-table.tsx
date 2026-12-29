@@ -1,9 +1,11 @@
+import { RecordToggle } from './record-toggle';
 import { useId, type ReactNode } from 'react';
 
 export interface DataTableColumn<Row> {
   readonly key: string;
   readonly header: string;
   readonly isRowHeader?: boolean;
+  readonly secondary?: boolean;
   readonly align?: 'start' | 'end';
   readonly render: (row: Row) => ReactNode;
 }
@@ -24,6 +26,7 @@ export function DataTable<Row>({
   emptyMessage = 'No records match the current view.'
 }: DataTableProps<Row>) {
   const captionId = useId();
+  const expandable = columns.some((col) => col.secondary) && columns.some((col) => col.isRowHeader);
 
   return (
     <div tabIndex={0} role="region" aria-labelledby={captionId} className="table-wrapper">
@@ -56,15 +59,19 @@ export function DataTable<Row>({
                 {columns.map((col) =>
                   col.isRowHeader ? (
                     <th key={col.key} scope="row">
-                      {col.render(row)}
+                      <div className="eq-row-heading">
+                        <div>{col.render(row)}</div>
+                        {expandable && <RecordToggle />}
+                      </div>
                     </th>
                   ) : (
                     <td
                       key={col.key}
                       data-label={col.header}
+                      className={expandable && col.secondary ? 'eq-secondary' : undefined}
                       style={{ textAlign: col.align ?? 'start' }}
                     >
-                      {col.render(row)}
+                      <div>{col.render(row)}</div>
                     </td>
                   )
                 )}

@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import type { AuthenticatedSessionContext } from '@/types/rbac.types';
+import { WorkspaceIdentity } from './workspace-sidebar';
 import { WorkspaceBrand } from './workspace-brand';
 import { RoleAwareNav } from './role-aware-nav';
 
@@ -46,7 +47,7 @@ export function MobileNavDrawer({ session }: MobileNavDrawerProps) {
   };
 
   return (
-    <div className="min-[900px]:hidden">
+    <div className="lg:hidden">
       <button
         ref={triggerRef}
         type="button"
@@ -83,6 +84,7 @@ export function MobileNavDrawer({ session }: MobileNavDrawerProps) {
               ✕
             </button>
           </div>
+          <WorkspaceIdentity />
           <RoleAwareNav session={session} onNavigate={closeDrawer} />
         </div>
       </dialog>

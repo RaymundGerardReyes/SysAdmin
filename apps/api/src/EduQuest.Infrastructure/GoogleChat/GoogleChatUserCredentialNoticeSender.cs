@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using EduQuest.Application.Abstractions.Integrations;
 using EduQuest.Application.Abstractions.Notifications;
 using EduQuest.Domain.Notifications.Deliveries;
+using EduQuest.Infrastructure.Observability;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -167,12 +168,12 @@ public sealed partial class GoogleChatUserCredentialNoticeSender(
             if (findResp.StatusCode == HttpStatusCode.NotFound)
             {
                 var detail = GoogleChatApiResponseMapper.TryExtractGoogleErrorMessage(body);
-                if (!string.IsNullOrWhiteSpace(detail) &&
-                    detail.Contains("Google Chat app not found", StringComparison.OrdinalIgnoreCase))
+                if (GoogleChatApiResponseMapper.IsChatAppNotFound(detail))
                 {
                     return new GoogleChatSendResult(
                         GoogleChatDeliveryOutcome.NotConfigured, false, null, null,
-                        "GOOGLE_CHAT_APP_NOT_CONFIGURED", detail);
+                        "GOOGLE_CHAT_APP_NOT_CONFIGURED",
+                        GoogleChatApiResponseMapper.BuildAppNotConfiguredDetail(detail!, tokenService.ActiveGcpProjectNumber, auth.GoogleEmail));
                 }
 
                 var setupSpace = await TrySetupDirectMessageAsync(client, auth.AccessToken, targetUser, ct);
@@ -218,10 +219,10 @@ public sealed partial class GoogleChatUserCredentialNoticeSender(
 
     private GoogleChatSendResult MapSendFailure(HttpStatusCode status, string? spaceName, GoogleChatUserAccessToken auth, string? body)
     {
-        var result = GoogleChatApiResponseMapper.MapUserOutboxSendFailure(status, spaceName, body, out var parsed);
+        var result = GoogleChatApiResponseMapper.MapUserOutboxSendFailure(status, spaceName, body, out var parsed, tokenService.ActiveGcpProjectNumber, auth.GoogleEmail);
         logger.LogWarning(
-            "Google Chat {Pathway}.SendNotice failed (HttpStatus={StatusCode}, GoogleStatus={GoogleStatus}, Reason={Reason}, Space={Space}, Sender={SenderEmail}, Scopes={GrantedScopes}): {Detail}",
-            "Outbox", (int)status, parsed.Status ?? "unknown", parsed.Reason ?? "none", spaceName ?? "spaces/*", auth.GoogleEmail, auth.GrantedScopes, parsed.Message ?? "no error message");
+            "Google Chat Outbox.SendNotice failed (HttpStatus={StatusCode}, GoogleStatus={GoogleStatus}, Reason={Reason}, Project={Project}, Space={Space}, Sender={SenderEmail}): {Detail}",
+            (int)status, parsed.Status ?? "unknown", parsed.Reason ?? "none", tokenService.ActiveGcpProjectNumber ?? "unknown", SensitiveLogMasker.MaskToken(spaceName ?? "spaces/*"), SensitiveLogMasker.MaskEmail(auth.GoogleEmail), parsed.Message ?? "no error message");
         return result;
     }
 

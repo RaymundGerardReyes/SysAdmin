@@ -57,8 +57,9 @@ test.describe('Migration Control Plane, Safety Gate & Reconciliation Scorecard',
     });
 
     await page.goto('/migration');
-    await expect(page.getByRole('heading', { level: 1, name: 'Migration & release readiness' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Data migration' })).toBeVisible();
 
+    await page.getByText('Migration tools', { exact: false }).first().click();
     const rehearsalForm = page.locator('form').filter({ has: page.getByRole('button', { name: /Execute Migration Rehearsal/i }) });
     await rehearsalForm.getByLabel(/Workbook ID/i).fill('eduquest-ops-master-v2');
     await rehearsalForm.getByLabel(/Manifest Hash/i).fill('sha256-rehearsal-manifest');

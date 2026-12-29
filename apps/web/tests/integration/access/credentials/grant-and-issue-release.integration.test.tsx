@@ -27,7 +27,7 @@ describe('GrantAccessModal @mention + explicit Google Chat credential release op
             accountIdentifier: 'design@eduquest.org',
             displayLabel: 'Design Shared',
             isSharedAccount: true,
-            credentialVaultRef: 'vault://CANVA/DESIGN_PASS',
+            hasStoredPassword: true,
             externalStatus: 'Active',
             verificationStatus: 'Verified',
             verifiedAtUtc: '2026-12-01T00:00:00Z',
@@ -93,7 +93,7 @@ describe('GrantAccessModal @mention + explicit Google Chat credential release op
     render(<GrantAccessModal open onClose={onClose} onGranted={onGranted} />);
 
     // Select vault-backed service account
-    const saInput = await screen.findByRole('combobox', { name: /^Service Account/i });
+    const saInput = await screen.findByRole('combobox', { name: /^Login/i });
     await waitFor(() => expect(saInput).not.toBeDisabled());
     fireEvent.focus(saInput);
     fireEvent.change(saInput, { target: { value: 'Canva' } });
@@ -107,13 +107,13 @@ describe('GrantAccessModal @mention + explicit Google Chat credential release op
 
     // Explicitly opt in to Google Chat credential distribution
     const checkbox = screen.getByRole('checkbox', {
-      name: /Send credential access notification via Google Chat/i
+      name: /Send the login by Google Chat/i
     });
     expect(checkbox).not.toBeChecked();
     fireEvent.click(checkbox);
     expect(checkbox).toBeChecked();
 
-    fireEvent.click(screen.getByRole('button', { name: /Grant Seat/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Give access' }));
 
     await waitFor(() => {
       expect(onGranted).toHaveBeenCalledWith(

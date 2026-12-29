@@ -10,23 +10,15 @@ export function Employee360Header({ profile }: Employee360HeaderProps) {
   const linked = profile.linkedIdentityAccount;
 
   return (
-    <section
-      className="eq-panel"
-      style={{
-        background: 'var(--surface-card)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: '0.75rem',
-        padding: '1.25rem',
-        marginBlockEnd: '1.25rem'
-      }}
-    >
+    <section className="eq-panel">
+      <div className="eq-kicker">Employees / {profile.businessId}</div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem', flexWrap: 'wrap' }}>
         <div>
           <h1 id="main-heading" tabIndex={-1} style={{ margin: 0 }}>
             {profile.derivedFullName}
           </h1>
           <p style={{ margin: '0.25rem 0 0', color: 'var(--text-muted)' }}>
-            <code>{profile.businessId}</code> · {profile.jobTitle} · {profile.departmentName} (
+            {profile.jobTitle} · {profile.departmentName} (
             <code>{profile.departmentBusinessId}</code>)
           </p>
         </div>

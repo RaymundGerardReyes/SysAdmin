@@ -30,14 +30,10 @@ export function ServiceDetailHeader({ initialService, embedded = false }: Servic
           <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginBlockStart: '0.35rem', flexWrap: 'wrap' }}>
             <Badge variant={service.status === 'Active' ? 'success' : 'neutral'}>{service.status}</Badge>
             <span style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>
-              {service.category}{service.providerVendor ? ` · ${service.providerVendor}` : ''} · v{String(service.rowVersion)}
+              {service.category}{service.providerVendor ? ` · ${service.providerVendor}` : ''}
             </span>
           </div>
           <div style={{ display: 'flex', gap: '1.25rem', alignItems: 'center', marginBlockStart: '0.5rem', flexWrap: 'wrap', fontSize: '0.8125rem' }}>
-            <div>
-              <span style={{ color: 'var(--text-muted)' }}>Service UUID (UUIDv7): </span>
-              <code>{service.id}</code>
-            </div>
             <div style={{ display: 'flex', gap: '0.35rem', alignItems: 'baseline' }}>
               <span style={{ color: 'var(--text-muted)' }}>Added by:</span>
               <CreatorAttribution
@@ -66,7 +62,7 @@ export function ServiceDetailHeader({ initialService, embedded = false }: Servic
           onClose={() => setEditOpen(false)}
           onUpdated={(next) => {
             setService(next);
-            setStatusMessage(`Updated service ${next.name} (v${String(next.rowVersion)}).`);
+            setStatusMessage(`Updated service ${next.name}.`);
           }}
         />
       ) : null}

@@ -48,13 +48,13 @@ export function ProviderVerificationModal({
   return (
     <ModalDialog
       open={account !== null}
-      title="Record Provider Account Verification"
-      description={account ? `Account identifier: ${account.accountIdentifier}` : undefined}
+      title="Confirm login works"
+      description={account ? `Sign in to ${account.serviceName} as ${account.accountIdentifier}, then record what happened.` : undefined}
       onClose={onClose}
     >
       <UnderstandableErrorSummary error={apiError} />
       <form onSubmit={handleSubmit}>
-        <AccessibleField id="prov-ver-status" label="Provider Verification Outcome" required>
+        <AccessibleField id="prov-ver-status" label="What happened?" required>
           {(p) => (
             <Select
               {...p}
@@ -62,14 +62,14 @@ export function ProviderVerificationModal({
               value={statusCode}
               onChange={(e) => setStatusCode(e.target.value)}
               options={[
-                { value: '1', label: 'Verified Active in Vendor Portal' },
-                { value: '2', label: 'Verification Failed / Drift Detected' },
-                { value: '3', label: 'Stale Evidence' }
+                { value: '1', label: 'It works: I signed in successfully' },
+                { value: '2', label: 'It did not work' },
+                { value: '3', label: 'The last check is out of date' }
               ]}
             />
           )}
         </AccessibleField>
-        <AccessibleField id="prov-ver-notes" label="Verification Evidence Notes">
+        <AccessibleField id="prov-ver-notes" label="Notes (optional)">
           {(p) => <Input {...p} name="notes" value={notes} onChange={(e) => setNotes(e.target.value)} />}
         </AccessibleField>
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
@@ -77,7 +77,7 @@ export function ProviderVerificationModal({
             Cancel
           </Button>
           <Button type="submit" variant="primary">
-            Save Verification
+            Save result
           </Button>
         </div>
       </form>

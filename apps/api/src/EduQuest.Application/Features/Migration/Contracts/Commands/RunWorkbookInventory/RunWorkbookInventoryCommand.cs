@@ -40,6 +40,13 @@ public sealed class RunWorkbookInventoryValidator : AbstractValidator<RunWorkboo
     {
         RuleFor(x => x.WorkbookId).NotEmpty().MaximumLength(128);
         RuleFor(x => x.Tabs).NotEmpty();
+        RuleForEach(x => x.Tabs).ChildRules(tab =>
+        {
+            tab.RuleFor(t => t.TabName).NotEmpty().MaximumLength(120);
+            tab.RuleFor(t => t.ContractKey).NotEmpty().MaximumLength(80);
+            tab.RuleFor(t => t.Headers).NotNull();
+            tab.RuleFor(t => t.NonEmptyRowCount).GreaterThanOrEqualTo(0);
+        });
         RuleFor(x => x.IdempotencyKey).NotEmpty().MaximumLength(128);
     }
 }

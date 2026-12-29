@@ -24,7 +24,6 @@ export function CreateUserModal({ open, onClose, onCreated }: CreateUserModalPro
   const [email, setEmail] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [linkedEmployeeId, setLinkedEmployeeId] = useState('');
-  const [credentialVaultUri, setCredentialVaultUri] = useState('');
   const [employees, setEmployees] = useState<ReadonlyArray<EmployeeListItemDto>>([]);
   const [loadingEmployees, setLoadingEmployees] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -70,8 +69,7 @@ export function CreateUserModal({ open, onClose, onCreated }: CreateUserModalPro
       businessId,
       email,
       displayName,
-      linkedEmployeeId,
-      credentialVaultUri
+      linkedEmployeeId
     });
     if (!parsed.success) {
       const next: Record<string, string> = {};
@@ -92,7 +90,7 @@ export function CreateUserModal({ open, onClose, onCreated }: CreateUserModalPro
         email: parsed.data.email,
         displayName: parsed.data.displayName,
         linkedEmployeeId: parsed.data.linkedEmployeeId || null,
-        credentialVaultUri: parsed.data.credentialVaultUri || null
+        credentialVaultUri: null
       });
       await onCreated(created);
       onClose();
@@ -140,9 +138,6 @@ export function CreateUserModal({ open, onClose, onCreated }: CreateUserModalPro
               aria-describedby={aria['aria-describedby']}
             />
           )}
-        </AccessibleField>
-        <AccessibleField id="usr-create-vault" label="Credential Vault URI (Optional)" hint="Example: vault://eduquest/users/usr-1001" error={fieldErrors.credentialVaultUri}>
-          {(aria) => <Input {...aria} isCodeOrIdentifier value={credentialVaultUri} onChange={(e) => setCredentialVaultUri(e.target.value)} />}
         </AccessibleField>
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginBlockStart: '1rem' }}>
           <Button type="button" disabled={isSubmitting} onClick={onClose}>Cancel</Button>

@@ -6,6 +6,34 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [1.20.0] - 2026-12-30
+
+### Added
+- **Encrypted Service Login Passwords:** Administrators can save, replace, or remove the password of a service login. `DatabaseAccountPasswordVault` stores it in `access.service_account_passwords` with AES-256-GCM, bound to its account and version. The API never returns saved passwords in account responses, and the table is excluded from audit capture and safe restore.
+- **Grant Seats to Several Employees:** The grant form accepts multiple employees, sends one idempotent command per person, reports each result, and retries only the failed ones. Probationary employees can now be selected; employees on leave cannot.
+- **Service Categories:** Creating a service offers preset SaaS categories with suggestions based on the service name.
+- **Migration Release Readiness:** The Migration page shows live readiness, contract status, guided rehearsal steps, and cutover policy checks.
+- **Payment Review and Billing Overview:** Payments have a review step with the remaining balance for the period, payment history can load older entries, and subscriptions show filters, status counts, and a monthly reserve.
+- **Notification Delivery Page:** Added `/notifications/delivery` to show which notification channels are connected.
+- **Local Windows Stack:** Added `scripts/local-stack.ps1`, `scripts/local-nginx.ps1`, and `infrastructure/nginx/LOCAL-WINDOWS.md`. Stop and Restart act only on programs under this repository.
+
+### Changed
+- Redesigned the notification and account popovers, workspace navigation, record tables, and page headings with the existing palette.
+- Services, logins, and people with access now appear together on each service page, in plainer language.
+- Google Chat errors name the Google Cloud project to check, and diagnostic logs mask emails, spaces, and client IDs.
+- The web proxy returns `503 API_UNREACHABLE` when the API is unavailable instead of failing without an explanation.
+- `global.json` now requires .NET SDK `10.0.400` or a later 10.0 feature band.
+- **API contract:** `credentialVaultRef` and `credentialVaultUri` are removed from service account requests and responses. Use `password`, `newPassword`, `removePassword`, and `hasStoredPassword`. EduQuest web is the only supported client and ships in the same release.
+
+### Fixed
+- **Contract Baselines:** Workbook checks compare against the registered tab and columns. A wrong tab returns `422 SCHEMA_CONTRACT_TAB_MISMATCH` and records nothing; untrusted older baselines show `Unverified` until checked again.
+
+### Migration & Rollback Notes
+- Required Secret: Set `SERVICE_ACCOUNT_PASSWORD_KEY` (32 random bytes, Base64) in every environment before saving passwords. Keep a secure backup: saved passwords cannot be read without it.
+- Database Migrations: Apply `20261229103747_AddServiceAccountPasswords` before starting the `v1.20.0` API. No new permissions are required.
+- Existing Logins: Older text-only vault references never held a password. Save each login's password again before sending it to employees.
+- Rollback Target: Previous release `v1.19.0` (`e28300e` on `main`). Reverting the migration permanently deletes the saved passwords.
+
 ## [1.19.0] - 2026-12-25
 
 ### Added

@@ -50,38 +50,48 @@ public sealed class CredentialLifecycleHandlerUnitTests
     }
 
     [Fact]
-    public async Task UpdateServiceAccountHandler_RevokesStaleReleases_AndEmitsRotationEvent_OnlyWhenVaultRefChanges()
+    public async Task UpdateServiceAccountHandler_RevokesStaleReleases_AndEmitsRotationEvent_OnlyWhenPasswordChanges()
     {
         var account = ServiceAccount.Create(
             Guid.CreateVersion7(),
             AccountIdentifier.Create("design@eduquest.org"),
             "Design Shared",
-            isSharedAccount: true,
-            CredentialVaultReference.Create("vault://CANVA/KEY_V1"));
+            isSharedAccount: true);
+        var vault = new FakeAccountPasswordVault();
+        var firstRef = await vault.StoreAsync(account.Id, "first-pass", CancellationToken.None);
+        account.UpdateDetails(account.DisplayLabel, firstRef);
 
         var releaseRepo = new RecordingCredentialReleaseRepository();
         var handler = new UpdateServiceAccountHandler(
             new FakeServiceAccountRepository(account),
             releaseRepo,
+            vault,
             new FakeLifecycleActorContext(),
             TimeProvider.System);
 
         var labelOnly = await handler.HandleAsync(
-            new UpdateServiceAccountCommand(account.Id, "Design Shared Renamed", "vault://CANVA/KEY_V1", account.RowVersion, "idem-upd-1"),
+            new UpdateServiceAccountCommand(account.Id, "Design Shared Renamed", null, false, account.RowVersion, "idem-upd-1"),
             CancellationToken.None);
         Assert.True(labelOnly.IsSuccess);
         Assert.Null(releaseRepo.RevokedServiceAccountId);
         Assert.Empty(account.DomainEvents);
 
         var rotated = await handler.HandleAsync(
-            new UpdateServiceAccountCommand(account.Id, "Design Shared Renamed", "vault://CANVA/KEY_V2", account.RowVersion, "idem-upd-2"),
+            new UpdateServiceAccountCommand(account.Id, "Design Shared Renamed", new AccountPasswordInput("second-pass"), false, account.RowVersion, "idem-upd-2"),
             CancellationToken.None);
         Assert.True(rotated.IsSuccess);
         Assert.Equal(account.Id, releaseRepo.RevokedServiceAccountId);
-        Assert.Equal("vault://CANVA/KEY_V2", releaseRepo.ExcludedVaultRefUri);
+        Assert.True(rotated.Value.HasStoredPassword);
+        Assert.Equal(account.CredentialVaultRef!.ReferenceUri, releaseRepo.ExcludedVaultRefUri);
         var evt = Assert.IsType<ServiceAccountCredentialRefRotatedDomainEvent>(Assert.Single(account.DomainEvents));
-        Assert.Equal("vault://CANVA/KEY_V1", evt.PreviousVaultRefUri);
-        Assert.Equal("vault://CANVA/KEY_V2", evt.NewVaultRefUri);
+        Assert.Equal(firstRef.ReferenceUri, evt.PreviousVaultRefUri);
+        Assert.NotEqual(firstRef.ReferenceUri, evt.NewVaultRefUri);
+
+        var removed = await handler.HandleAsync(
+            new UpdateServiceAccountCommand(account.Id, "Design Shared Renamed", null, true, account.RowVersion, "idem-upd-3"),
+            CancellationToken.None);
+        Assert.False(removed.Value.HasStoredPassword);
+        Assert.Null(account.CredentialVaultRef);
     }
 
     [Fact]

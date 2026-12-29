@@ -39,6 +39,7 @@ describe('v1.7.1 enum alignment and API caller regressions', () => {
     const serviceInput = await screen.findByLabelText(/Catalog Service/i);
     fireEvent.focus(serviceInput);
     fireEvent.click(await screen.findByText(/Microsoft 365/i));
+    fireEvent.change(screen.getByLabelText(/Expected Amount/i), { target: { value: '2500' } });
     fireEvent.change(screen.getByLabelText(/Plan Name/i), { target: { value: 'Enterprise' } });
     fireEvent.click(screen.getByRole('button', { name: /Register Subscription/i }));
 
@@ -49,7 +50,7 @@ describe('v1.7.1 enum alignment and API caller regressions', () => {
     expect(body.cycle).toBe(1);
   });
 
-  it('B5: Employee360LifecycleActions defaults offboarding to Terminated (5)', async () => {
+  it('B5: Employee360LifecycleActions requires explicit selection of Terminated (5)', async () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       jsonOk({ employeeId: 'emp-1', newStatus: 'Terminated', rowVersion: 2 })
     );
@@ -57,6 +58,8 @@ describe('v1.7.1 enum alignment and API caller regressions', () => {
       <Employee360LifecycleActions employeeId="emp-1" currentStatus="Active" currentDepartmentId="dept-1" initialRowVersion={1} />
     );
     fireEvent.click(screen.getByRole('button', { name: /Trigger Status \/ Offboarding/i }));
+    expect(screen.getByLabelText(/New Employment Standing/i)).toHaveValue('');
+    fireEvent.change(screen.getByLabelText(/New Employment Standing/i), { target: { value: '5' } });
     fireEvent.change(screen.getByLabelText(/Mandatory Audit Reason/i), { target: { value: 'End of contract per HR notice.' } });
     fireEvent.click(screen.getByRole('button', { name: /Confirm Standing Change/i }));
 

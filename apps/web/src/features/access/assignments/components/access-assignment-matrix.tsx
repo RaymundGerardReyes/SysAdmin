@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { FilterToolbar } from '@/components/tables/filter-toolbar';
 import { DataTable } from '@/components/tables/data-table';
 import { AccountVsAccessBadge } from '@/components/status/account-vs-access-badge';
 import { Button } from '@/components/ui/button';
@@ -12,14 +13,19 @@ import { GrantAccessModal } from './grant-access-modal';
 import { RemoveAccessModal } from './remove-access-modal';
 
 export interface AccessAssignmentMatrixProps {
+  readonly scopedServiceId?: string;
+  readonly scopedServiceLabel?: string;
   readonly initialAssignments: ReadonlyArray<ServiceEmployeeAccessItemDto>;
   readonly initialServiceAccounts?: ReadonlyArray<ServiceAccountDto>;
 }
 
 export function AccessAssignmentMatrix({
   initialAssignments,
+  scopedServiceId,
+  scopedServiceLabel,
   initialServiceAccounts = []
 }: AccessAssignmentMatrixProps) {
+  const [query, setQuery] = useState('');
   const [assignments, setAssignments] =
     useState<ReadonlyArray<ServiceEmployeeAccessItemDto>>(initialAssignments);
   const [isGrantOpen, setIsGrantOpen] = useState(false);
@@ -30,13 +36,16 @@ export function AccessAssignmentMatrix({
     <div>
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBlockEnd: '1rem' }}>
         <Button type="button" variant="primary" onClick={() => setIsGrantOpen(true)}>
-          Grant Employee Seat
+          Give people access
         </Button>
       </div>
 
+      <FilterToolbar searchLabel="Search by employee or login"
+        query={query} onQueryChange={setQuery} onReset={() => setQuery('')} />
       <DataTable
-        caption="Bidirectional Employee-to-Service Access Assignment Matrix"
-        rows={assignments}
+        caption="People with access"
+        rows={assignments.filter((a) => [a.employeeFullName, a.employeeBusinessId, a.accountIdentifier, a.assignmentId]
+          .some((field) => field.toLowerCase().includes(query.trim().toLowerCase())))}
         getRowKey={(a) => a.assignmentId}
         columns={[
           {
@@ -45,11 +54,11 @@ export function AccessAssignmentMatrix({
             isRowHeader: true,
             render: (a) => `${a.employeeFullName} (${a.employeeBusinessId})`
           },
-          { key: 'account', header: 'Vendor Account', render: (a) => a.accountIdentifier },
-          { key: 'role', header: 'Seat Role', render: (a) => a.accessRole },
+          { key: 'account', header: 'Login', render: (a) => a.accountIdentifier },
+          { key: 'role', header: 'Role', render: (a) => a.accessRole },
           {
             key: 'status',
-            header: 'Account vs Seat Status',
+            header: 'Status',
             render: (a) => (
               <AccountVsAccessBadge
                 externalAccountStatus={a.externalAccountStatus ?? 'Active'}
@@ -58,7 +67,7 @@ export function AccessAssignmentMatrix({
               />
             )
           },
-          { key: 'granted', header: 'Granted', render: (a) => formatIsoDate(a.grantedAtUtc) },
+          { key: 'granted', secondary: true, header: 'Granted', render: (a) => formatIsoDate(a.grantedAtUtc) },
           {
             key: 'actions',
             header: 'Actions',
@@ -68,23 +77,23 @@ export function AccessAssignmentMatrix({
                   {a.status === 'Active' ? (
                     <Button
                       type="button"
-                      aria-label={`Manage credential releases for ${a.employeeFullName}`}
+                      aria-label={`Send login to ${a.employeeFullName}`}
                       onClick={() => setCredentialTarget(a)}
                     >
-                      Credentials
+                      Send login
                     </Button>
                   ) : null}
                   <Button
                     type="button"
                     variant="danger"
-                    aria-label={`Remove seat for ${a.employeeFullName}`}
+                    aria-label={`Remove access for ${a.employeeFullName}`}
                     onClick={() => setRemoveTarget(a)}
                   >
-                    Remove Seat
+                    Remove access
                   </Button>
                 </div>
               ) : (
-                <span style={{ color: 'var(--text-muted)' }}>Revoked</span>
+                <span style={{ color: 'var(--text-muted)' }}>Access removed</span>
               )
           }
         ]}
@@ -92,6 +101,8 @@ export function AccessAssignmentMatrix({
 
       <GrantAccessModal
         open={isGrantOpen}
+        scopedServiceId={scopedServiceId}
+        scopedServiceLabel={scopedServiceLabel}
         onClose={() => setIsGrantOpen(false)}
         existingAssignments={assignments}
         initialServiceAccounts={initialServiceAccounts}
@@ -117,7 +128,7 @@ export function AccessAssignmentMatrix({
         }
       />
 
-      <RemoveAccessModal
+      <RemoveAccessModal key={removeTarget?.assignmentId}
         assignment={removeTarget}
         onClose={() => setRemoveTarget(null)}
         onRemoved={(assignmentId) =>

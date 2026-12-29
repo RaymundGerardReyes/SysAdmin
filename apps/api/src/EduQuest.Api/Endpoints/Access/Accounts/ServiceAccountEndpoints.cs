@@ -19,7 +19,7 @@ public static class ServiceAccountEndpoints
         string AccountIdentifier,
         string DisplayLabel,
         bool IsSharedAccount,
-        string? CredentialVaultRef);
+        string? Password = null);
 
     public sealed record RecordProviderVerificationRequest(
         ProviderVerificationStatus VerificationStatus,
@@ -61,7 +61,7 @@ public static class ServiceAccountEndpoints
                     body.AccountIdentifier,
                     body.DisplayLabel,
                     body.IsSharedAccount,
-                    body.CredentialVaultRef,
+                    AccountPasswordInput.FromRequest(body.Password),
                     idempotencyKey ?? string.Empty),
                 ct);
 
@@ -144,7 +144,8 @@ public static class ServiceAccountEndpoints
                 new UpdateServiceAccountCommand(
                     serviceAccountId,
                     body.DisplayLabel,
-                    body.CredentialVaultUri,
+                    AccountPasswordInput.FromRequest(body.NewPassword),
+                    body.RemovePassword,
                     body.ExpectedRowVersion,
                     idempotencyKey ?? string.Empty),
                 ct);
@@ -159,6 +160,7 @@ public static class ServiceAccountEndpoints
 
     public sealed record UpdateServiceAccountRequest(
         string DisplayLabel,
-        string? CredentialVaultUri,
-        long ExpectedRowVersion);
+        long ExpectedRowVersion,
+        string? NewPassword = null,
+        bool RemovePassword = false);
 }

@@ -14,9 +14,9 @@ const TONE_CLASSES: Record<BadgeTone, string> = {
   neutral: 'border-border-subtle text-text-primary bg-surface-muted',
   info: 'border-brand-accent/35 text-brand-accent bg-brand-accent/10',
   accent: 'border-brand-accent/35 text-brand-accent bg-brand-accent/10',
-  success: 'border-status-success/35 text-status-success bg-status-success/10',
-  warning: 'border-status-warning/35 text-status-warning bg-status-warning/10',
-  danger: 'border-status-danger/35 text-status-danger bg-status-danger/10'
+  success: 'border-status-success/35 text-[#18714d] bg-[#e9f5ee] dark:text-green-200 dark:bg-green-950',
+  warning: 'border-status-warning/35 text-[#814600] bg-[#fff4de] dark:text-amber-200 dark:bg-amber-950',
+  danger: 'border-status-danger/35 text-[#ab2626] bg-[#fdeded] dark:text-red-200 dark:bg-red-950'
 };
 
 export function Badge({ tone, variant, className, children }: BadgeProps) {
@@ -25,7 +25,7 @@ export function Badge({ tone, variant, className, children }: BadgeProps) {
     <span
       data-tone={effectiveTone}
       className={cn(
-        'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap',
+        'inline-flex items-center gap-1 min-h-6 max-w-full rounded-md px-2 py-0.5 text-xs font-semibold wrap-anywhere',
         TONE_CLASSES[effectiveTone],
         className
       )}
