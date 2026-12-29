@@ -1,59 +1,53 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
+import type { ServiceDto } from '../../services/api/services.client';
 import { Dialog } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { AccessibleField } from '@/components/forms/accessible-field';
 import { UnderstandableErrorSummary } from '@/components/forms/understandable-error-summary';
 import { ApiClientError } from '@/lib/api/browser-client';
-import type { TranslatedUiError } from '@/lib/api/error-translator';
+import { translateProblemDetails, type TranslatedUiError } from '@/lib/api/error-translator';
+import type { ApiSchema } from '@/types/openapi.generated';
 import { createServiceAccount } from '../api/service-accounts.client';
 import {
   createServiceAccountSchema,
-  type CreateServiceAccountFormValues
+  type CreateServiceAccountFormValues,
+  type SignInMethod
 } from '../schemas/service-account.schema';
 
 type FieldErrors = Partial<Record<keyof CreateServiceAccountFormValues, string>>;
 
+const SIGN_IN_METHODS: ReadonlyArray<{ value: SignInMethod; label: string; help: string }> = [
+  { value: 'password', label: 'With an email and password', help: 'EduQuest keeps the password encrypted and can send it to employees safely.' },
+  { value: 'sso', label: 'With company sign-in (SSO)', help: 'For example “Continue with Google”. There is no password to save.' }
+];
+
 export interface CreateServiceAccountModalProps {
   readonly open: boolean;
-  readonly defaultServiceId?: string;
+  readonly service: Pick<ServiceDto, 'id' | 'name' | 'businessId'>;
   readonly onClose: () => void;
-  readonly onCreated: (created: {
-    id: string;
-    serviceId: string;
-    accountIdentifier: string;
-    displayLabel: string;
-    isSharedAccount: boolean;
-    externalStatus: string;
-    verificationStatus: string;
-    rowVersion: number;
-  }) => void;
+  readonly onCreated: (created: ApiSchema<'ServiceAccountCreatedDto'>) => void;
 }
 
-export function CreateServiceAccountModal({
-  open,
-  defaultServiceId = '',
-  onClose,
-  onCreated
-}: CreateServiceAccountModalProps) {
-  const [serviceId, setServiceId] = useState(defaultServiceId);
+export function CreateServiceAccountModal({ open, service, onClose, onCreated }: CreateServiceAccountModalProps) {
   const [accountIdentifier, setAccountIdentifier] = useState('');
   const [displayLabel, setDisplayLabel] = useState('');
   const [isSharedAccount, setIsSharedAccount] = useState(false);
-  const [credentialVaultRef, setCredentialVaultRef] = useState('');
+  const [signInMethod, setSignInMethod] = useState<SignInMethod>('password');
+  const [password, setPassword] = useState('');
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [apiError, setApiError] = useState<TranslatedUiError | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (open) {
-      setServiceId(defaultServiceId);
       setFieldErrors({});
       setApiError(null);
     }
-  }, [open, defaultServiceId]);
+  }, [open, service.id]);
 
   const clearFieldError = (field: keyof CreateServiceAccountFormValues) => {
     setFieldErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
@@ -61,23 +55,18 @@ export function CreateServiceAccountModal({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setFieldErrors({});
     setApiError(null);
 
     const parsed = createServiceAccountSchema.safeParse({
-      serviceId,
-      accountIdentifier,
-      displayLabel,
-      isSharedAccount,
-      credentialVaultRef
+      serviceId: service.id, accountIdentifier, displayLabel, isSharedAccount, signInMethod, password
     });
     if (!parsed.success) {
       const nextErrors: FieldErrors = {};
       for (const issue of parsed.error.issues) {
         const key = issue.path[0] as keyof CreateServiceAccountFormValues | undefined;
-        if (key && !nextErrors[key]) {
-          nextErrors[key] = issue.message;
-        }
+        if (key && !nextErrors[key]) nextErrors[key] = issue.message;
       }
       setFieldErrors(nextErrors);
       return;
@@ -85,123 +74,89 @@ export function CreateServiceAccountModal({
 
     setIsSubmitting(true);
     try {
-      const res = await createServiceAccount({
+      const created = await createServiceAccount({
         serviceId: parsed.data.serviceId,
         accountIdentifier: parsed.data.accountIdentifier,
         displayLabel: parsed.data.displayLabel,
         isSharedAccount: parsed.data.isSharedAccount,
-        credentialVaultRef: parsed.data.credentialVaultRef || null
+        password: parsed.data.signInMethod === 'password' ? parsed.data.password : null
       });
-      onCreated({
-        id: res.id,
-        serviceId: res.serviceId,
-        accountIdentifier: res.accountIdentifier,
-        displayLabel: res.displayLabel,
-        isSharedAccount: res.isSharedAccount,
-        externalStatus: res.externalStatus,
-        verificationStatus: res.verificationStatus,
-        rowVersion: Number(res.rowVersion ?? 1)
-      });
+      setPassword('');
+      onCreated(created);
       window.dispatchEvent(new Event('eduquest:service-accounts-changed'));
       onClose();
     } catch (err) {
-      if (err instanceof ApiClientError) setApiError(err.translated);
+      setApiError(err instanceof ApiClientError
+        ? err.translated
+        : translateProblemDetails({ detail: 'The login could not be saved. Check your connection and try again.' }, 500));
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      title="Register Vendor Service Account"
-      description="Store non-secret vault pointers only (vault://, dotenvx://, or env://)."
-    >
+    <Dialog open={open} onClose={onClose} title={`Add a login for ${service.name}`}
+      description={`Save the details people use to sign in to ${service.name} (${service.businessId}).`}>
       <UnderstandableErrorSummary error={apiError} />
-      <form onSubmit={handleSubmit} noValidate>
-        <AccessibleField id="sa-svc-id" label="Service UUID" error={fieldErrors.serviceId} required>
+      <form onSubmit={handleSubmit} noValidate autoComplete="off">
+        {fieldErrors.serviceId && <p role="alert">{fieldErrors.serviceId}</p>}
+        <AccessibleField id="sa-ident" label="Email address or username" hint={`What you type to sign in to ${service.name}.`}
+          error={fieldErrors.accountIdentifier} required>
           {(p) => (
-            <Input
-              {...p}
-              name="serviceId"
-              disableAutocorrect
-              value={serviceId}
-              onChange={(e) => {
-                setServiceId(e.target.value);
-                clearFieldError('serviceId');
-              }}
-              required
-            />
-          )}
-        </AccessibleField>
-        <AccessibleField id="sa-ident" label="Account Identifier" error={fieldErrors.accountIdentifier} required>
-          {(p) => (
-            <Input
-              {...p}
-              name="accountIdentifier"
-              disableAutocorrect
-              value={accountIdentifier}
-              onChange={(e) => {
+            <Input {...p} name="accountIdentifier" disableAutocorrect autoComplete="off" placeholder="team@eduquestph.com"
+              value={accountIdentifier} onChange={(e) => {
                 setAccountIdentifier(e.target.value);
                 clearFieldError('accountIdentifier');
-              }}
-              required
-            />
+              }} />
           )}
         </AccessibleField>
-        <AccessibleField id="sa-label" label="Display Label" error={fieldErrors.displayLabel} required>
+
+        <fieldset className="mb-4">
+          <legend className="mb-2 font-semibold">How do people sign in?</legend>
+          <div className="grid gap-2">
+            {SIGN_IN_METHODS.map(({ value, label, help }) => (
+              <label key={value} className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-border-subtle p-3 has-checked:border-brand-accent">
+                <input type="radio" name="signInMethod" className="mt-1" value={value} checked={signInMethod === value}
+                  onChange={() => {
+                    setSignInMethod(value);
+                    clearFieldError('password');
+                  }} />
+                <span>
+                  <span className="block text-sm font-semibold">{label}</span>
+                  <span className="block text-xs text-text-muted">{help}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        {signInMethod === 'password' && (
+          <AccessibleField id="sa-password" label="Password" error={fieldErrors.password} required>
+            {(p) => (
+              <PasswordInput {...p} name="servicePassword" value={password} onChange={(e) => {
+                setPassword(e.target.value);
+                clearFieldError('password');
+              }} />
+            )}
+          </AccessibleField>
+        )}
+
+        <AccessibleField id="sa-label" label="Name for this login" hint="A short name you will recognise, such as “Design team”."
+          error={fieldErrors.displayLabel} required>
           {(p) => (
-            <Input
-              {...p}
-              name="displayLabel"
-              value={displayLabel}
-              onChange={(e) => {
-                setDisplayLabel(e.target.value);
-                clearFieldError('displayLabel');
-              }}
-              required
-            />
+            <Input {...p} name="displayLabel" autoComplete="off" value={displayLabel} onChange={(e) => {
+              setDisplayLabel(e.target.value);
+              clearFieldError('displayLabel');
+            }} />
           )}
         </AccessibleField>
-        <AccessibleField
-          id="sa-vault"
-          label="Credential Vault Reference (Optional)"
-          hint="Format: vault://VENDOR/ACCOUNT_KEY (leave blank if none)"
-          error={fieldErrors.credentialVaultRef}
-        >
-          {(p) => (
-            <Input
-              {...p}
-              name="credentialVaultRef"
-              placeholder="vault://VENDOR/ACCOUNT_KEY"
-              disableAutocorrect
-              value={credentialVaultRef}
-              onChange={(e) => {
-                setCredentialVaultRef(e.target.value);
-                clearFieldError('credentialVaultRef');
-              }}
-            />
-          )}
-        </AccessibleField>
-        <div className="mb-4 flex items-center gap-2">
-          <input
-            id="sa-shared"
-            type="checkbox"
-            checked={isSharedAccount}
-            onChange={(e) => setIsSharedAccount(e.target.checked)}
-          />
-          <label htmlFor="sa-shared" className="text-sm text-text-primary">
-            Shared vendor account (protects active assignees from accidental deactivation)
-          </label>
-        </div>
+        <label className="mb-4 flex min-h-11 items-center gap-2 text-sm">
+          <input id="sa-shared" type="checkbox" checked={isSharedAccount} onChange={(e) => setIsSharedAccount(e.target.checked)} />
+          Several people share this login
+        </label>
         <div className="flex justify-end gap-3">
-          <Button type="button" onClick={onClose} disabled={isSubmitting}>
-            Cancel
-          </Button>
-          <Button type="submit" variant="primary" disabled={isSubmitting}>
-            {isSubmitting ? 'Registering…' : 'Register Service Account'}
-          </Button>
+          <Button type="button" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
+          <Button type="submit" variant="primary" disabled={isSubmitting}>{isSubmitting ? 'Saving…' : 'Save login'}</Button>
         </div>
       </form>
     </Dialog>

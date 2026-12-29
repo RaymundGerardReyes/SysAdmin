@@ -3,6 +3,7 @@ using EduQuest.Application.Abstractions.Security;
 using EduQuest.Domain.Access.Accounts;
 using EduQuest.Domain.Access.Assignments;
 using EduQuest.Domain.Access.Credentials;
+using EduQuest.Domain.Identity.Users;
 using EduQuest.Domain.Notifications.Deliveries;
 using EduQuest.Infrastructure.GoogleChat;
 
@@ -41,6 +42,15 @@ internal sealed class FakeServiceAccountRepository(ServiceAccount? account) : IS
     public Task<IReadOnlyList<ServiceAccountDto>> ListByServiceAsync(Guid? serviceId, CancellationToken ct) =>
         Task.FromResult<IReadOnlyList<ServiceAccountDto>>([]);
     public Task AddAsync(ServiceAccount a, CancellationToken ct) => Task.CompletedTask;
+}
+
+internal sealed class FakeAccountPasswordVault : IAccountPasswordVault
+{
+    public Task<CredentialVaultReference> StoreAsync(Guid serviceAccountId, string password, CancellationToken ct) =>
+        Task.FromResult(CredentialVaultReference.ForStoredPassword(serviceAccountId, Guid.CreateVersion7()));
+    public Task<string> ReadAsync(Guid serviceAccountId, CredentialVaultReference expectedVersion, CancellationToken ct) =>
+        throw new NotSupportedException();
+    public Task RemoveAsync(Guid serviceAccountId, CancellationToken ct) => Task.CompletedTask;
 }
 
 internal sealed class RecordingCredentialReleaseRepository(CredentialRelease? stored = null) : ICredentialReleaseRepository

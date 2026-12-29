@@ -67,7 +67,7 @@ describe('Employee 360 Profile integration', () => {
 
     expect(screen.getByRole('heading', { name: 'Elena Cruz' })).toBeInTheDocument();
     expect(screen.getByText(/1 Seat\(s\) Flagged Pending Offboarding/i)).toBeInTheDocument();
-    expect(screen.getByText('Provider Account: Active')).toBeInTheDocument();
-    expect(screen.getByText('Employee Seat: PendingOffboarding')).toBeInTheDocument();
+    expect(screen.getByText('Login: Active')).toBeInTheDocument();
+    expect(screen.getByText('Access: To be removed')).toBeInTheDocument();
   });
 });

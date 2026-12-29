@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using EduQuest.Application.Abstractions.Integrations;
 using EduQuest.Domain.Common;
+using EduQuest.Infrastructure.Observability;
 using Microsoft.Extensions.Logging;
 
 namespace EduQuest.Infrastructure.GoogleChat;
@@ -190,17 +191,18 @@ public sealed class GoogleChatUserApiClient(
         var errBody = await resp.Content.ReadAsStringAsync(ct);
         var parsed = GoogleChatApiResponseMapper.ParseGoogleError(errBody);
         logger.LogWarning(
-            "Google Chat {Pathway}.{Operation} failed (HttpStatus={StatusCode}, GoogleStatus={GoogleStatus}, Reason={Reason}, Space={Space}, Sender={SenderEmail}, Scopes={GrantedScopes}): {Detail}",
+            "Google Chat {Pathway}.{Operation} failed (HttpStatus={StatusCode}, GoogleStatus={GoogleStatus}, Reason={Reason}, Project={ProjectNumber}, Space={Space}, Sender={SenderEmail}): {Detail}",
             "Inbox",
             operation,
             (int)resp.StatusCode,
             parsed.Status ?? "unknown",
             parsed.Reason ?? "none",
-            spaceResource ?? "spaces/*",
-            auth.GoogleEmail,
-            auth.GrantedScopes,
+            tokenService.ActiveGcpProjectNumber ?? "unknown",
+            SensitiveLogMasker.MaskToken(spaceResource ?? "spaces/*"),
+            SensitiveLogMasker.MaskEmail(auth.GoogleEmail),
             parsed.Message ?? "no error message");
-        return GoogleChatApiResponseMapper.MapApiFailure(resp.StatusCode, code, message, errBody);
+        return GoogleChatApiResponseMapper.MapApiFailure(
+            resp.StatusCode, code, message, errBody, tokenService.ActiveGcpProjectNumber, auth.GoogleEmail);
     }
 
     private static HttpRequestMessage CreateAuthorizedRequest(HttpMethod method, string relativeUrl, string accessToken)

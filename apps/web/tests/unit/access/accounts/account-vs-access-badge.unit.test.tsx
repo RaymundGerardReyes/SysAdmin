@@ -12,9 +12,9 @@ describe('AccountVsAccessBadge', () => {
       />
     );
 
-    expect(screen.getByText('Provider Account: Active')).toBeInTheDocument();
-    expect(screen.getByText('Employee Seat: Removed')).toBeInTheDocument();
-    expect(screen.getByText('Shared Credential')).toBeInTheDocument();
+    expect(screen.getByText('Login: Active')).toBeInTheDocument();
+    expect(screen.getByText('Access: Removed')).toBeInTheDocument();
+    expect(screen.getByText('Shared login')).toBeInTheDocument();
   });
 
   it('highlights PendingOffboarding seat without misreporting provider account as deactivated', () => {
@@ -25,8 +25,8 @@ describe('AccountVsAccessBadge', () => {
       />
     );
 
-    expect(screen.getByText('Provider Account: Active')).toBeInTheDocument();
-    expect(screen.getByText('Employee Seat: PendingOffboarding')).toBeInTheDocument();
-    expect(screen.queryByText('Shared Credential')).not.toBeInTheDocument();
+    expect(screen.getByText('Login: Active')).toBeInTheDocument();
+    expect(screen.getByText('Access: To be removed')).toBeInTheDocument();
+    expect(screen.queryByText('Shared login')).not.toBeInTheDocument();
   });
 });

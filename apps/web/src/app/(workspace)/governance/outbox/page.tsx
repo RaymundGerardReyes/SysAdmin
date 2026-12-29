@@ -13,14 +13,14 @@ export default async function GovernanceOutboxPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '1.25rem' }}>
         <div>
           <h1 id="main-heading" tabIndex={-1} style={{ margin: 0 }}>
-            Outbox Dead-Letter Queue
+            Failed background tasks
           </h1>
           <p style={{ margin: '0.25rem 0 0', color: 'var(--text-muted)' }}>
-            Inspect failed asynchronous outbox events and trigger audited, transaction-safe replays.
+            Work EduQuest could not finish on its own, such as sending a message. Check the reason, then try it again.
           </p>
         </div>
         <Link href="/governance/audit" className="eq-btn" style={{ textDecoration: 'none' }}>
-          Back to Audit Ledger
+          Back to change history
         </Link>
       </div>
       <OutboxDlqTable initialItems={data ?? []} />

@@ -3,6 +3,9 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { UnderstandableErrorSummary } from '@/components/forms/understandable-error-summary';
+import { RegisterHeader } from '@/components/ui/register-header';
+import { Dialog } from '@/components/ui/dialog';
+import { EditDepartmentModal } from './edit-department-modal';
 import { DataTable } from '@/components/tables/data-table';
 import { FilterToolbar } from '@/components/tables/filter-toolbar';
 import { Badge } from '@/components/ui/badge';
@@ -18,6 +21,9 @@ export interface DepartmentListTableProps {
 }
 
 export function DepartmentListTable({ initialDepartments }: DepartmentListTableProps) {
+  const [creating, setCreating] = useState(false);
+  const [editing, setEditing] = useState<DepartmentDto | null>(null);
+  const [status, setStatus] = useState('');
   const [departments, setDepartments] = useState<ReadonlyArray<DepartmentDto>>(initialDepartments);
   const [query, setQuery] = useState('');
   const [assignTarget, setAssignTarget] = useState<DepartmentDto | null>(null);
@@ -25,10 +31,10 @@ export function DepartmentListTable({ initialDepartments }: DepartmentListTableP
   const [apiError, setApiError] = useState<TranslatedUiError | null>(null);
 
   const filtered = departments.filter(
-    (d) =>
+    (d) => (!status || d.status === status) && (
       !query.trim() ||
-      d.name.toLowerCase().includes(query.toLowerCase()) ||
-      d.businessId.toLowerCase().includes(query.toLowerCase())
+      d.name.toLowerCase().includes(query.trim().toLowerCase()) ||
+      d.businessId.toLowerCase().includes(query.trim().toLowerCase()))
   );
 
   const handleClearHead = async (dept: DepartmentDto) => {
@@ -68,28 +74,24 @@ export function DepartmentListTable({ initialDepartments }: DepartmentListTableP
   };
 
   return (
-    <div>
-      <details className="mb-4">
-        <summary className="eq-btn eq-btn-primary mb-3">Add department</summary>
-        <DepartmentForm
-          onCreated={(created) =>
-            setDepartments((prev) => [
-              {
-                id: created.id,
-                businessId: created.businessId,
-                name: created.name,
-                description: null,
-                status: 'Active',
-                parentDepartmentId: null,
-                headEmployeeId: null,
-                headEmployeeName: null,
-                rowVersion: created.rowVersion
-              },
-              ...prev
-            ])
-          }
-        />
-      </details>
+    <div className="eq-panel eq-register">
+      <RegisterHeader title="Department directory" count={filtered.length} action="Add department" onClick={() => setCreating(true)} />
+      {creating && <Dialog open title="Add department" onClose={() => setCreating(false)}>
+        <DepartmentForm onCreated={(created, description) => {
+          setDepartments((prev) => [{
+            ...created, description, status: 'Active', parentDepartmentId: null, headEmployeeId: null, headEmployeeName: null
+          }, ...prev]);
+          setCreating(false);
+          setQuery('');
+          setStatus('');
+        }} />
+        <Button onClick={() => setCreating(false)}>Cancel</Button>
+      </Dialog>}
+      {editing && <EditDepartmentModal open department={editing} onClose={() => setEditing(null)}
+        onUpdated={(patch) => {
+          setDepartments((prev) => prev.map((d) => d.id === editing.id ? { ...d, ...patch } : d));
+          setEditing(null);
+        }} />}
 
       <UnderstandableErrorSummary error={apiError} />
 
@@ -97,11 +99,17 @@ export function DepartmentListTable({ initialDepartments }: DepartmentListTableP
         searchLabel="Search Departments"
         query={query}
         onQueryChange={setQuery}
-        onReset={() => setQuery('')}
+        onReset={() => { setQuery(''); setStatus(''); }}
+        extraControls={<label className="grid gap-1">Status
+          <select className="eq-select" value={status} onChange={(e) => setStatus(e.target.value)}>
+            <option value="">All statuses</option>
+            {Array.from(new Set(departments.map((d) => d.status))).map((value) => <option key={value}>{value}</option>)}
+          </select>
+        </label>}
       />
 
       <DataTable
-        caption="Canonical Organizational Departments"
+        caption="Department directory"
         rows={filtered}
         getRowKey={(d) => d.id}
         columns={[
@@ -119,12 +127,13 @@ export function DepartmentListTable({ initialDepartments }: DepartmentListTableP
               <Badge variant={d.status === 'Active' ? 'success' : 'neutral'}>{d.status}</Badge>
             )
           },
-          { key: 'head', header: 'Department Head', render: (d) => d.headEmployeeName ?? 'Unassigned' },
+          { key: 'head', secondary: true, header: 'Department Head', render: (d) => d.headEmployeeName ?? 'Unassigned' },
           {
             key: 'actions',
             header: 'Governance',
             render: (d) => (
               <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <Button aria-label={'Edit ' + d.name} onClick={() => setEditing(d)}>Edit</Button>
                 <Button
                   type="button"
                   aria-label={`Assign head for ${d.name}`}

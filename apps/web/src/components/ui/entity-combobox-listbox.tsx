@@ -96,8 +96,8 @@ export function EntityComboboxListbox({
         maxHeight: '14rem',
         overflowY: 'auto',
         borderRadius: '0.375rem',
-        border: '1px solid var(--border-subtle, #cbd5e1)',
-        backgroundColor: 'var(--surface-elevated, #ffffff)',
+        border: '1px solid var(--border-subtle)',
+        backgroundColor: 'var(--surface-card)',
         boxShadow: '0 8px 24px rgba(15, 23, 42, 0.14)'
       }}
     >
@@ -140,9 +140,9 @@ export function EntityComboboxListbox({
                 cursor: option.disabled ? 'not-allowed' : 'pointer',
                 opacity: option.disabled ? 0.55 : 1,
                 backgroundColor: isActive
-                  ? 'var(--surface-hover, #f1f5f9)'
+                  ? 'color-mix(in srgb, var(--brand-accent) 10%, var(--surface-card))'
                   : isSelected
-                    ? 'var(--surface-selected, #eff6ff)'
+                    ? 'color-mix(in srgb, var(--brand-accent) 5%, var(--surface-card))'
                     : 'transparent'
               }}
             >
@@ -171,11 +171,11 @@ export function EntityComboboxListbox({
                   ) : null}
                 </span>
                 {option.disabled && option.disabledReason ? (
-                  <span style={{ fontSize: '0.75rem', color: 'var(--status-danger)' }}>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--status-danger)', overflowWrap: 'normal', textAlign: 'end' }}>
                     {option.disabledReason}
                   </span>
                 ) : option.badge ? (
-                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', overflowWrap: 'normal', textAlign: 'end' }}>
                     {option.badge}
                   </span>
                 ) : null}

@@ -81,6 +81,7 @@ describe('SubscriptionDueMonitor & PaymentLedgerTable integration', () => {
 
     expect(screen.getByText('Unverified Due Date')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Verify due date for SUB-FIGMA01/i }));
+    fireEvent.change(screen.getByLabelText(/Verified Next Due Date/i), { target: { value: '2026-12-15' } });
     fireEvent.click(screen.getByRole('button', { name: /Confirm Verified Due Date/i }));
 
     await waitFor(() => {

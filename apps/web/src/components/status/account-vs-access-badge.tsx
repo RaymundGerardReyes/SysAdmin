@@ -1,5 +1,12 @@
 import { Badge } from '@/components/ui/badge';
 
+const PLAIN_STATUS: Readonly<Record<string, string>> = {
+  PendingVerification: 'Not confirmed yet',
+  PendingOffboarding: 'To be removed'
+};
+
+const plain = (status: string) => PLAIN_STATUS[status] ?? status;
+
 export interface AccountVsAccessBadgeProps {
   readonly externalAccountStatus: string;
   readonly employeeAccessStatus?: string;
@@ -27,9 +34,9 @@ export function AccountVsAccessBadge({
 
   return (
     <div style={{ display: 'inline-flex', flexWrap: 'wrap', gap: '0.375rem', alignItems: 'center' }}>
-      <Badge tone={accountTone}>Provider Account: {externalAccountStatus}</Badge>
-      {employeeAccessStatus ? <Badge tone={accessTone}>Employee Seat: {employeeAccessStatus}</Badge> : null}
-      {isSharedAccount ? <Badge tone="warning">Shared Credential</Badge> : null}
+      <Badge tone={accountTone}>Login: {plain(externalAccountStatus)}</Badge>
+      {employeeAccessStatus ? <Badge tone={accessTone}>Access: {plain(employeeAccessStatus)}</Badge> : null}
+      {isSharedAccount ? <Badge tone="warning">Shared login</Badge> : null}
     </div>
   );
 }

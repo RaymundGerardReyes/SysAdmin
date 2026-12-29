@@ -12,12 +12,15 @@ import { searchAuditEvents, type AuditEventSummaryDto } from '../api/audit.clien
 const APPEND_ONLY_ENTITIES = new Set(['Payment', 'NotificationDelivery', 'AuditEvent']);
 
 export interface AuditTrailTableProps {
+  readonly entityId?: string;
+  readonly entityType?: string;
   readonly initialItems: ReadonlyArray<AuditEventSummaryDto>;
   readonly initialNextCursor: string | null;
   readonly initialHasMore: boolean;
 }
 
 export function AuditTrailTable({
+  entityId, entityType,
   initialItems,
   initialNextCursor,
   initialHasMore
@@ -25,10 +28,11 @@ export function AuditTrailTable({
   const [items, setItems] = useState(initialItems);
   const [nextCursor, setNextCursor] = useState(initialNextCursor);
   const [hasMore, setHasMore] = useState(initialHasMore);
-  const [entityFilter, setEntityFilter] = useState('');
+  const [entityFilter, setEntityFilter] = useState(entityType ?? '');
 
   const runSearch = async (cursor?: string) => {
     const page = await searchAuditEvents({
+      entityId,
       entityType: entityFilter.trim() || undefined,
       cursor
     });
@@ -38,13 +42,17 @@ export function AuditTrailTable({
   };
 
   return (
-    <div>
+    <div className="eq-panel eq-register">
+      <h2>Audit trail</h2>
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBlockEnd: '0.75rem' }}>
         <Link href="/governance/outbox" className="eq-btn" style={{ textDecoration: 'none' }}>
           Dead-Letter Outbox Queue
         </Link>
       </div>
-      <FilterToolbar
+      {entityId ? <div className="flex flex-wrap justify-between gap-3">
+        <span>Showing changes for {entityType} · {entityId}</span>
+        <Link href="/governance/audit">Clear filters</Link>
+      </div> : <FilterToolbar
         searchLabel="Filter by Entity Type"
         query={entityFilter}
         onQueryChange={setEntityFilter}
@@ -52,15 +60,17 @@ export function AuditTrailTable({
         onReset={() => {
           setEntityFilter('');
           setItems(initialItems);
+          setNextCursor(initialNextCursor);
+          setHasMore(initialHasMore);
         }}
-      />
+      />}
       <DataTable
         caption="Immutable Transactional Audit Ledger"
         rows={items}
         getRowKey={(ev) => ev.id}
         columns={[
           { key: 'command', header: 'Command', isRowHeader: true, render: (ev) => ev.commandName },
-          { key: 'actor', header: 'Actor', render: (ev) => `${ev.actorType}:${ev.actorId}` },
+          { key: 'actor', secondary: true, header: 'Actor', render: (ev) => `${ev.actorType}:${ev.actorId}` },
           {
             key: 'entity',
             header: 'Target Entity',
@@ -76,13 +86,15 @@ export function AuditTrailTable({
               </Badge>
             )
           },
-          { key: 'when', header: 'Occurred (UTC)', render: (ev) => formatIsoDate(ev.occurredAtUtc) },
+          { key: 'when', secondary: true, header: 'Occurred (UTC)', render: (ev) => formatIsoDate(ev.occurredAtUtc) },
           {
             key: 'restore',
             header: 'Inspect & Restore',
             render: (ev) => (
               <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
-                <Link className="eq-btn no-underline" href={'/governance/audit?eventId=' + encodeURIComponent(ev.id) + '#selected-record'}
+                <Link className="eq-btn no-underline" href={'/governance/audit?eventId=' + encodeURIComponent(ev.id) +
+                  (entityId ? '&entityId=' + encodeURIComponent(entityId) + '&entityType=' + encodeURIComponent(entityType ?? '') : '') +
+                  '#selected-record'}
                   aria-label={`Inspect changes for ${ev.commandName}`}>
                   Inspect Changes
                 </Link>
@@ -91,7 +103,7 @@ export function AuditTrailTable({
                 !APPEND_ONLY_ENTITIES.has(ev.targetEntityType) ? (
                   <Link
                     href={`/governance/audit/restore/${encodeURIComponent(ev.targetEntityType)}/${encodeURIComponent(ev.targetEntityId)}`}
-                    aria-label={`Safe restore ${ev.targetEntityType} ${ev.targetEntityId}`}
+                    aria-label={`Inspect Versions for safe restore of ${ev.targetEntityType} ${ev.targetEntityId}`}
                   >
                     Inspect Versions
                   </Link>

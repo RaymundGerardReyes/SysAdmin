@@ -59,7 +59,7 @@ describe('DepartmentListTable Clear Head & EmployeeEditForm submit guard', () =>
       />
     );
 
-    fireEvent.change(screen.getByLabelText(/Employee ID/i), { target: { value: 'EMP-2001' } });
+    fireEvent.change(screen.getByLabelText(/Start Date/i), { target: { value: '2026-05-10' } });
     fireEvent.change(screen.getByLabelText(/Work Email/i), { target: { value: 'alex@eduquest.internal' } });
     fireEvent.change(screen.getByLabelText(/First Name/i), { target: { value: 'Alex' } });
     fireEvent.change(screen.getByLabelText(/Last Name/i), { target: { value: 'Cruz' } });

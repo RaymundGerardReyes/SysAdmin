@@ -38,9 +38,12 @@ test.describe('Authorized Ranked Search & WCAG 2.2 Landmarks / Keyboard Accessib
     });
 
     await page.goto('/reporting');
-    await page.keyboard.press('Control+k');
     const dialog = page.locator('dialog[open]');
-    await expect(dialog).toBeVisible();
+    // The shortcut works only after hydration, so press it until the dialog opens.
+    await expect(async () => {
+      await page.keyboard.press('Control+k');
+      await expect(dialog).toBeVisible({ timeout: 1000 });
+    }).toPass();
     await expect(dialog).not.toHaveAttribute('role', 'dialog');
     await expect(dialog).not.toHaveAttribute('aria-modal', 'true');
 

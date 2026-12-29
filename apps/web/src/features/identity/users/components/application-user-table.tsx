@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { UnderstandableErrorSummary } from '@/components/forms/understandable-error-summary';
+import { RegisterHeader } from '@/components/ui/register-header';
+import { FilterToolbar } from '@/components/tables/filter-toolbar';
 import { DataTable } from '@/components/tables/data-table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -26,6 +28,7 @@ export interface ApplicationUserTableProps {
 }
 
 export function ApplicationUserTable({ initialUsers }: ApplicationUserTableProps) {
+  const [query, setQuery] = useState('');
   const [users, setUsers] = useState<ReadonlyArray<ApplicationUserSummaryDto>>(initialUsers);
   const [selectedUser, setSelectedUser] = useState<ApplicationUserSummaryDto | null>(null);
   const [actionMode, setActionMode] = useState<UserSecurityActionMode>('revoke');
@@ -115,13 +118,13 @@ export function ApplicationUserTable({ initialUsers }: ApplicationUserTableProps
     }
   };
 
+  const filtered = users.filter((u) => [u.displayName, u.email, u.businessId].some((v) =>
+    v.toLowerCase().includes(query.trim().toLowerCase())));
   return (
-    <div>
-      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBlockEnd: '0.75rem' }}>
-        <Button type="button" variant="primary" onClick={() => setCreateOpen(true)}>
-          Create User
-        </Button>
-      </div>
+    <div className="eq-panel eq-register">
+      <RegisterHeader title="Users" count={filtered.length} action="Create User" onClick={() => setCreateOpen(true)} />
+      <FilterToolbar searchLabel="Search accounts by name, email or ID" query={query} onQueryChange={setQuery}
+        onReset={() => setQuery('')} />
       <UnderstandableErrorSummary error={apiError} />
       {statusMessage ? (
         <div role="status" style={{ marginBlockEnd: '1rem', padding: '0.75rem 1rem', borderRadius: '0.5rem', border: '1px solid var(--border-subtle)', background: 'var(--surface-card)', fontSize: '0.875rem' }}>
@@ -130,8 +133,8 @@ export function ApplicationUserTable({ initialUsers }: ApplicationUserTableProps
       ) : null}
 
       <DataTable
-        caption="Application Users & Effective Login Eligibility"
-        rows={users}
+        caption="EduQuest users and whether they can sign in"
+        rows={filtered}
         getRowKey={(u) => u.id}
         columns={[
           { key: 'businessId', header: 'User ID', isRowHeader: true, render: (u) => u.businessId },
@@ -139,49 +142,54 @@ export function ApplicationUserTable({ initialUsers }: ApplicationUserTableProps
           { key: 'email', header: 'Workspace Email', render: (u) => u.email },
           {
             key: 'status',
-            header: 'Platform Status',
+            header: 'Status',
             render: (u) => <Badge variant={u.status === 'Active' ? 'success' : 'danger'}>{u.status}</Badge>
           },
           {
-            key: 'registry',
-            header: 'Login Registry',
+            key: 'registry', secondary: true,
+            header: 'Allowed to sign in',
             render: (u) => <Badge variant={u.registryDesiredStatus === 'Enabled' ? 'accent' : 'danger'}>{u.registryDesiredStatus}</Badge>
           },
           {
-            key: 'google',
-            header: 'Google OIDC',
-            render: (u) => <Badge variant={u.hasGoogleIdentity ? 'success' : 'accent'}>{u.hasGoogleIdentity ? 'Bound' : 'Unbound'}</Badge>
+            key: 'google', secondary: true,
+            header: 'Google account',
+            render: (u) => <Badge variant={u.hasGoogleIdentity ? 'success' : 'accent'}>{u.hasGoogleIdentity ? 'Linked' : 'Not linked yet'}</Badge>
           },
           {
             key: 'actions',
-            header: 'Security Actions',
+            header: 'Actions',
             render: (u) => (
               <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                 <Button type="button" aria-label={`Edit user ${u.email}`} onClick={() => setEditTarget(u)}>
                   Edit
                 </Button>
                 <Link className="eq-btn no-underline" href={'/identity/users?userId=' + encodeURIComponent(u.id) + '#selected-record'}
-                  aria-label={`Manage sessions and roles for ${u.email}`}>
-                  Sessions &amp; Roles
+                  aria-label={`Roles & sign-ins for ${u.email}`}>
+                  Roles &amp; sign-ins
                 </Link>
-                <Button type="button" aria-label={`Revoke sessions for ${u.email}`} onClick={() => openActionModal(u, 'revoke')}>Revoke Sessions</Button>
-                <Button type="button" aria-label={`Rebind Google identity for ${u.email}`} onClick={() => setRebindTarget(u)}>Rebind Google</Button>
-                {u.status === 'Active' ? (
-                  <>
-                    <Button type="button" aria-label={`Suspend ${u.email}`} onClick={() => openActionModal(u, 'suspend')}>
-                      Suspend
-                    </Button>
-                    <Button type="button" variant="danger" aria-label={`Emergency disable ${u.email}`} onClick={() => openActionModal(u, 'disable')}>
-                      Emergency Disable
-                    </Button>
-                  </>
-                ) : (
-                  u.employmentStanding !== 'Terminated' && (
-                    <Button type="button" variant="primary" aria-label={`Reactivate ${u.email}`} onClick={() => openActionModal(u, 'reactivate')}>
-                      Reactivate
-                    </Button>
-                  )
-                )}
+                <details className="w-full">
+                  <summary className="py-2 font-semibold text-brand-accent">Security actions</summary>
+                  <div className="flex flex-wrap gap-2">
+                    <Button type="button" aria-label={`Sign out everywhere: ${u.email}`} onClick={() => openActionModal(u, 'revoke')}>Sign out everywhere</Button>
+                    <Button type="button" aria-label={`Change Google account for ${u.email}`} onClick={() => setRebindTarget(u)}>Change Google account</Button>
+                    {u.status === 'Active' ? (
+                      <>
+                        <Button type="button" aria-label={`Suspend ${u.email}`} onClick={() => openActionModal(u, 'suspend')}>
+                          Suspend
+                        </Button>
+                        <Button type="button" variant="danger" aria-label={`Emergency disable ${u.email}`} onClick={() => openActionModal(u, 'disable')}>
+                          Emergency Disable
+                        </Button>
+                      </>
+                    ) : (
+                      u.employmentStanding !== 'Terminated' && (
+                        <Button type="button" variant="primary" aria-label={`Reactivate ${u.email}`} onClick={() => openActionModal(u, 'reactivate')}>
+                          Reactivate
+                        </Button>
+                      )
+                    )}
+                  </div>
+                </details>
               </div>
             )
           }

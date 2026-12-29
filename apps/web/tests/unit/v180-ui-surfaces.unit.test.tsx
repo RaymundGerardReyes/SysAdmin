@@ -30,7 +30,7 @@ describe('v1.8.0 newly wired UI action surfaces', () => {
       accountIdentifier: 'ops@github.com',
       displayLabel: 'sample-displayLabel',
       isSharedAccount: false,
-      credentialVaultRef: 'sample-credentialVaultRef',
+      hasStoredPassword: true,
       externalStatus: 'Active',
       verificationStatus: 'sample-verificationStatus',
       verifiedAtUtc: 'sample-verifiedAtUtc',
@@ -39,7 +39,7 @@ describe('v1.8.0 newly wired UI action surfaces', () => {
     };
 
     render(<ExternalAccountStatusModal account={account} onClose={() => {}} onUpdated={onUpdated} />);
-    fireEvent.change(screen.getByLabelText(/Audit Reason/i), { target: { value: 'Vendor seat temporarily suspended.' } });
+    fireEvent.change(screen.getByLabelText(/^Reason/), { target: { value: 'Vendor seat temporarily suspended.' } });
     fireEvent.click(screen.getByRole('button', { name: /Save Status/i }));
 
     await waitFor(() => expect(onUpdated).toHaveBeenCalledWith('acc-1', 'Suspended', 4));

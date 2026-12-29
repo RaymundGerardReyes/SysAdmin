@@ -51,8 +51,8 @@ export function ExternalAccountStatusModal({ account, onClose, onUpdated }: Exte
     <Dialog
       open
       onClose={onClose}
-      title="Change External Account Status"
-      description={`Update provider lifecycle state for ${account.accountIdentifier}. Shared accounts with active seats are protected against deactivation.`}
+      title="Change login status"
+      description={`${account.accountIdentifier}. A shared login that people still use cannot be closed by accident.`}
     >
       <UnderstandableErrorSummary error={apiError} />
       <form onSubmit={handleSubmit}>
@@ -60,7 +60,7 @@ export function ExternalAccountStatusModal({ account, onClose, onUpdated }: Exte
           expectedRowVersion={Number(account.rowVersion ?? 1)}
           hasConflict={Boolean(apiError?.isConcurrencyConflict)}
         />
-        <AccessibleField id="ext-acc-status" label="Target External Status" required>
+        <AccessibleField id="ext-acc-status" label="New status" required>
           {(p) => (
             <Select
               {...p}
@@ -71,7 +71,7 @@ export function ExternalAccountStatusModal({ account, onClose, onUpdated }: Exte
             />
           )}
         </AccessibleField>
-        <AccessibleField id="ext-acc-reason" label="Audit Reason" required>
+        <AccessibleField id="ext-acc-reason" label="Reason" required>
           {(p) => (
             <Input
               {...p}

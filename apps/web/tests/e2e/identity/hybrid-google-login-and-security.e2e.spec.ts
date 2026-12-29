@@ -60,9 +60,9 @@ test.describe('Hybrid Google Login, Session Security & Registry Sync', () => {
     });
 
     await page.goto('/identity/users');
-    await expect(page.getByRole('heading', { level: 1, name: 'Application users' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'EduQuest users' })).toBeVisible();
 
-    await page.getByRole('link', { name: /Login Registry Sync Health/i }).click();
+    await page.getByRole('link', { name: 'Sign-in list sync' }).click();
     await expect(page.getByRole('heading', { name: /Login Registry Sync Health/i })).toBeVisible();
 
     await page.getByRole('button', { name: /Run Dry-Run Diff/i }).click();

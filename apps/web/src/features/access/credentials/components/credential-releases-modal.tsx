@@ -47,7 +47,7 @@ export function CredentialReleasesModal({ assignment, onClose }: CredentialRelea
       const items = await listAssignmentCredentialReleases(assignmentId);
       setReleases(items);
     } catch (err) {
-      setApiError(toUiError(err, 'RELEASES_LOAD_FAILED', 'Unable to load credential releases for this seat.', 'Retry or verify your permissions.'));
+      setApiError(toUiError(err, 'RELEASES_LOAD_FAILED', 'The links could not be loaded.', 'Try again, or check your permissions.'));
     } finally {
       setIsLoading(false);
     }
@@ -114,7 +114,7 @@ export function CredentialReleasesModal({ assignment, onClose }: CredentialRelea
       setLastIssuedPortalPath(issued.portalPath);
       await loadReleases(assignment.assignmentId);
     } catch (err) {
-      setApiError(toUiError(err, 'CREDENTIAL_RELEASE_ISSUE_FAILED', 'Unable to issue a credential release.', 'Verify the service account has a vault reference and is active.'));
+      setApiError(toUiError(err, 'CREDENTIAL_RELEASE_ISSUE_FAILED', 'The link could not be sent.', 'Check that this login has a saved password and is confirmed.'));
     } finally {
       setIsIssuing(false);
     }
@@ -138,8 +138,8 @@ export function CredentialReleasesModal({ assignment, onClose }: CredentialRelea
   return (
     <ModalDialog
       open
-      title={`Credential Releases — ${assignment.employeeFullName}`}
-      description={`Account: ${assignment.accountIdentifier} (${assignment.accessRole}). Passwords are never sent in Google Chat.`}
+      title={`Send login to ${assignment.employeeFullName}`}
+      description={`${assignment.accountIdentifier} (${assignment.accessRole}). Google Chat only receives a link; the password is never in the message.`}
       onClose={onClose}
     >
       <UnderstandableErrorSummary error={apiError} />
@@ -147,8 +147,8 @@ export function CredentialReleasesModal({ assignment, onClose }: CredentialRelea
       <form onSubmit={handleIssue} style={{ display: 'grid', gap: '0.75rem', marginBlockEnd: '1rem' }}>
         <AccessibleField
           id="reissue-ttl-minutes"
-          label="New One-Time Release Expiration (Minutes)"
-          hint="Issues a protected portal link and dispatches a Google Chat DM notice (1–1440 minutes)."
+          label="How long the link works (minutes)"
+          hint="The link opens once, for this employee only. From 1 minute to 1440 (one day)."
         >
           {(p) => (
             <Input
@@ -165,7 +165,7 @@ export function CredentialReleasesModal({ assignment, onClose }: CredentialRelea
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
           <Button type="submit" variant="primary" disabled={isIssuing || assignment.status !== 'Active'}>
-            {isIssuing ? 'Issuing & Queuing Chat Notice...' : 'Issue One-Time Credential Release'}
+            {isIssuing ? 'Sending...' : 'Send one-time link'}
           </Button>
           <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
             <Button type="button" onClick={() => setShowDmLinker((prev) => !prev)}>
@@ -197,7 +197,7 @@ export function CredentialReleasesModal({ assignment, onClose }: CredentialRelea
           <p role="status" style={{ margin: 0 }}>Loading releases...</p>
         ) : releases.length === 0 ? (
           <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-            No credential releases have been issued for this seat yet.
+            No links have been sent to this person yet.
           </p>
         ) : (
           releases.map((rel) => (
@@ -207,7 +207,7 @@ export function CredentialReleasesModal({ assignment, onClose }: CredentialRelea
                 <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
                   <Input
                     aria-label={`Revocation reason for release ${rel.releaseId}`}
-                    placeholder="Revocation reason (e.g., Issued in error)"
+                    placeholder="Why cancel it? (e.g., sent by mistake)"
                     value={revokeReason}
                     onChange={(e) => setRevokeReason(e.target.value)}
                     style={{ flex: 1 }}
@@ -218,7 +218,7 @@ export function CredentialReleasesModal({ assignment, onClose }: CredentialRelea
                     disabled={revokingId === rel.releaseId}
                     onClick={() => void handleRevoke(rel.releaseId)}
                   >
-                    {revokingId === rel.releaseId ? 'Revoking...' : 'Revoke Release'}
+                    {revokingId === rel.releaseId ? 'Cancelling...' : 'Cancel link'}
                   </Button>
                 </div>
               ) : null}

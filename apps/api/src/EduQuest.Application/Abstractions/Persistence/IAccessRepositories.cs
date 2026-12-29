@@ -26,12 +26,15 @@ public sealed record ServiceAccountDto(
     string AccountIdentifier,
     string DisplayLabel,
     bool IsSharedAccount,
-    string? CredentialVaultRef,
     string ExternalStatus,
     string VerificationStatus,
     DateTimeOffset? VerifiedAtUtc,
     int ActiveAssignmentCount,
-    long RowVersion);
+    long RowVersion,
+    DateTimeOffset? PasswordUpdatedAtUtc = null)
+{
+    public bool HasStoredPassword => PasswordUpdatedAtUtc.HasValue;
+}
 
 public sealed record ServiceEmployeeAccessItemDto(
     Guid AssignmentId,

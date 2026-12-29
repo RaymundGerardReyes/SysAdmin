@@ -34,7 +34,7 @@ export function FilterToolbar({
   };
 
   return (
-    <search aria-label={searchLabel} style={{ marginBlockEnd: '1rem' }}>
+    <search aria-label={searchLabel}>
       <form
         onSubmit={handleSubmit}
         style={{
@@ -57,12 +57,10 @@ export function FilterToolbar({
           />
         </div>
         {extraControls}
-        <Button type="submit" variant="primary">
-          Filter
-        </Button>
+        {(onSubmitSearch || onSubmit) && <Button type="submit" variant="primary">Filter</Button>}
         {onReset ? (
           <Button type="button" onClick={onReset}>
-            Reset
+            Clear filters
           </Button>
         ) : null}
       </form>

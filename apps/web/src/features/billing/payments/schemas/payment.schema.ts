@@ -3,9 +3,8 @@ import { auditReasonSchema, businessIdSchema } from '@/lib/validation/common.sch
 
 export const recordPaymentSchema = z
   .object({
-    businessId: businessIdSchema('PAY'),
     subscriptionId: z.string().uuid(),
-    amount: z.number().positive('Payment amount must be strictly greater than zero.'),
+    amount: z.number().finite().multipleOf(0.01, 'Enter up to two decimal places.').positive('Payment amount must be strictly greater than zero.'),
     currencyCode: z.string().trim().length(3, 'Use 3-letter ISO currency code.'),
     periodStartDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD.'),
     periodEndDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD.'),

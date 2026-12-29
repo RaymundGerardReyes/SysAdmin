@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { WorkspaceDataError } from '@/components/ui/workspace-panel';
+import { PageHeading, WorkspaceDataError } from '@/components/ui/workspace-panel';
 import { serverApiFetch } from '@/lib/api/server-fetch';
 import { ServiceCatalogTable } from '@/features/access/services/components/service-catalog-table';
 import { ServiceDetailHeader } from '@/features/access/services/components/service-detail-header';
@@ -25,13 +25,10 @@ export default async function ServiceCatalogPage({
 
   return (
     <div>
-      <header>
-        <h1 id="main-heading" tabIndex={-1}>Services & access</h1>
-        <p className="mt-2 text-sm text-text-muted">Manage the service catalog and employee access assignments.</p>
-      </header>
+      <PageHeading tag="Services" title="Services & logins"
+        description="The tools your team uses, such as Canva or Zoom. Open one to see its logins and who has access." />
       <WorkspaceDataError error={list.error} />
-      <div className={selectedId ? 'eq-detail-split' : undefined}>
-        {list.data ? <ServiceCatalogTable initialServices={list.data.items} /> : <div />}
+      {list.data && <ServiceCatalogTable initialServices={list.data.items} selectedId={typeof serviceId === 'string' ? serviceId : null}>
         {selectedId ? (
           <section className="eq-panel flex flex-col gap-3" aria-label="Selected service" id="selected-record">
             <div className="flex flex-wrap gap-4 text-sm font-semibold text-brand-accent">
@@ -41,10 +38,10 @@ export default async function ServiceCatalogPage({
             <WorkspaceDataError error={selected?.error ?? null} />
             {selected?.data ? <ServiceDetailHeader key={selectedId} initialService={selected.data} embedded /> : null}
             <WorkspaceDataError error={assignments?.error ?? null} />
-            {assignments?.data ? <AccessAssignmentMatrix key={selectedId} initialAssignments={assignments.data} /> : null}
+            {assignments?.data && selected?.data ? <AccessAssignmentMatrix scopedServiceId={selected.data.id} scopedServiceLabel={`${selected.data.name} (${selected.data.businessId})`} key={selectedId} initialAssignments={assignments.data} /> : null}
           </section>
         ) : null}
-      </div>
+      </ServiceCatalogTable>}
     </div>
   );
 }

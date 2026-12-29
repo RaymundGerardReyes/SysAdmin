@@ -142,15 +142,17 @@ export function useGoogleChatInbox(isOpen: boolean) {
   );
 
   const sendMessage = useCallback(
-    async (text: string) => {
-      if (!activeSpace || !text.trim()) return;
+    async (text: string): Promise<boolean> => {
+      if (!activeSpace || !text.trim()) return false;
       setIsSending(true);
       setErrorMessage(null);
       try {
         const sent = await sendGoogleChatMessage(activeSpace.spaceId, text.trim());
         setMessages((prev) => [...prev, sent]);
+        return true;
       } catch (err) {
         setErrorMessage(err instanceof Error ? err.message : 'Failed to send message.');
+        return false;
       } finally {
         setIsSending(false);
       }

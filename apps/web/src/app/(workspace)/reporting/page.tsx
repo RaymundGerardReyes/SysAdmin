@@ -23,12 +23,12 @@ export default async function ReportingPage({
   return (
     <div>
       <h1 id="main-heading" tabIndex={-1} style={{ marginBlockStart: 0 }}>
-        Authorized Ranked Search &amp; Export
+        Search &amp; export
       </h1>
       <p style={{ color: 'var(--text-muted)', marginBlockEnd: '1rem' }}>
-        Authorization-first PostgreSQL FTS + trigram ranking with hidden heading suppression and outbox-isolated Google Sheets export.{' '}
+        Search every record you are allowed to see, then download it or send it to Google Sheets.{' '}
         <Link href="/reporting/crm-intelligence" style={{ fontWeight: 600, color: 'var(--brand-accent)' }}>
-          Open CRM Intelligence Studio →
+          Open CRM reports →
         </Link>
       </p>
 

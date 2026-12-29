@@ -18,7 +18,7 @@ describe('EmployeeEditForm & derivePreviewFullName', () => {
   it('renders live read-only preview and blocks endDate earlier than startDate', async () => {
     render(<EmployeeEditForm defaultDepartmentId="11111111-1111-4111-8111-111111111111" />);
 
-    fireEvent.change(screen.getByLabelText(/Employee ID/i), { target: { value: 'EMP-1001' } });
+    expect(screen.queryByLabelText(/Employee ID/i)).toBeNull();
     fireEvent.change(screen.getByLabelText(/Work Email/i), { target: { value: 'maria@eduquest.internal' } });
     fireEvent.change(screen.getByLabelText(/First Name/i), { target: { value: 'Maria' } });
     fireEvent.change(screen.getByLabelText(/Last Name/i), { target: { value: 'Reyes' } });

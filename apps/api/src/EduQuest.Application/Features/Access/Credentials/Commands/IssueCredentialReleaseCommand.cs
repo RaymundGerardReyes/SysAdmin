@@ -93,11 +93,11 @@ public sealed class IssueCredentialReleaseHandler(
                 $"Cannot issue credential release for account '{account.AccountIdentifier.Value}' with status '{account.ExternalStatus}'.");
         }
 
-        if (account.CredentialVaultRef is null)
+        if (account.CredentialVaultRef is null || !account.HasStoredPassword)
         {
             return Error.BusinessRule(
                 "SERVICE_ACCOUNT_NO_VAULT_REFERENCE",
-                $"Service account '{account.AccountIdentifier.Value}' is SSO-Federated and has no credential vault reference configured.");
+                $"Service account '{account.AccountIdentifier.Value}' has no saved password, so there is nothing to send. Add its password under the service's login accounts first.");
         }
 
         var service = await serviceRepository.GetByIdAsync(account.ServiceId, ct);

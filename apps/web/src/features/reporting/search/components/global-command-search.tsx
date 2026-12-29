@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { Dialog } from '@/components/ui/dialog';
+import Image from 'next/image';
+import searchIcon from '@/assets/workspace/Search.svg';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { executeAuthorizedRankedSearch, type RankedSearchHitDto } from '../api/search.client';
@@ -42,8 +44,9 @@ export function GlobalCommandSearch() {
 
   return (
     <>
-      <Button type="button" onClick={() => setOpen(true)}>
-        Search Workspace (Ctrl+K)
+      <Button type="button" title="Search Workspace (Ctrl+K)" onClick={() => setOpen(true)}>
+        <Image src={searchIcon} width={18} height={18} alt="" unoptimized />
+        <span className="sr-only">Search Workspace (Ctrl+K)</span>
       </Button>
       <Dialog
         open={open}
@@ -52,7 +55,7 @@ export function GlobalCommandSearch() {
         description="RBAC-filtered PostgreSQL FTS + trigram ranked search across operational domains."
       >
         <search aria-label="Global workspace search">
-          <form onSubmit={handleSubmit} style={{ display: 'flex', gap: '0.5rem', marginBlockEnd: '1rem' }}>
+          <form onSubmit={handleSubmit} style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBlockEnd: '1rem' }}>
             <label htmlFor={inputId} className="visually-hidden">
               Search workspace records
             </label>

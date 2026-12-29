@@ -17,14 +17,14 @@ export default async function IdentityRolesPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBlockEnd: '1.25rem' }}>
         <div>
           <h1 id="main-heading" tabIndex={-1} style={{ margin: 0 }}>
-            RBAC Roles &amp; ABAC Resource Policies
+            Roles &amp; permissions
           </h1>
           <p style={{ margin: '0.25rem 0 0', color: 'var(--text-muted)' }}>
-            Manage workspace role permission matrices and explicit user-scoped Allow/Deny resource policies.
+            Choose what each role can do, and add exceptions for one person where needed.
           </p>
         </div>
         <Link href="/identity/users" className="eq-btn" style={{ textDecoration: 'none' }}>
-          Back to Identity Users
+          Back to EduQuest users
         </Link>
       </div>
 

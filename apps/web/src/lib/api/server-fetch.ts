@@ -1,4 +1,5 @@
 import { headers, cookies } from 'next/headers';
+import { apiBaseUrl, apiUnavailable } from './upstream.server';
 import { createIdempotencyKey } from './idempotency';
 import { translateProblemDetails, type TranslatedUiError } from './error-translator';
 
@@ -11,7 +12,8 @@ export async function serverApiFetch<T>(
   apiPath: string,
   init: RequestInit & { idempotencyPrefix?: string } = {}
 ): Promise<ServerFetchResult<T>> {
-  const baseUrl = process.env.EDUQUEST_API_BASE_URL ?? 'http://127.0.0.1:8080';
+  const baseUrl = apiBaseUrl();
+  if (!baseUrl) return { data: null, error: translateProblemDetails(apiUnavailable) };
   const incomingHeaders = await headers();
   const cookieStore = await cookies();
 
@@ -68,12 +70,6 @@ export async function serverApiFetch<T>(
 
     return { data: (await resp.json()) as T, error: null };
   } catch {
-    return {
-      data: null,
-      error: translateProblemDetails(
-        { status: 503, errorCode: 'API_UNREACHABLE', detail: 'Backend operational API is currently unreachable.' },
-        503
-      )
-    };
+    return { data: null, error: translateProblemDetails(apiUnavailable) };
   }
 }

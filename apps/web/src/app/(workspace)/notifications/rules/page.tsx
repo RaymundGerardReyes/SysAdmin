@@ -1,4 +1,4 @@
-import { WorkspaceDataError, WorkspacePanel } from '@/components/ui/workspace-panel';
+import { PageHeading, WorkspaceDataError, WorkspacePanel } from '@/components/ui/workspace-panel';
 import { serverApiFetch } from '@/lib/api/server-fetch';
 import { resolveServerSession } from '@/lib/auth/session.server';
 import { hasPermission } from '@/lib/auth/permission-guard';
@@ -14,7 +14,8 @@ export default async function NotificationRulesPage() {
   ]);
   return (
     <div>
-      <h1 id="main-heading" tabIndex={-1}>Notification center</h1>
+      <PageHeading tag="Workspace / Notifications & rules" title="Notification center"
+        description="Manage the rules that generate operational alerts." />
       <NotificationTabs current="Rules" showRules={hasPermission(session, 'Notifications.ListNotificationRules')} />
       <WorkspaceDataError error={error} />
       {data ? (

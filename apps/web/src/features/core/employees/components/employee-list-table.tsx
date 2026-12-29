@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Dialog } from '@/components/ui/dialog';
+import { RegisterHeader } from '@/components/ui/register-header';
 import { DataTable } from '@/components/tables/data-table';
 import { FilterToolbar } from '@/components/tables/filter-toolbar';
 import { Badge } from '@/components/ui/badge';
@@ -19,6 +21,7 @@ export function EmployeeListTable({
   initialEmployees,
   initialDepartments = []
 }: EmployeeListTableProps) {
+  const [creating, setCreating] = useState(false);
   const [employees, setEmployees] = useState<ReadonlyArray<EmployeeListItemDto>>(initialEmployees);
   const [departments, setDepartments] = useState<ReadonlyArray<DepartmentDto>>(initialDepartments);
   const [query, setQuery] = useState('');
@@ -58,33 +61,30 @@ export function EmployeeListTable({
   const filtered = employees.filter(
     (e) => (!department || e.departmentId === department) && (
       !query.trim() ||
-      e.derivedFullName.toLowerCase().includes(query.toLowerCase()) ||
-      e.workEmail.toLowerCase().includes(query.toLowerCase()) ||
-      e.businessId.toLowerCase().includes(query.toLowerCase()))
+      e.derivedFullName.toLowerCase().includes(query.trim().toLowerCase()) ||
+      e.workEmail.toLowerCase().includes(query.trim().toLowerCase()) ||
+      e.businessId.toLowerCase().includes(query.trim().toLowerCase()))
   );
 
   return (
-    <div className="eq-screen">
-      <div className="flex justify-end"><a href="#add-employee" className="eq-btn eq-btn-primary no-underline">Add employee</a></div>
-      <div className="eq-panel flex flex-wrap items-end gap-4">
+    <div className="eq-panel eq-register">
+      <RegisterHeader title="Employee directory" count={filtered.length} action="Add employee" onClick={() => setCreating(true)} />
       <FilterToolbar
         searchLabel="Search Employees by Name, ID, or Email"
         query={query}
         onQueryChange={setQuery}
         onReset={() => { setQuery(''); setDepartment(''); }}
+        extraControls={<label className="grid gap-1 text-sm">
+          Department
+          <select className="eq-select" value={department} onChange={(event) => setDepartment(event.target.value)}>
+            <option value="">All departments</option>
+            {departments.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+          </select>
+        </label>}
       />
 
-      <label className="grid gap-1 text-sm">
-        Department
-        <select className="eq-select" value={department} onChange={(event) => setDepartment(event.target.value)}>
-          <option value="">All departments</option>
-          {departments.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-        </select>
-      </label>
-      </div>
-
       <DataTable
-        caption="Employee Master Directory"
+        caption="Employee directory"
         rows={filtered}
         getRowKey={(e) => e.id}
         columns={[
@@ -96,8 +96,9 @@ export function EmployeeListTable({
               <Link href={`/core/employees/${encodeURIComponent(e.id)}`}>{e.derivedFullName}</Link>
             )
           },
-          { key: 'businessId', header: 'ID', render: (e) => <code>{e.businessId}</code> },
-          { key: 'email', header: 'Work Email', render: (e) => e.workEmail },
+          { key: 'businessId', secondary: true, header: 'ID', render: (e) => <code>{e.businessId}</code> },
+          { key: 'email', secondary: true, header: 'Work Email', render: (e) => e.workEmail },
+          { key: 'job', header: 'Job title', secondary: true, render: (e) => e.jobTitle },
           { key: 'dept', header: 'Department', render: (e) => e.departmentName },
           {
             key: 'status',
@@ -109,29 +110,25 @@ export function EmployeeListTable({
         ]}
       />
 
-      <div className="eq-panel" id="add-employee">
+      {creating && <Dialog open title="Add employee" onClose={() => setCreating(false)}>
         <EmployeeEditForm
-          departmentOptions={departmentOptions.length > 0 ? departmentOptions : undefined}
-          onCreated={(created) =>
-            setEmployees((prev) => [
-              {
-                id: created.id,
-                businessId: created.businessId,
-                derivedFullName: created.derivedFullName,
-                workEmail: 'pending-refresh@eduquest.internal',
-                departmentId: '',
-                departmentName: 'Assigned Department',
-                jobTitle: 'New Hire',
-                status: 'Active',
-                duplicateReviewStatus: created.duplicateReviewStatus,
-                rowVersion: created.rowVersion
-              },
-              ...prev
-            ])
-          }
+          departmentOptions={departmentOptions}
+          onCreated={(created, values) => {
+            setEmployees((prev) => [{
+              ...created,
+              workEmail: values.workEmail.trim(),
+              departmentId: values.departmentId,
+              departmentName: departments.find((d) => d.id === values.departmentId)?.name ?? '—',
+              jobTitle: values.jobTitle.trim(),
+              status: 'Active'
+            }, ...prev]);
+            setQuery('');
+            setDepartment('');
+            setCreating(false);
+          }}
         />
-
-      </div>
+        <button className="eq-btn mt-3" onClick={() => setCreating(false)}>Cancel</button>
+      </Dialog>}
     </div>
   );
 }

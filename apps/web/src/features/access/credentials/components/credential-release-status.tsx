@@ -67,25 +67,25 @@ export function CredentialReleaseStatus({ release }: CredentialReleaseStatusProp
         </div>
 
         <div>
-          <dt style={{ color: 'var(--text-muted)', fontWeight: 600 }}>System Account &amp; Identifier</dt>
+          <dt style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Email or username</dt>
           <dd style={{ margin: '0.125rem 0 0' }}>
             <code>{release.accountIdentifier}</code> ({release.accessRole})
           </dd>
         </div>
 
         <div>
-          <dt style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Credential Availability</dt>
+          <dt style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Password</dt>
           <dd style={{ margin: '0.125rem 0 0' }}>
             {release.hasCredentialVaultRef
               ? release.isSharedAccount
-                ? 'Vault-Backed (Shared Account)'
-                : 'Vault-Backed (Individual Account)'
-              : 'SSO-Federated (No Vault Secret)'}
+                ? 'Saved (shared login)'
+                : 'Saved (personal login)'
+              : 'None saved'}
           </dd>
         </div>
 
         <div>
-          <dt style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Release Expiration</dt>
+          <dt style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Link works until</dt>
           <dd style={{ margin: '0.125rem 0 0' }}>{formatUtcTimestamp(release.expiresAtUtc)}</dd>
         </div>
 

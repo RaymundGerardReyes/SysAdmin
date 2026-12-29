@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { BillingDueBadge } from '@/components/status/billing-due-badge';
 import { CreatorAttribution } from '@/components/status/creator-attribution';
@@ -23,6 +24,7 @@ export function SubscriptionDetailPanel({ initialSubscription }: SubscriptionDet
 
   return (
     <div className="eq-panel">
+      <div className="eq-kicker">Subscriptions / {sub.businessId}</div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
         <h1 id="main-heading" tabIndex={-1} style={{ margin: 0 }}>
           {sub.serviceName} — {sub.planName}
@@ -37,7 +39,7 @@ export function SubscriptionDetailPanel({ initialSubscription }: SubscriptionDet
         </div>
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBlock: '0.75rem 1rem' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', marginBlock: '0.75rem 1rem' }}>
         <Badge variant={lifecycleStatus === 'Active' ? 'success' : lifecycleStatus === 'Paused' ? 'warning' : 'danger'}>
           {lifecycleStatus}
         </Badge>
@@ -66,8 +68,8 @@ export function SubscriptionDetailPanel({ initialSubscription }: SubscriptionDet
           <dd style={{ margin: '0.25rem 0 0' }}><code>{sub.businessId}</code></dd>
         </div>
         <div>
-          <dt style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>Service UUID (UUIDv7)</dt>
-          <dd style={{ margin: '0.25rem 0 0', wordBreak: 'break-all' }}><code>{sub.serviceId}</code></dd>
+          <dt style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>Related service</dt>
+          <dd style={{ margin: '0.25rem 0 0', wordBreak: 'break-all' }}><Link href={'/access/services/' + encodeURIComponent(sub.serviceId)}>{sub.serviceName} →</Link></dd>
         </div>
         <div>
           <dt style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>Billing Cycle</dt>

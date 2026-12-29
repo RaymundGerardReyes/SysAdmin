@@ -1,9 +1,9 @@
+using System.Text.Json.Serialization;
 using EduQuest.Application.Abstractions.Messaging;
 using EduQuest.Application.Abstractions.Persistence;
 using EduQuest.Application.Abstractions.Security;
 using EduQuest.Domain.Access.Accounts;
 using EduQuest.Domain.Common;
-using EduQuest.Domain.Identity.Users;
 using FluentValidation;
 
 namespace EduQuest.Application.Features.Access;
@@ -11,7 +11,8 @@ namespace EduQuest.Application.Features.Access;
 public sealed record UpdateServiceAccountCommand(
     Guid ServiceAccountId,
     string DisplayLabel,
-    string? CredentialVaultUri,
+    [property: JsonIgnore] AccountPasswordInput? NewPassword,
+    bool RemovePassword,
     long ExpectedRowVersion,
     string IdempotencyKey) : IControlledCommand<ServiceAccountUpdatedDto>
 {
@@ -23,7 +24,7 @@ public sealed record UpdateServiceAccountCommand(
 public sealed record ServiceAccountUpdatedDto(
     Guid Id,
     string DisplayLabel,
-    string? CredentialVaultRef,
+    bool HasStoredPassword,
     long RowVersion);
 
 public sealed class UpdateServiceAccountValidator : AbstractValidator<UpdateServiceAccountCommand>
@@ -32,11 +33,10 @@ public sealed class UpdateServiceAccountValidator : AbstractValidator<UpdateServ
     {
         RuleFor(x => x.ServiceAccountId).NotEmpty();
         RuleFor(x => x.DisplayLabel).NotEmpty().MaximumLength(150);
-        RuleFor(x => x.CredentialVaultUri)
-            .MaximumLength(500)
-            .Matches(@"^(dotenvx|vault|env)://[A-Z0-9_\-/.]{3,128}$")
-            .When(x => !string.IsNullOrWhiteSpace(x.CredentialVaultUri))
-            .WithMessage("Credential vault reference must use dotenvx://, vault://, or env://.");
+        RuleFor(x => x.NewPassword!).SetValidator(new AccountPasswordInputValidator()).When(x => x.NewPassword is not null);
+        RuleFor(x => x.RemovePassword).Equal(false)
+            .When(x => x.NewPassword is not null)
+            .WithMessage("Enter a new password or remove the saved one, not both.");
         RuleFor(x => x.ExpectedRowVersion).GreaterThan(0);
         RuleFor(x => x.IdempotencyKey).NotEmpty().MaximumLength(128);
     }
@@ -45,6 +45,7 @@ public sealed class UpdateServiceAccountValidator : AbstractValidator<UpdateServ
 public sealed class UpdateServiceAccountHandler(
     IServiceAccountRepository serviceAccountRepository,
     ICredentialReleaseRepository credentialReleaseRepository,
+    IAccountPasswordVault passwordVault,
     ICurrentActorContext actorContext,
     TimeProvider timeProvider)
     : IControlledCommandHandler<UpdateServiceAccountCommand, ServiceAccountUpdatedDto>
@@ -66,12 +67,19 @@ public sealed class UpdateServiceAccountHandler(
                 "Service account was modified by another actor. Reload and retry.");
         }
 
-        CredentialVaultReference? vaultRef = string.IsNullOrWhiteSpace(command.CredentialVaultUri)
-            ? null
-            : CredentialVaultReference.Create(command.CredentialVaultUri);
-
         var prevDisplayLabel = account.DisplayLabel;
         var prevVaultUri = account.CredentialVaultRef?.ReferenceUri;
+
+        var vaultRef = account.CredentialVaultRef;
+        if (command.NewPassword is not null)
+        {
+            vaultRef = await passwordVault.StoreAsync(account.Id, command.NewPassword.Value, ct);
+        }
+        else if (command.RemovePassword)
+        {
+            await passwordVault.RemoveAsync(account.Id, ct);
+            vaultRef = null;
+        }
 
         account.UpdateDetails(command.DisplayLabel, vaultRef);
 
@@ -82,7 +90,7 @@ public sealed class UpdateServiceAccountHandler(
             await credentialReleaseRepository.RevokePendingByServiceAccountAsync(
                 account.Id,
                 account.CredentialVaultRef?.ReferenceUri,
-                "Service account credential vault reference rotated.",
+                "The account password was changed or removed.",
                 actorContext.ActorId,
                 utcNow,
                 ct);
@@ -96,7 +104,7 @@ public sealed class UpdateServiceAccountHandler(
         return new ServiceAccountUpdatedDto(
             account.Id,
             account.DisplayLabel,
-            account.CredentialVaultRef?.ReferenceUri,
+            account.HasStoredPassword,
             hasChanges ? account.RowVersion + 1 : account.RowVersion);
     }
 }

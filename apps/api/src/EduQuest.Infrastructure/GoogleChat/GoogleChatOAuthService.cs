@@ -4,6 +4,7 @@ using EduQuest.Application.Abstractions.Integrations;
 using EduQuest.Application.Abstractions.Security;
 using EduQuest.Domain.Common;
 using EduQuest.Domain.Identity.Users;
+using EduQuest.Infrastructure.Observability;
 using EduQuest.Infrastructure.Security;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -24,6 +25,7 @@ public sealed class GoogleChatOAuthService(
 
     public bool IsEnabled => _options.Enabled;
     public IReadOnlyList<string> RequiredScopes => _options.RequiredScopes;
+    public string? ActiveGcpProjectNumber => ExtractGcpProjectNumber(ResolveClientId());
 
     public async Task<Result<GoogleChatOAuthExchangeResult>> ExchangeAuthorizationCodeAsync(
         string authorizationCode,
@@ -35,6 +37,16 @@ public sealed class GoogleChatOAuthService(
         var clientId = ResolveClientId();
         if (string.IsNullOrWhiteSpace(clientId))
             return Error.Unexpected("GCHAT_OAUTH_MISCONFIGURED", "Google OAuth ClientId is not configured.");
+
+        if (!string.IsNullOrWhiteSpace(_options.ClientId) &&
+            !string.IsNullOrWhiteSpace(_oidcOptions.ClientId) &&
+            !string.Equals(_options.ClientId.Trim(), _oidcOptions.ClientId.Trim(), StringComparison.Ordinal))
+        {
+            logger.LogWarning(
+                "Google Chat OAuth ClientId ({ChatClientId}) differs from Login OIDC ClientId ({LoginClientId}). Ensure GOOGLE_CHAT_OAUTH_CLIENT_SECRET and Authorized JavaScript origins match the Chat ClientId.",
+                SensitiveLogMasker.MaskClientId(_options.ClientId),
+                SensitiveLogMasker.MaskClientId(_oidcOptions.ClientId));
+        }
 
         string clientSecret;
         try
@@ -83,7 +95,7 @@ public sealed class GoogleChatOAuthService(
                 return string.Equals(oauthError, "invalid_client", StringComparison.OrdinalIgnoreCase)
                     ? Error.Unexpected(
                         "GCHAT_OAUTH_INVALID_CLIENT",
-                        "Google rejected the OAuth client credentials (invalid_client). Verify GOOGLE_CHAT_OAUTH_CLIENT_SECRET matches your Web OAuth Client ID in .env.")
+                        $"Google rejected the OAuth client credentials (invalid_client) for client {clientId}. Verify GOOGLE_CHAT_OAUTH_CLIENT_SECRET in .env matches this exact Web OAuth Client ID.")
                     : Error.Validation(
                         "GCHAT_OAUTH_CODE_INVALID",
                         $"Google rejected the authorization code ({oauthError ?? $"HTTP {(int)tokenResp.StatusCode}"}). Please retry connecting.");
@@ -191,6 +203,15 @@ public sealed class GoogleChatOAuthService(
 
     private string ResolveClientId() =>
         !string.IsNullOrWhiteSpace(_options.ClientId) ? _options.ClientId.Trim() : _oidcOptions.ClientId.Trim();
+
+    internal static string? ExtractGcpProjectNumber(string? clientId)
+    {
+        if (string.IsNullOrWhiteSpace(clientId)) return null;
+        var dash = clientId.Trim().IndexOf('-');
+        if (dash <= 0) return null;
+        var prefix = clientId.Trim()[..dash];
+        return prefix.All(char.IsDigit) ? prefix : null;
+    }
 
     private static string? TryExtractOAuthErrorCode(string body)
     {

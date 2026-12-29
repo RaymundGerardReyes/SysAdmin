@@ -58,8 +58,18 @@ public sealed class ContractRegistrySnapshot : AuditableEntity<Guid>
             status,
             utcNow);
 
-    public void UpdateEvaluation(SchemaFingerprint? observedFingerprint, SchemaContractStatus status, DateTimeOffset utcNow)
+    /// <summary>Records a new check and realigns the baseline with the registered contract.</summary>
+    public void UpdateEvaluation(
+        string sheetTabName,
+        string contractVersion,
+        SchemaFingerprint expectedFingerprint,
+        SchemaFingerprint? observedFingerprint,
+        SchemaContractStatus status,
+        DateTimeOffset utcNow)
     {
+        SheetTabName = sheetTabName.Trim();
+        ContractVersion = contractVersion.Trim();
+        ExpectedFingerprint = expectedFingerprint;
         ObservedFingerprint = observedFingerprint;
         Status = status;
         EvaluatedAtUtc = utcNow;

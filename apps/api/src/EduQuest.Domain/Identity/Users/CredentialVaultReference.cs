@@ -11,7 +11,16 @@ public sealed partial record CredentialVaultReference
     [GeneratedRegex("^(dotenvx|vault|env)://[A-Z0-9_\\-/.]{3,128}$", RegexOptions.Compiled | RegexOptions.CultureInvariant)]
     private static partial Regex ReferencePattern();
 
+    private const string StoredPasswordPrefix = "vault://DATABASE/";
+
     public string ReferenceUri { get; }
+
+    /// <summary>True when the secret is an encrypted password stored in the EduQuest database.</summary>
+    public bool IsStoredPassword => ReferenceUri.StartsWith(StoredPasswordPrefix, StringComparison.Ordinal);
+
+    /// <summary>Server-generated reference to one version of a service account's stored password.</summary>
+    public static CredentialVaultReference ForStoredPassword(Guid serviceAccountId, Guid passwordVersion) =>
+        Create(StoredPasswordPrefix + $"{serviceAccountId:N}/{passwordVersion:N}".ToUpperInvariant());
 
     private CredentialVaultReference(string referenceUri) => ReferenceUri = referenceUri;
 

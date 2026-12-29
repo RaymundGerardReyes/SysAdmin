@@ -12,7 +12,7 @@ const SERVICE_ACCOUNT_UUID = '22222222-2222-4222-8222-222222222222';
 const EMPLOYEE_UUID = '33333333-3333-4333-8333-333333333333';
 
 test.describe('Service Account & Employee Access Lifecycle', () => {
-  test('registers a vault-referenced service account and grants an employee seat via native modal dialogs', async ({
+  test('saves a login with its password and gives an employee access on the same page', async ({
     page
   }) => {
     await page.context().addCookies([AUTH_COOKIE]);
@@ -26,7 +26,7 @@ test.describe('Service Account & Employee Access Lifecycle', () => {
         accountIdentifier: 'ops-shared@figma.internal',
         displayLabel: 'Shared Design Org',
         isSharedAccount: true,
-        credentialVaultRef: 'vault://FIGMA/OPS_SHARED',
+        hasStoredPassword: true,
         externalStatus: 'Active',
         verificationStatus: 'Unverified',
         verifiedAtUtc: null,
@@ -37,6 +37,7 @@ test.describe('Service Account & Employee Access Lifecycle', () => {
 
     await page.route('**/api/v1/access/service-accounts*', async (route) => {
       if (route.request().method() === 'POST') {
+        expect(route.request().postDataJSON()).toMatchObject({ serviceId: SERVICE_UUID, password: 'Sample-Pass-1' });
         await route.fulfill({
           status: 201,
           contentType: 'application/json',
@@ -46,6 +47,7 @@ test.describe('Service Account & Employee Access Lifecycle', () => {
             accountIdentifier: 'ops-shared@figma.internal',
             displayLabel: 'Shared Design Org',
             isSharedAccount: true,
+            hasStoredPassword: true,
             externalStatus: 'Active',
             verificationStatus: 'Unverified',
             rowVersion: 1
@@ -113,23 +115,23 @@ test.describe('Service Account & Employee Access Lifecycle', () => {
       });
     });
 
-    await page.goto('/access/assignments');
-    await expect(page.getByRole('heading', { name: /Access Entitlements/i })).toBeVisible();
+    await page.goto('/access/services/' + SERVICE_UUID);
+    await expect(page.getByRole('heading', { name: '1. Logins' })).toBeVisible();
 
-    await page.getByRole('button', { name: /Register Service Account/i }).click();
-    await page.getByLabel(/Service UUID/i).fill(SERVICE_UUID);
-    await page.getByLabel(/Account Identifier/i).fill('ops-shared@figma.internal');
-    await page.getByLabel(/Display Label/i).fill('Shared Design Org');
-    await page.getByLabel(/Credential Vault Reference/i).fill('vault://FIGMA/OPS_SHARED');
-    await page.getByLabel(/Shared vendor account/i).check();
-    await page.getByRole('button', { name: /Register Service Account/i }).last().click();
+    await page.getByRole('button', { name: /Add login/i }).click();
+    await expect(page.getByLabel(/Service UUID/i)).toHaveCount(0);
+    await page.getByLabel(/Email address or username/i).fill('ops-shared@figma.internal');
+    await page.getByLabel(/Name for this login/i).fill('Shared Design Org');
+    await page.getByLabel(/^Password/).fill('Sample-Pass-1');
+    await page.getByLabel(/Several people share this login/i).check();
+    await page.getByRole('button', { name: /Save login/i }).last().click();
 
     await expect(page.getByText('ops-shared@figma.internal')).toBeVisible();
-    await expect(page.getByText('Shared Credential')).toBeVisible();
+    await expect(page.getByText('Shared login')).toBeVisible();
 
-    await page.getByRole('button', { name: /Grant Employee Seat/i }).click();
+    await page.getByRole('button', { name: /Give people access/i }).click();
 
-    const serviceAccountCombobox = page.getByRole('combobox', { name: /Service Account/i });
+    const serviceAccountCombobox = page.getByRole('combobox', { name: /^Login/i });
     await serviceAccountCombobox.click();
     await serviceAccountCombobox.fill('Shared Design Org');
     await page.getByRole('option', { name: /Shared Design Org/i }).click();
@@ -139,11 +141,11 @@ test.describe('Service Account & Employee Access Lifecycle', () => {
     await employeeCombobox.fill('EMP-102');
     await page.getByRole('option', { name: /Ana Reyes/i }).click();
 
-    await page.getByLabel(/Seat Role/i).fill('Editor');
-    await page.getByRole('button', { name: /^Grant Seat$/i }).click();
+    await page.getByLabel(/Role in this service/i).fill('Editor');
+    await page.getByRole('button', { name: 'Give access' }).click();
 
-    await expect(page.getByText('Employee Seat: Active')).toBeVisible();
-    await expect(page.getByText('Ana Reyes (EMP-102)')).toBeVisible();
+    await expect(page.getByText('Access: Active')).toBeVisible();
+    await expect(page.getByText('Ana Reyes (EMP-102)', { exact: true })).toBeVisible();
 
     expect(capturedGrantPayload).toEqual({
       serviceAccountId: SERVICE_ACCOUNT_UUID,
@@ -151,4 +153,12 @@ test.describe('Service Account & Employee Access Lifecycle', () => {
       accessRole: 'Editor'
     });
   });
+});
+
+test('an unknown service never opens another account matrix', async ({ page }) => {
+  await page.context().addCookies([AUTH_COOKIE]);
+  await page.goto('/access/assignments?serviceId=missing');
+  await expect(page.getByRole('heading', { name: 'Service unavailable' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Back to services' })).toHaveAttribute('href', '/access/services');
+  await expect(page.getByRole('button', { name: 'Give people access' })).toHaveCount(0);
 });

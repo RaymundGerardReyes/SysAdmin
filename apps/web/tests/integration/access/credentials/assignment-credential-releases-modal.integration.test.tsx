@@ -102,17 +102,17 @@ describe('AccessAssignmentMatrix existing-seat credential release management', (
       />
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /Manage credential releases for Carlo Mendoza/i }));
-    await screen.findByText(/No credential releases have been issued/i);
+    fireEvent.click(screen.getByRole('button', { name: /Send login to Carlo Mendoza/i }));
+    await screen.findByText(/No links have been sent/i);
 
-    fireEvent.click(screen.getByRole('button', { name: /Issue One-Time Credential Release/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Send one-time link/i }));
     await screen.findByTestId('issued-portal-path');
     await screen.findByTestId('release-lifecycle-status');
     expect(screen.getByTestId('release-lifecycle-status')).toHaveTextContent(/Pending/i);
 
     const reasonInput = screen.getByLabelText(/Revocation reason/i);
     fireEvent.change(reasonInput, { target: { value: 'Issued in error' } });
-    fireEvent.click(screen.getByRole('button', { name: /Revoke Release/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Cancel link/i }));
 
     await waitFor(() => {
       expect(screen.getByTestId('release-lifecycle-status')).toHaveTextContent(/Revoked/i);
@@ -214,7 +214,7 @@ describe('AccessAssignmentMatrix existing-seat credential release management', (
       />
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /Manage credential releases for Carlo Mendoza/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Send login to Carlo Mendoza/i }));
     await screen.findByTestId('employee-chat-space-linker');
     const saveBtn = await screen.findByRole('button', { name: /Save DM Link/i });
     fireEvent.click(saveBtn);

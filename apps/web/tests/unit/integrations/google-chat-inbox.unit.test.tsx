@@ -164,4 +164,73 @@ describe('FloatingGoogleChatWidget (v1.12.0 Live Inbox)', () => {
       expect(screen.getByText(/Integrations__GoogleChatInbox__Enabled=true/)).toBeInTheDocument();
     });
   });
+
+  it('preserves unsent draft text when send fails with 412 NOT_FOUND', async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.endsWith('/api/v1/integrations/google-chat/status')) {
+        return new Response(
+          JSON.stringify({
+            isEnabled: true,
+            isConnected: true,
+            status: 'Connected',
+            googleEmail: 'user@gmail.com',
+            grantedScopes: ['openid', 'email'],
+            connectedAtUtc: '2026-12-06T00:00:00Z',
+            accessTokenExpiresAtUtc: '2026-12-06T01:00:00Z'
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      if (url.includes('/api/v1/integrations/google-chat/spaces?')) {
+        return new Response(
+          JSON.stringify({
+            spaces: [
+              {
+                spaceId: 'AAAA123',
+                spaceName: 'spaces/AAAA123',
+                displayName: 'IT Ops',
+                spaceType: 'SPACE',
+                hasUnread: false,
+                lastActiveTimeUtc: '2026-12-06T01:00:00Z',
+                lastReadTimeUtc: '2026-12-06T01:00:00Z'
+              }
+            ],
+            unreadSpaceCount: 0,
+            nextPageToken: null
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      if (url.includes('/spaces/AAAA123/messages') && (!init?.method || init.method === 'GET')) {
+        return new Response(JSON.stringify({ spaceId: 'AAAA123', messages: [], nextPageToken: null }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' }
+        });
+      }
+      if (url.includes('/spaces/AAAA123/messages') && init?.method === 'POST') {
+        return new Response(
+          JSON.stringify({ detail: 'Failed to send Google Chat message. [NOT_FOUND]: Google Chat app not found.' }),
+          { status: 412, headers: { 'Content-Type': 'application/problem+json' } }
+        );
+      }
+      return new Response('{}', { status: 404 });
+    });
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(<FloatingGoogleChatWidget userDisplayName="Admin User" />);
+    await waitFor(() => expect(screen.getByText('IT Ops')).toBeInTheDocument());
+    fireEvent.click(screen.getByText('IT Ops'));
+    await waitFor(() => expect(screen.getByLabelText('Message text')).toBeInTheDocument());
+
+    const input = screen.getByLabelText('Message text') as HTMLInputElement;
+    fireEvent.change(input, { target: { value: 'Keep this unsent draft' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent('Google Chat app not found');
+    });
+    expect(input.value).toBe('Keep this unsent draft');
+  });
 });

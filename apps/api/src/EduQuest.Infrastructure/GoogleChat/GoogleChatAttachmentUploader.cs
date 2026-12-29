@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Json;
 using EduQuest.Domain.Common;
 using EduQuest.Domain.Notifications.Deliveries;
+using EduQuest.Infrastructure.Observability;
 using Microsoft.Extensions.Logging;
 
 namespace EduQuest.Infrastructure.GoogleChat;
@@ -62,10 +63,10 @@ public sealed class GoogleChatAttachmentUploader(
         if (!resp.IsSuccessStatusCode)
         {
             logger.LogWarning(
-                "Google Chat attachments:upload failed (Status={StatusCode}, Space={Space}, File={FileName}): {Body}",
-                (int)resp.StatusCode, normalizedSpace, fileName, body.Length > 400 ? body[..400] : body);
+                "Google Chat attachments:upload failed (Status={StatusCode}, Project={Project}, Space={Space}, File={FileName}): {Body}",
+                (int)resp.StatusCode, tokenService.ActiveGcpProjectNumber ?? "unknown", SensitiveLogMasker.MaskToken(normalizedSpace), fileName, body.Length > 300 ? body[..300] : body);
             return GoogleChatApiResponseMapper.MapApiFailure(
-                resp.StatusCode, "GCHAT_ATTACHMENT_UPLOAD_FAILED", "Failed to upload file attachment to Google Chat.", body);
+                resp.StatusCode, "GCHAT_ATTACHMENT_UPLOAD_FAILED", "Failed to upload file attachment to Google Chat.", body, tokenService.ActiveGcpProjectNumber);
         }
 
         using var doc = JsonDocument.Parse(body);
@@ -105,10 +106,10 @@ public sealed class GoogleChatAttachmentUploader(
         if (!resp.IsSuccessStatusCode)
         {
             logger.LogWarning(
-                "Google Chat spaces.messages.create with attachments failed (Status={StatusCode}, Space={Space}): {Body}",
-                (int)resp.StatusCode, normalizedSpace, body.Length > 400 ? body[..400] : body);
+                "Google Chat spaces.messages.create with attachments failed (Status={StatusCode}, Project={Project}, Space={Space}): {Body}",
+                (int)resp.StatusCode, tokenService.ActiveGcpProjectNumber ?? "unknown", SensitiveLogMasker.MaskToken(normalizedSpace), body.Length > 300 ? body[..300] : body);
             return GoogleChatApiResponseMapper.MapApiFailure(
-                resp.StatusCode, "GCHAT_SEND_REPORT_FAILED", "Failed to post report message to Google Chat.", body);
+                resp.StatusCode, "GCHAT_SEND_REPORT_FAILED", "Failed to post report message to Google Chat.", body, tokenService.ActiveGcpProjectNumber);
         }
 
         using var doc = JsonDocument.Parse(body);

@@ -1,6 +1,6 @@
+import { PageHeading, WorkspaceDataError } from '@/components/ui/workspace-panel';
 import Link from 'next/link';
 import { serverApiFetch } from '@/lib/api/server-fetch';
-import { ServiceAccountTable } from '@/features/access/accounts/components/service-account-table';
 import { AccessAssignmentMatrix } from '@/features/access/assignments/components/access-assignment-matrix';
 import type { ApiSchema } from '@/types/openapi.generated';
 
@@ -10,39 +10,38 @@ export default async function AccessAssignmentsPage({
   readonly searchParams: Promise<{ serviceId?: string }>;
 }) {
   const { serviceId: requestedServiceId } = await searchParams;
-  const { data: servicesPage } = await serverApiFetch<ApiSchema<'CursorPageOfServiceDto'>>(
+  const servicesPage = await serverApiFetch<ApiSchema<'CursorPageOfServiceDto'>>(
     '/api/v1/access/services'
   );
-  const services = servicesPage?.items ?? [];
-  const selectedServiceId =
-    (requestedServiceId && services.some((s) => s.id === requestedServiceId)
-      ? requestedServiceId
-      : services[0]?.id) ?? undefined;
+  const services = servicesPage.data?.items ?? [];
+  const selected = requestedServiceId === undefined ? services[0] : services.find((s) => s.id === requestedServiceId);
+  if (!selected) {
+    return (
+      <div>
+        <PageHeading tag="Services" title="Service unavailable"
+          description="Choose a service from the list to see its logins and the people who use it." />
+        <WorkspaceDataError error={servicesPage.error} />
+        <Link href="/access/services">Back to services</Link>
+      </div>
+    );
+  }
 
-  const [assignmentsRes, accountsRes] = selectedServiceId
-    ? await Promise.all([
+  const selectedServiceId = selected.id;
+  const [assignmentsRes, accountsRes] = await Promise.all([
         serverApiFetch<ReadonlyArray<ApiSchema<'ServiceEmployeeAccessItemDto'>>>(
           `/api/v1/access/assignments/by-service/${encodeURIComponent(selectedServiceId)}`
         ),
         serverApiFetch<ReadonlyArray<ApiSchema<'ServiceAccountDto'>>>(
           `/api/v1/access/service-accounts?serviceId=${encodeURIComponent(selectedServiceId)}`
         )
-      ])
-    : [
-        { data: [] as ReadonlyArray<ApiSchema<'ServiceEmployeeAccessItemDto'>> },
-        { data: [] as ReadonlyArray<ApiSchema<'ServiceAccountDto'>> }
-      ];
+      ]);
 
   return (
     <div>
-      <h1 id="main-heading" tabIndex={-1} style={{ marginBlockStart: 0 }}>
-        Access Entitlements & Shared Account Matrix
-      </h1>
-      <p style={{ color: 'var(--text-muted)', marginBlockEnd: '1rem' }}>
-        Manage internal employee seats distinctly from external provider account lifecycles.
-      </p>
+      <PageHeading tag="Services" title="Who has access"
+        description={`Choose a service to see who can use it. Showing ${selected.name}.`} />
       {services.length > 0 ? (
-        <nav aria-label="Filter access matrix by service" style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBlockEnd: '1.25rem' }}>
+        <nav aria-label="Choose a service" style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBlockEnd: '1.25rem' }}>
           {services.map((svc) => {
             const active = svc.id === selectedServiceId;
             return (
@@ -59,19 +58,17 @@ export default async function AccessAssignmentsPage({
           })}
         </nav>
       ) : null}
-      <AccessAssignmentMatrix
-        key={selectedServiceId ?? 'none'}
+      <WorkspaceDataError error={assignmentsRes.error} />
+      <WorkspaceDataError error={accountsRes.error} />
+      <AccessAssignmentMatrix scopedServiceId={selectedServiceId}
+        scopedServiceLabel={`${selected.name} (${selected.businessId})`}
+        key={selectedServiceId}
         initialAssignments={assignmentsRes.data ?? []}
         initialServiceAccounts={accountsRes.data ?? []}
       />
-      <section aria-labelledby="all-sa-heading" style={{ marginBlockStart: '2rem' }}>
-        <h2 id="all-sa-heading">Registered Service Accounts</h2>
-        <ServiceAccountTable
-          key={selectedServiceId ?? 'none'}
-          initialAccounts={accountsRes.data ?? []}
-          defaultServiceId={selectedServiceId}
-        />
-      </section>
+      <p className="mt-5 text-sm">
+        <Link href={`/access/services/${encodeURIComponent(selectedServiceId)}/accounts`}>Manage the logins for {selected.name}</Link>
+      </p>
     </div>
   );
 }

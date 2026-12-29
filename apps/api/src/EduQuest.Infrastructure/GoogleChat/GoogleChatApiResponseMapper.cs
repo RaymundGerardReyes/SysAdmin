@@ -37,7 +37,13 @@ internal static class GoogleChatApiResponseMapper
             ? dt
             : null;
 
-    public static Error MapApiFailure(HttpStatusCode status, string code, string message, string? responseBody = null)
+    public static Error MapApiFailure(
+        HttpStatusCode status,
+        string code,
+        string message,
+        string? responseBody = null,
+        string? gcpProjectNumber = null,
+        string? senderEmail = null)
     {
         var parsed = ParseGoogleError(responseBody);
         var googleDetail = parsed.Message;
@@ -54,6 +60,13 @@ internal static class GoogleChatApiResponseMapper
 
         if (status == HttpStatusCode.NotFound)
         {
+            if (IsChatAppNotFound(googleDetail))
+            {
+                return Error.PreconditionFailed(
+                    code,
+                    $"{message}{statusSuffix}: {BuildAppNotConfiguredDetail(googleDetail!, gcpProjectNumber, senderEmail)}");
+            }
+
             return Error.PreconditionFailed(
                 code,
                 string.IsNullOrWhiteSpace(googleDetail)
@@ -71,6 +84,24 @@ internal static class GoogleChatApiResponseMapper
         return Error.Unexpected(
             code,
             string.IsNullOrWhiteSpace(googleDetail) ? $"{message} (HTTP {(int)status})." : $"{message}{statusSuffix}: {googleDetail}");
+    }
+
+    internal static bool IsChatAppNotFound(string? detail) =>
+        !string.IsNullOrWhiteSpace(detail) &&
+        detail.Contains("Google Chat app not found", StringComparison.OrdinalIgnoreCase);
+
+    internal static string BuildAppNotConfiguredDetail(string rawDetail, string? gcpProjectNumber, string? senderEmail)
+    {
+        var projectHint = !string.IsNullOrWhiteSpace(gcpProjectNumber)
+            ? $" Verify Google Chat API -> Configuration is saved in GCP project {gcpProjectNumber}."
+            : " Verify Google Chat API -> Configuration is saved in the matching GCP project.";
+        var isConsumerGmail = !string.IsNullOrWhiteSpace(senderEmail) &&
+            (senderEmail.Trim().EndsWith("@gmail.com", StringComparison.OrdinalIgnoreCase) ||
+             senderEmail.Trim().EndsWith("@googlemail.com", StringComparison.OrdinalIgnoreCase));
+        var accountHint = isConsumerGmail
+            ? " Personal @gmail.com accounts can save this Chat app for personal use (Visibility disabled automatically); save App name + Description with Interactive features OFF and retry."
+            : string.Empty;
+        return $"{rawDetail}{projectHint}{accountHint}";
     }
 
     public static string? TryExtractGoogleErrorMessage(string? body) => ParseGoogleError(body).Message;
@@ -123,18 +154,22 @@ internal static class GoogleChatApiResponseMapper
     }
 
     public static GoogleChatSendResult MapUserOutboxSendFailure(
-        HttpStatusCode status, string? spaceName, string? body, out GoogleApiErrorInfo parsed)
+        HttpStatusCode status,
+        string? spaceName,
+        string? body,
+        out GoogleApiErrorInfo parsed,
+        string? gcpProjectNumber = null,
+        string? senderEmail = null)
     {
         parsed = ParseGoogleError(body);
         var detail = parsed.Message;
 
-        if (status == HttpStatusCode.NotFound &&
-            !string.IsNullOrWhiteSpace(detail) &&
-            detail.Contains("Google Chat app not found", StringComparison.OrdinalIgnoreCase))
+        if (status == HttpStatusCode.NotFound && IsChatAppNotFound(detail))
         {
             return new GoogleChatSendResult(
                 GoogleChatDeliveryOutcome.NotConfigured, false, spaceName, null,
-                "GOOGLE_CHAT_APP_NOT_CONFIGURED", detail);
+                "GOOGLE_CHAT_APP_NOT_CONFIGURED",
+                BuildAppNotConfiguredDetail(detail!, gcpProjectNumber, senderEmail));
         }
 
         if (status == HttpStatusCode.TooManyRequests)

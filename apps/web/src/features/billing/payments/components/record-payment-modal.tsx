@@ -9,50 +9,45 @@ import { UnderstandableErrorSummary } from '@/components/forms/understandable-er
 import { ApiClientError } from '@/lib/api/browser-client';
 import type { TranslatedUiError } from '@/lib/api/error-translator';
 import { formatCurrency } from '@/lib/utils/currency';
-import { recordPaymentTransaction } from '../api/payments.client';
+import type { SubscriptionDueSummaryDto } from '../../subscriptions/api/subscriptions.client';
+import { recordPaymentTransaction, type PaymentLedgerItemDto } from '../api/payments.client';
 import { recordPaymentSchema } from '../schemas/payment.schema';
 
 export interface RecordPaymentModalProps {
-  readonly open: boolean;
-  readonly subscriptionId: string;
-  readonly currencyCode?: string;
-  readonly onClose: () => void;
-  readonly onRecorded: (entry: {
-    id: string;
-    businessId: string;
-    amount: number;
-    currencyCode: string;
-    paidOnDate: string;
-    entryStatus: string;
-  }) => void;
+  subscription: SubscriptionDueSummaryDto;
+  entries: readonly PaymentLedgerItemDto[] | null;
+  onClose: () => void;
+  onRecorded: (entry: PaymentLedgerItemDto) => void;
 }
 
-export function RecordPaymentModal({
-  open,
-  subscriptionId,
-  currencyCode = 'PHP',
-  onClose,
-  onRecorded
-}: RecordPaymentModalProps) {
-  const [businessId, setBusinessId] = useState('PAY-202601');
-  const [amountText, setAmountText] = useState('2500');
-  const [periodStartDate, setPeriodStartDate] = useState('2026-11-01');
-  const [periodEndDate, setPeriodEndDate] = useState('2026-11-30');
-  const [paidOnDate, setPaidOnDate] = useState('2026-11-05');
-  const [paymentMethod, setPaymentMethod] = useState('Corporate Card');
+export function RecordPaymentModal({ subscription, entries, onClose, onRecorded }: RecordPaymentModalProps) {
+  const { currencyCode, id: subscriptionId } = subscription;
+  const [review, setReview] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [amountText, setAmountText] = useState('');
+  const [periodStartDate, setPeriodStartDate] = useState('');
+  const [periodEndDate, setPeriodEndDate] = useState('');
+  const [paidOnDate, setPaidOnDate] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState('');
   const [referenceNumber, setReferenceNumber] = useState('');
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [apiError, setApiError] = useState<TranslatedUiError | null>(null);
 
   const numericAmount = Number(amountText) || 0;
 
+  const paid = entries?.filter((entry) => entry.subscriptionId === subscriptionId &&
+    entry.currencyCode === currencyCode && entry.periodStartDate === periodStartDate && entry.periodEndDate === periodEndDate)
+    .reduce((sum, entry) => sum + Math.round(Number(entry.amount) * 100), 0);
+  const expected = Math.round(Number(subscription.expectedAmount) * 100);
+  const remaining = expected - (paid ?? 0) - Math.round(numericAmount * 100);
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (saving) return;
     setFieldError(null);
     setApiError(null);
 
     const parsed = recordPaymentSchema.safeParse({
-      businessId,
       subscriptionId,
       amount: numericAmount,
       currencyCode,
@@ -68,9 +63,14 @@ export function RecordPaymentModal({
       return;
     }
 
+    if (!review) {
+      setReview(true);
+      return;
+    }
+    setSaving(true);
     try {
       const res = await recordPaymentTransaction({
-        businessId: parsed.data.businessId,
+        businessId: null,
         subscriptionId: parsed.data.subscriptionId,
         amount: parsed.data.amount,
         currencyCode: parsed.data.currencyCode,
@@ -81,6 +81,13 @@ export function RecordPaymentModal({
         referenceNumber: parsed.data.referenceNumber || null
       });
       onRecorded({
+        ...parsed.data,
+        subscriptionBusinessId: subscription.businessId,
+        referenceNumber: parsed.data.referenceNumber || null,
+        voidedPaymentId: null,
+        voidReason: null,
+        recordedAtUtc: new Date().toISOString(),
+        recordedByActorId: '',
         id: res.id,
         businessId: res.businessId,
         amount: Number(res.amount ?? parsed.data.amount),
@@ -91,27 +98,38 @@ export function RecordPaymentModal({
       onClose();
     } catch (err) {
       if (err instanceof ApiClientError) setApiError(err.translated);
+      else setFieldError("Could not confirm the entry. Check the ledger before retrying.");
+    } finally {
+      setSaving(false);
     }
   };
 
   return (
     <ModalDialog
-      open={open}
-      title="Record Append-Only Payment Entry"
-      description="Ledger rows are immutable once committed; corrections require a compensating void entry."
+      open
+      title={review ? 'Review payment' : 'Record payment'}
+      description={subscription.serviceName + ' · ' + subscription.planName + ' · ' + subscription.businessId}
       onClose={onClose}
+      preventCancel={saving}
     >
       <UnderstandableErrorSummary error={apiError} />
+      {fieldError && <p className="mb-3 text-status-danger" role="alert">{fieldError}</p>}
       <form onSubmit={handleSubmit}>
-        <AccessibleField id="pay-biz-id" label="Payment ID (PAY-*)" error={fieldError} required>
-          {(p) => <Input {...p} name="businessId" disableAutocorrect value={businessId} onChange={(e) => setBusinessId(e.target.value)} required />}
-        </AccessibleField>
+        {review ? (
+          <div className="grid gap-3" role="status">
+            <p className="eq-metric">{formatCurrency(numericAmount, currencyCode)}</p>
+            <p>Billing period · {periodStartDate} to {periodEndDate}</p>
+            <p>Paid on {paidOnDate} by {paymentMethod}</p>
+            <p>Reference · {referenceNumber.trim() || 'None supplied'}</p>
+            <p>Confirming adds a permanent ledger entry. Corrections require a void.</p>
+          </div>
+        ) : <>
         <AccessibleField id="pay-amount" label={`Amount (${currencyCode})`} required>
           {(p) => (
             <Input
               {...p}
               name="amount"
-              inputMode="decimal"
+              type="number" min="0.01" step="0.01" inputMode="decimal"
               disableAutocorrect
               value={amountText}
               onChange={(e) => setAmountText(e.target.value)}
@@ -119,16 +137,16 @@ export function RecordPaymentModal({
             />
           )}
         </AccessibleField>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+        <div className="grid gap-x-3 sm:grid-cols-2">
           <AccessibleField id="pay-start" label="Period Start" required>
-            {(p) => <Input {...p} name="periodStartDate" value={periodStartDate} onChange={(e) => setPeriodStartDate(e.target.value)} required />}
+            {(p) => <Input {...p} type="date" name="periodStartDate" value={periodStartDate} onChange={(e) => setPeriodStartDate(e.target.value)} required />}
           </AccessibleField>
           <AccessibleField id="pay-end" label="Period End" required>
-            {(p) => <Input {...p} name="periodEndDate" value={periodEndDate} onChange={(e) => setPeriodEndDate(e.target.value)} required />}
+            {(p) => <Input {...p} type="date" name="periodEndDate" value={periodEndDate} onChange={(e) => setPeriodEndDate(e.target.value)} required />}
           </AccessibleField>
         </div>
         <AccessibleField id="pay-paid-on" label="Paid On Date" required>
-          {(p) => <Input {...p} name="paidOnDate" value={paidOnDate} onChange={(e) => setPaidOnDate(e.target.value)} required />}
+          {(p) => <Input {...p} type="date" name="paidOnDate" value={paidOnDate} onChange={(e) => setPaidOnDate(e.target.value)} required />}
         </AccessibleField>
         <AccessibleField id="pay-method" label="Payment Method" required>
           {(p) => <Input {...p} name="paymentMethod" value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)} required />}
@@ -137,12 +155,21 @@ export function RecordPaymentModal({
           {(p) => <Input {...p} name="referenceNumber" disableAutocorrect value={referenceNumber} onChange={(e) => setReferenceNumber(e.target.value)} />}
         </AccessibleField>
 
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
-          <Button type="button" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button type="submit" variant="primary">
-            Record {formatCurrency(numericAmount, currencyCode)}
+        </>}
+        <div className="my-4 grid gap-2 rounded-lg bg-surface-muted p-4">
+          <p>Planned charge · {formatCurrency(expected / 100, currencyCode)}</p>
+          {paid === undefined ? <p>Load older payments before reviewing the period balance.</p>
+            : periodStartDate && periodEndDate && periodEndDate >= periodStartDate ? <>
+              <p>Paid for this exact period · {formatCurrency(paid / 100, currencyCode)}</p>
+              <strong>{remaining < 0 ? 'Above planned charge' : 'Remaining after payment'} · {
+                formatCurrency(Math.abs(remaining) / 100, currencyCode)}</strong>
+            </> : <p>Choose a billing period to preview the balance.</p>}
+        </div>
+        <div className="flex flex-wrap justify-end gap-3">
+          <Button disabled={saving} onClick={onClose}>Cancel</Button>
+          {review && <Button disabled={saving} onClick={() => { setReview(false); setApiError(null); }}>Edit payment</Button>}
+          <Button key={String(review)} disabled={saving} type="submit" variant="primary">
+            {saving ? 'Recording…' : review ? 'Confirm payment' : 'Review payment'}
           </Button>
         </div>
       </form>

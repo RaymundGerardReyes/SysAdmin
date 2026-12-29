@@ -1,10 +1,12 @@
 'use client';
 
 import { useState } from 'react';
+import type { ServiceDto } from '../../services/api/services.client';
 import { DataTable } from '@/components/tables/data-table';
 import { AccountVsAccessBadge } from '@/components/status/account-vs-access-badge';
 import { VerificationStatusBadge } from '@/components/status/verification-status-badge';
 import { Button } from '@/components/ui/button';
+import { formatLocalDate } from '@/lib/utils/dates';
 import type { ServiceAccountDto } from '../api/service-accounts.client';
 import { CreateServiceAccountModal } from './create-service-account-modal';
 import { EditServiceAccountModal } from './edit-service-account-modal';
@@ -13,10 +15,10 @@ import { ProviderVerificationModal } from './provider-verification-modal';
 
 export interface ServiceAccountTableProps {
   readonly initialAccounts: ReadonlyArray<ServiceAccountDto>;
-  readonly defaultServiceId?: string;
+  readonly service: Pick<ServiceDto, 'id' | 'name' | 'businessId'>;
 }
 
-export function ServiceAccountTable({ initialAccounts, defaultServiceId }: ServiceAccountTableProps) {
+export function ServiceAccountTable({ initialAccounts, service }: ServiceAccountTableProps) {
   const [accounts, setAccounts] = useState<ReadonlyArray<ServiceAccountDto>>(initialAccounts);
   const [verifyTarget, setVerifyTarget] = useState<ServiceAccountDto | null>(null);
   const [statusTarget, setStatusTarget] = useState<ServiceAccountDto | null>(null);
@@ -27,39 +29,38 @@ export function ServiceAccountTable({ initialAccounts, defaultServiceId }: Servi
     <div>
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBlockEnd: '1rem' }}>
         <Button type="button" variant="primary" onClick={() => setIsCreateOpen(true)}>
-          Register Service Account
+          Add login
         </Button>
       </div>
       <DataTable
-        caption="External Provider Service Accounts (Vault References Only — Zero Raw Secrets)"
+        caption={`Logins for ${service.name}`}
+        emptyMessage="No logins yet. Choose Add login to save the email and password people use."
         rows={accounts}
         getRowKey={(a) => a.id}
         columns={[
-          { key: 'identifier', header: 'Account Identifier', isRowHeader: true, render: (a) => a.accountIdentifier },
-          { key: 'label', header: 'Display Label', render: (a) => a.displayLabel },
+          { key: 'identifier', header: 'Email or username', isRowHeader: true, render: (a) => (
+            <>{a.accountIdentifier}<small className="block font-normal text-text-muted">{a.displayLabel}</small></>
+          ) },
           {
-            key: 'vault',
-            header: 'Vault Reference',
-            render: (a) => <code>{a.credentialVaultRef ?? 'SSO-Federated'}</code>
+            key: 'password',
+            header: 'Password',
+            render: (a) => a.hasStoredPassword
+              ? <>Saved<small className="block text-text-muted">{formatLocalDate(a.passwordUpdatedAtUtc)}</small></>
+              : <span className="text-text-muted">None saved</span>
           },
           {
             key: 'state',
-            header: 'External Account State',
+            header: 'Status',
             render: (a) => (
-              <AccountVsAccessBadge
-                externalAccountStatus={a.externalStatus}
-                isSharedAccount={a.isSharedAccount}
-              />
+              <div className="flex flex-wrap items-center gap-1.5">
+                <AccountVsAccessBadge externalAccountStatus={a.externalStatus} isSharedAccount={a.isSharedAccount} />
+                <VerificationStatusBadge status={a.verificationStatus} />
+              </div>
             )
           },
           {
-            key: 'verified',
-            header: 'Verification',
-            render: (a) => <VerificationStatusBadge status={a.verificationStatus} />
-          },
-          {
             key: 'seats',
-            header: 'Active Seats',
+            header: 'People using it',
             align: 'end',
             render: (a) => String(a.activeAssignmentCount)
           },
@@ -70,24 +71,24 @@ export function ServiceAccountTable({ initialAccounts, defaultServiceId }: Servi
               <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                 <Button
                   type="button"
-                  aria-label={`Edit details and vault reference for ${a.accountIdentifier}`}
+                  aria-label={`Edit login details for ${a.accountIdentifier}`}
                   onClick={() => setEditTarget(a)}
                 >
-                  Edit / Rotate Vault
+                  Edit login
                 </Button>
                 <Button
                   type="button"
-                  aria-label={`Verify provider status for ${a.accountIdentifier}`}
+                  aria-label={`Confirm login works for ${a.accountIdentifier}`}
                   onClick={() => setVerifyTarget(a)}
                 >
-                  Verify Provider
+                  Confirm login
                 </Button>
                 <Button
                   type="button"
-                  aria-label={`Change external status for ${a.accountIdentifier}`}
+                  aria-label={`Change status for ${a.accountIdentifier}`}
                   onClick={() => setStatusTarget(a)}
                 >
-                  Change Status
+                  Change status
                 </Button>
               </div>
             )
@@ -121,14 +122,16 @@ export function ServiceAccountTable({ initialAccounts, defaultServiceId }: Servi
         <EditServiceAccountModal
           account={editTarget}
           onClose={() => setEditTarget(null)}
-          onUpdated={(updated) =>
+          onUpdated={(updated, passwordChanged) =>
             setAccounts((prev) =>
               prev.map((a) =>
                 a.id === updated.id
                   ? {
                       ...a,
                       displayLabel: updated.displayLabel,
-                      credentialVaultRef: updated.credentialVaultRef,
+                      hasStoredPassword: updated.hasStoredPassword,
+                      passwordUpdatedAtUtc: !updated.hasStoredPassword ? null
+                        : passwordChanged ? new Date().toISOString() : a.passwordUpdatedAtUtc,
                       rowVersion: updated.rowVersion
                     }
                   : a
@@ -138,21 +141,22 @@ export function ServiceAccountTable({ initialAccounts, defaultServiceId }: Servi
         />
       ) : null}
 
-      <CreateServiceAccountModal
-        open={isCreateOpen}
-        defaultServiceId={defaultServiceId}
+      {isCreateOpen && <CreateServiceAccountModal
+        open
+        service={service}
         onClose={() => setIsCreateOpen(false)}
         onCreated={(created) =>
           setAccounts((prev) => [
             {
               id: created.id,
               serviceId: created.serviceId,
-              serviceBusinessId: 'SVC-LINKED',
-              serviceName: 'Managed Service',
+              serviceBusinessId: service.businessId,
+              serviceName: service.name,
               accountIdentifier: created.accountIdentifier,
               displayLabel: created.displayLabel,
               isSharedAccount: created.isSharedAccount,
-              credentialVaultRef: null,
+              hasStoredPassword: created.hasStoredPassword,
+              passwordUpdatedAtUtc: created.hasStoredPassword ? new Date().toISOString() : null,
               externalStatus: created.externalStatus,
               verificationStatus: created.verificationStatus,
               verifiedAtUtc: null,
@@ -162,7 +166,7 @@ export function ServiceAccountTable({ initialAccounts, defaultServiceId }: Servi
             ...prev
           ])
         }
-      />
+      />}
     </div>
   );
 }

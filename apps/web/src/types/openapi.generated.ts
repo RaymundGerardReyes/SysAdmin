@@ -219,7 +219,7 @@ export interface components {
       readonly "accountIdentifier": string;
       readonly "displayLabel": string;
       readonly "isSharedAccount": boolean;
-      readonly "credentialVaultRef": string | null;
+      readonly "password"?: string | null;
     };
     readonly "CreateServiceRequest": {
       readonly "businessId": string | null;
@@ -1362,6 +1362,7 @@ export interface components {
       readonly "externalStatus": string;
       readonly "verificationStatus": string;
       readonly "rowVersion": unknown;
+      readonly "hasStoredPassword": boolean;
     };
     readonly "ServiceAccountDetailDto": {
       readonly "id": string;
@@ -1369,7 +1370,7 @@ export interface components {
       readonly "accountIdentifier": string;
       readonly "displayLabel": string;
       readonly "isSharedAccount": boolean;
-      readonly "credentialVaultRef": string | null;
+      readonly "hasStoredPassword": boolean;
       readonly "externalStatus": string;
       readonly "verificationStatus": string;
       readonly "rowVersion": unknown;
@@ -1382,17 +1383,18 @@ export interface components {
       readonly "accountIdentifier": string;
       readonly "displayLabel": string;
       readonly "isSharedAccount": boolean;
-      readonly "credentialVaultRef": string | null;
       readonly "externalStatus": string;
       readonly "verificationStatus": string;
       readonly "verifiedAtUtc": string | null;
       readonly "activeAssignmentCount": unknown;
       readonly "rowVersion": unknown;
+      readonly "passwordUpdatedAtUtc"?: string | null;
+      readonly "hasStoredPassword"?: boolean;
     };
     readonly "ServiceAccountUpdatedDto": {
       readonly "id": string;
       readonly "displayLabel": string;
-      readonly "credentialVaultRef": string | null;
+      readonly "hasStoredPassword": boolean;
       readonly "rowVersion": unknown;
     };
     readonly "ServiceCreatedDto": {
@@ -1614,8 +1616,9 @@ export interface components {
     };
     readonly "UpdateServiceAccountRequest": {
       readonly "displayLabel": string;
-      readonly "credentialVaultUri": string | null;
       readonly "expectedRowVersion": unknown;
+      readonly "newPassword"?: string | null;
+      readonly "removePassword"?: boolean;
     };
     readonly "UpdateServiceRequest": {
       readonly "name": string;

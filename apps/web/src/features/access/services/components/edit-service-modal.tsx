@@ -11,6 +11,7 @@ import { Select } from '@/components/ui/select';
 import { ApiClientError } from '@/lib/api/browser-client';
 import { translateProblemDetails, type TranslatedUiError } from '@/lib/api/error-translator';
 import { updateService, type ServiceDto, type ServiceStatus } from '../api/services.client';
+import { buildServiceCategoryOptions } from '../service-categories';
 
 const SERVICE_STATUS_TO_CODE: Record<string, '1' | '2' | '3' | '4'> = {
   Active: '1',
@@ -103,7 +104,14 @@ export function EditServiceModal({ open, service, onClose, onUpdated }: EditServ
           {(aria) => <Input {...aria} value={name} onChange={(e) => setName(e.target.value)} />}
         </AccessibleField>
         <AccessibleField id="svc-edit-category" label="Category" required>
-          {(aria) => <Input {...aria} value={category} onChange={(e) => setCategory(e.target.value)} />}
+          {(aria) => (
+            <Select
+              {...aria}
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              options={buildServiceCategoryOptions(service.category)}
+            />
+          )}
         </AccessibleField>
         <AccessibleField id="svc-edit-vendor" label="Provider Vendor">
           {(aria) => <Input {...aria} value={providerVendor} onChange={(e) => setProviderVendor(e.target.value)} />}

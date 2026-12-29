@@ -44,9 +44,13 @@ describe('SafeFieldRestoreWizard integration', () => {
       />
     );
 
+    expect(screen.getByLabelText('name')).not.toBeChecked();
+    fireEvent.click(screen.getByLabelText('name'));
     fireEvent.click(screen.getByLabelText('description'));
     fireEvent.click(screen.getByRole('button', { name: /Review Conflicts & Reason/i }));
 
+    fireEvent.change(screen.getByLabelText(/Review reference/i), { target: { value: 'HR-27' } });
+    fireEvent.change(screen.getByLabelText(/Type RESTORE SELECTED FIELDS/i), { target: { value: 'RESTORE SELECTED FIELDS' } });
     fireEvent.change(screen.getByLabelText(/Mandatory Audit Reason/i), {
       target: { value: 'Revert accidental rename approved by Governance.' }
     });
@@ -55,6 +59,9 @@ describe('SafeFieldRestoreWizard integration', () => {
     expect(await screen.findByText(/Acknowledge live field conflicts/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByLabelText(/I have reviewed the live values/i));
+    fireEvent.click(screen.getByRole('button', { name: /Execute Safe Field Restore/i }));
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByLabelText(/I reviewed the selected fields/i));
     fireEvent.click(screen.getByRole('button', { name: /Execute Safe Field Restore/i }));
 
     await waitFor(() => {

@@ -81,9 +81,11 @@ export function useGoogleChatOAuthPopup(configuredClientId?: string) {
   const [isLaunching, setIsLaunching] = useState(false);
 
   const requestAuthorizationCode = useCallback(async (): Promise<string> => {
-    const clientId = (configuredClientId || process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '').trim();
+    const clientId = configuredClientId?.trim() ||
+      process.env.NEXT_PUBLIC_GOOGLE_CHAT_CLIENT_ID?.trim() ||
+      process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim();
     if (!clientId) {
-      throw new Error('Google OAuth Client ID is not configured (NEXT_PUBLIC_GOOGLE_CLIENT_ID).');
+      throw new Error('Google Chat OAuth client ID is missing. Check NEXT_PUBLIC_GOOGLE_CHAT_CLIENT_ID.');
     }
 
     setIsLaunching(true);
@@ -95,6 +97,7 @@ export function useGoogleChatOAuthPopup(configuredClientId?: string) {
       }
 
       return await new Promise<string>((resolve, reject) => {
+        const originHelp = `Add ${window.location.origin} to Authorized JavaScript origins for Google Chat OAuth client ${clientId} in Google Cloud Console.`;
         const client = oauth2.initCodeClient({
           client_id: clientId,
           scope: GOOGLE_CHAT_SCOPES,
@@ -103,7 +106,7 @@ export function useGoogleChatOAuthPopup(configuredClientId?: string) {
           prompt: 'consent',
           callback: (resp) => {
             if (resp.error) {
-              reject(new Error(resp.error_description || resp.error));
+              reject(new Error(resp.error === 'origin_mismatch' ? originHelp : resp.error_description || resp.error));
               return;
             }
             if (!resp.code) {
@@ -115,7 +118,7 @@ export function useGoogleChatOAuthPopup(configuredClientId?: string) {
           error_callback: (err) => {
             const msg =
               err.type === 'popup_closed'
-                ? 'Google sign-in popup was closed before completing consent.'
+                ? `Google Chat authorization did not finish. Did Google show origin_mismatch? ${originHelp}`
                 : err.type === 'popup_failed_to_open'
                   ? 'Popup was blocked by your browser. Allow popups for this site and retry.'
                   : err.message || 'Google sign-in popup failed.';

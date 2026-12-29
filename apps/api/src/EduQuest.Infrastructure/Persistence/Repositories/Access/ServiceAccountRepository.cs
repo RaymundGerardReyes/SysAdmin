@@ -29,13 +29,16 @@ public sealed class ServiceAccountRepository(EduQuestDbContext dbContext) : ISer
                 a.AccountIdentifier.Value,
                 a.DisplayLabel,
                 a.IsSharedAccount,
-                a.CredentialVaultRef != null ? a.CredentialVaultRef.ReferenceUri : null,
                 a.ExternalStatus.ToString(),
                 a.VerificationStatus.ToString(),
                 a.VerifiedAtUtc,
                 dbContext.AccessAssignments.Count(x =>
                     x.ServiceAccountId == a.Id && x.Status != EmployeeAccessStatus.Removed),
-                a.RowVersion))
+                a.RowVersion,
+                dbContext.ServiceAccountPasswords
+                    .Where(p => p.Id == a.Id)
+                    .Select(p => (DateTimeOffset?)p.UpdatedAtUtc)
+                    .FirstOrDefault()))
             .ToListAsync(ct);
 
     public Task AddAsync(ServiceAccount account, CancellationToken ct) =>

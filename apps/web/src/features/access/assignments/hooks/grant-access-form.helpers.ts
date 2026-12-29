@@ -29,30 +29,41 @@ export function buildServiceAccountOptions(
       badge: accountMode,
       searchKeywords: `${sa.serviceName} ${sa.serviceBusinessId} ${sa.accountIdentifier} ${sa.displayLabel} ${accountMode} ${sa.verificationStatus}`,
       disabled: !isExternalActive,
-      disabledReason: !isExternalActive ? `Account ${sa.externalStatus}` : undefined
+      disabledReason: isExternalActive
+        ? undefined
+        : sa.externalStatus === 'PendingVerification'
+          ? 'Choose Confirm login first'
+          : `Account ${sa.externalStatus}`
     };
   });
 }
 
+/** The server also accepts people on leave, but they are deliberately not offered new seats here. */
+const SEAT_ELIGIBLE_STATUSES: ReadonlySet<string> = new Set(['active', 'probationary']);
+
+const canReceiveSeat = (employee: EmployeeListItemDto) => SEAT_ELIGIBLE_STATUSES.has(employee.status.toLowerCase());
+
 export function buildEmployeeOptions(
   employees: ReadonlyArray<EmployeeListItemDto>,
-  activeAssignedEmployeeIdsForAccount: ReadonlySet<string>
+  activeAssignedEmployeeIdsForAccount: ReadonlySet<string>,
+  selectedEmployeeIds: ReadonlySet<string> = new Set()
 ): ReadonlyArray<EntityComboboxOption> {
   const sorted = [...employees].sort((a, b) => {
-    const aActive = a.status.toLowerCase() === 'active' ? 0 : 1;
-    const bActive = b.status.toLowerCase() === 'active' ? 0 : 1;
-    if (aActive !== bActive) return aActive - bActive;
+    const byEligibility = Number(canReceiveSeat(b)) - Number(canReceiveSeat(a));
+    if (byEligibility !== 0) return byEligibility;
     return a.derivedFullName.localeCompare(b.derivedFullName);
   });
 
   return sorted.map((emp) => {
     const isActive = emp.status.toLowerCase() === 'active';
     const isAlreadyAssigned = activeAssignedEmployeeIdsForAccount.has(emp.id);
-    const disabledReason = !isActive
+    const disabledReason = !canReceiveSeat(emp)
       ? `Status: ${emp.status}`
       : isAlreadyAssigned
         ? 'Already assigned'
-        : undefined;
+        : selectedEmployeeIds.has(emp.id)
+          ? 'Added'
+          : undefined;
 
     return {
       value: emp.id,
@@ -61,7 +72,7 @@ export function buildEmployeeOptions(
       subtitle: `${emp.workEmail} \u00b7 ${emp.departmentName} \u00b7 ${emp.jobTitle}`,
       badge: isActive ? emp.departmentName : emp.status,
       searchKeywords: `${emp.businessId} ${emp.derivedFullName} ${emp.workEmail} ${emp.departmentName} ${emp.jobTitle}`,
-      disabled: !isActive || isAlreadyAssigned,
+      disabled: disabledReason !== undefined,
       disabledReason
     };
   });

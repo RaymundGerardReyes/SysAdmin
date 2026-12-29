@@ -102,7 +102,7 @@ export function FloatingGoogleChatWidget({
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
         </svg>
-        <span>Google Chat</span>
+        <span className="hidden sm:inline">Google Chat</span>
         {isLiveConnected ? <span className="eq-gchat-fab-dot" aria-hidden="true" /> : null}
         {inbox.unreadCount > 0 ? (
           <span className="eq-gchat-fab-badge" aria-label={`${inbox.unreadCount} unread spaces`}>

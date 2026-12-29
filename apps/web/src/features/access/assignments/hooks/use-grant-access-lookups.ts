@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ApiClientError } from '@/lib/api/browser-client';
-import type { TranslatedUiError } from '@/lib/api/error-translator';
+import { translateProblemDetails, type TranslatedUiError } from '@/lib/api/error-translator';
 import { normalizeComboboxQueryTokens } from '@/components/ui/entity-combobox-listbox';
 import {
   listServiceAccounts,
@@ -29,9 +29,20 @@ export interface UseGrantAccessLookupsResult {
   readonly isLoading: boolean;
   readonly isSearchingEmployees: boolean;
   readonly isEmployeeListTruncated: boolean;
-  readonly loadError: TranslatedUiError | null;
+  readonly hasLoadedAccounts: boolean;
+  readonly accountsError: TranslatedUiError | null;
+  readonly employeesError: TranslatedUiError | null;
   readonly setEmployeeSearchQuery: (rawQuery: string) => void;
   readonly reload: () => void;
+}
+
+function toLookupError(reason: unknown, what: string): TranslatedUiError {
+  if (reason instanceof ApiClientError) return reason.translated;
+  return {
+    ...translateProblemDetails({ detail: `Could not load ${what}.` }, 0),
+    errorCode: 'LOOKUP_LOAD_FAILED',
+    actionableGuidance: 'Check your network connection, then choose Retry Lookup.'
+  };
 }
 
 async function fetchAllEmployeesCapped(): Promise<{
@@ -83,7 +94,9 @@ export function useGrantAccessLookups(
   const [isLoading, setIsLoading] = useState(false);
   const [isSearchingEmployees, setIsSearchingEmployees] = useState(false);
   const [isEmployeeListTruncated, setIsEmployeeListTruncated] = useState(false);
-  const [loadError, setLoadError] = useState<TranslatedUiError | null>(null);
+  const [hasLoadedAccounts, setHasLoadedAccounts] = useState(false);
+  const [accountsError, setAccountsError] = useState<TranslatedUiError | null>(null);
+  const [employeesError, setEmployeesError] = useState<TranslatedUiError | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
 
   const reload = useCallback(() => {
@@ -106,40 +119,25 @@ export function useGrantAccessLookups(
 
     let cancelled = false;
     setIsLoading(true);
-    setLoadError(null);
+    setAccountsError(null);
+    setEmployeesError(null);
     setRemoteMatchedEmployees([]);
     setEmployeeSearchQuery('');
 
     Promise.allSettled([listServiceAccounts(scopedServiceId), fetchAllEmployeesCapped()])
       .then(([accountsOutcome, employeesOutcome]) => {
         if (cancelled) return;
-        let firstError: unknown = null;
         if (accountsOutcome.status === 'fulfilled') {
-          setServiceAccounts(
-            accountsOutcome.value.length > 0 ? accountsOutcome.value : initialServiceAccounts
-          );
+          setServiceAccounts(accountsOutcome.value);
+          setHasLoadedAccounts(true);
         } else {
-          if (initialServiceAccounts.length > 0) setServiceAccounts(initialServiceAccounts);
-          firstError = accountsOutcome.reason;
+          setAccountsError(toLookupError(accountsOutcome.reason, 'logins'));
         }
         if (employeesOutcome.status === 'fulfilled') {
           setBaseEmployees(employeesOutcome.value.items);
           setIsEmployeeListTruncated(employeesOutcome.value.isTruncated);
-        } else if (!firstError) {
-          firstError = employeesOutcome.reason;
-        }
-
-        if (firstError) {
-          if (firstError instanceof ApiClientError) {
-            setLoadError(firstError.translated);
-          } else {
-            setLoadError({
-              errorCode: 'LOOKUP_LOAD_FAILED',
-              summary: 'Unable to load service accounts or employees.',
-              actionableGuidance: 'Check your network connection and click Retry Lookup.',
-              correlationId: 'client-local'
-            } as TranslatedUiError);
-          }
+        } else {
+          setEmployeesError(toLookupError(employeesOutcome.reason, 'employees'));
         }
       })
       .finally(() => {
@@ -205,13 +203,15 @@ export function useGrantAccessLookups(
   }, [serviceAccounts]);
 
   return {
+    hasLoadedAccounts,
+    accountsError,
+    employeesError,
     serviceAccounts,
     employees,
     services,
     isLoading,
     isSearchingEmployees,
     isEmployeeListTruncated,
-    loadError,
     setEmployeeSearchQuery,
     reload
   };

@@ -1,6 +1,8 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { EntityCombobox, type EntityComboboxOption } from '@/components/ui/entity-combobox';
+import { listDepartments } from '@/features/core/departments/api/departments.client';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Dialog } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -34,16 +36,31 @@ export function Employee360LifecycleActions({
   const [statusModalOpen, setStatusModalOpen] = useState(false);
   const [deptModalOpen, setDeptModalOpen] = useState(false);
   const [editProfileOpen, setEditProfileOpen] = useState(false);
-  const [newStatusCode, setNewStatusCode] = useState('5');
-  const [endDate, setEndDate] = useState('2026-11-30');
+  const [newStatusCode, setNewStatusCode] = useState('');
+  const [endDate, setEndDate] = useState('');
   const [auditReason, setAuditReason] = useState('');
-  const [newDepartmentId, setNewDepartmentId] = useState(currentDepartmentId);
+  const [newDepartmentId, setNewDepartmentId] = useState('');
+  const [options, setOptions] = useState<EntityComboboxOption[]>([]);
+  const [loadError, setLoadError] = useState(false);
+  useEffect(() => {
+    if (!deptModalOpen) return;
+    let active = true;
+    setNewDepartmentId('');
+    setLoadError(false);
+    setOptions([]);
+    listDepartments().then(({ items }) => {
+      if (active) setOptions(items.filter((d) => d.id !== currentDepartmentId && d.status === 'Active')
+        .map((d) => ({ label: d.name, code: d.businessId, value: d.id })));
+    }).catch(() => { if (active) setLoadError(true); });
+    return () => { active = false; };
+  }, [currentDepartmentId, deptModalOpen]);
   const [apiError, setApiError] = useState<TranslatedUiError | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   const handleStatusSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setApiError(null);
+    if (!newStatusCode) return;
     try {
       const res = await updateEmployeeStatus(employeeId, {
         newStatus: Number(newStatusCode),
@@ -63,6 +80,8 @@ export function Employee360LifecycleActions({
   const handleDeptSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setApiError(null);
+    if (!options.some((d) => d.value === newDepartmentId) ||
+        !/^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(newDepartmentId)) return;
     try {
       const res = await updateEmployeeDepartment(employeeId, {
         newDepartmentId: newDepartmentId.trim(),
@@ -77,7 +96,7 @@ export function Employee360LifecycleActions({
   };
 
   return (
-    <section style={{ marginBlockEnd: '1.25rem' }}>
+    <section className="eq-panel">
       <UnderstandableErrorSummary error={apiError} />
       {successMsg ? <AlertBanner tone="success" title={successMsg} /> : null}
       <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
@@ -90,7 +109,9 @@ export function Employee360LifecycleActions({
           Transfer Department
         </Button>
         {currentStatus !== 'Terminated' && currentStatus !== 'Resigned' ? (
-          <Button type="button" variant="danger" onClick={() => setStatusModalOpen(true)}>
+          <Button type="button" variant="danger" onClick={() => {
+            setNewStatusCode(''); setEndDate(''); setAuditReason(''); setStatusModalOpen(true);
+          }}>
             Trigger Status / Offboarding
           </Button>
         ) : null}
@@ -106,12 +127,13 @@ export function Employee360LifecycleActions({
                 name="newStatus"
                 value={newStatusCode}
                 onChange={(e) => setNewStatusCode(e.target.value)}
-                options={EMPLOYMENT_STATUS_OPTIONS.filter((o) => o.value !== '1')}
+                required
+                options={[{ value: '', label: 'Select a standing' }, ...EMPLOYMENT_STATUS_OPTIONS.filter((o) => o.value !== '1')]}
               />
             )}
           </AccessibleField>
           <AccessibleField id="emp-end-dt" label="Effective End Date (YYYY-MM-DD)">
-            {(p) => <Input {...p} name="endDate" value={endDate} onChange={(e) => setEndDate(e.target.value)} />}
+            {(p) => <Input {...p} type="date" name="endDate" value={endDate} onChange={(e) => setEndDate(e.target.value)} />}
           </AccessibleField>
           <AccessibleField id="emp-offboard-reason" label="Mandatory Audit Reason" required>
             {(p) => <Input {...p} name="auditReason" value={auditReason} onChange={(e) => setAuditReason(e.target.value)} required />}
@@ -126,12 +148,14 @@ export function Employee360LifecycleActions({
       <Dialog open={deptModalOpen} onClose={() => setDeptModalOpen(false)} title="Transfer Employee Department">
         <form onSubmit={handleDeptSubmit}>
           <OptimisticVersionGuard expectedRowVersion={rowVersion} hasConflict={Boolean(apiError?.isConcurrencyConflict)} />
-          <AccessibleField id="emp-transfer-dept" label="Target Active Department UUID" required>
-            {(p) => <Input {...p} name="newDepartmentId" disableAutocorrect value={newDepartmentId} onChange={(e) => setNewDepartmentId(e.target.value)} required />}
+          {loadError && <p role="alert">Unable to load departments. Close and reopen to retry.</p>}
+          <AccessibleField id="emp-transfer-dept" label="Target active department" required>
+            {(p) => <EntityCombobox id={p.id} name="newDepartmentId" options={options}
+              value={newDepartmentId} onChange={setNewDepartmentId} required />}
           </AccessibleField>
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
             <Button type="button" onClick={() => setDeptModalOpen(false)}>Cancel</Button>
-            <Button type="submit" variant="primary">Confirm Transfer</Button>
+            <Button type="submit" variant="primary" disabled={!newDepartmentId}>Confirm Transfer</Button>
           </div>
         </form>
       </Dialog>

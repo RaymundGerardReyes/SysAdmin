@@ -49,7 +49,7 @@ export function CreateSubscriptionModal({ open, onClose, onCreated }: CreateSubs
   const [serviceId, setServiceId] = useState('');
   const [planName, setPlanName] = useState('');
   const [cycle, setCycle] = useState('1');
-  const [expectedAmount, setExpectedAmount] = useState('2500');
+  const [expectedAmount, setExpectedAmount] = useState('');
   const [currencyCode, setCurrencyCode] = useState('PHP');
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [apiError, setApiError] = useState<TranslatedUiError | null>(null);
@@ -102,7 +102,7 @@ export function CreateSubscriptionModal({ open, onClose, onCreated }: CreateSubs
       serviceId,
       planName,
       cycle: Number(cycle),
-      expectedAmount: Number(expectedAmount),
+      expectedAmount: expectedAmount.trim() ? Number(expectedAmount) : undefined,
       currencyCode
     });
 

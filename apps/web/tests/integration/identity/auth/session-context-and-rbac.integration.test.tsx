@@ -34,8 +34,8 @@ describe('SessionContext & RoleAwareNav RBAC integration', () => {
     );
 
     expect(screen.getByRole('link', { name: 'Subscriptions' })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Application users' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Migration & release' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'EduQuest users' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Data migration' })).not.toBeInTheDocument();
     expect(screen.getByText('FinanceRole:true')).toBeInTheDocument();
     expect(screen.getByText('SecurityRole:false')).toBeInTheDocument();
     expect(screen.getByText('BillingPerm:true')).toBeInTheDocument();
@@ -59,8 +59,8 @@ describe('SessionContext & RoleAwareNav RBAC integration', () => {
     );
 
     expect(screen.getByRole('link', { name: 'Departments' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Application users' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Migration & release' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'EduQuest users' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Data migration' })).toBeInTheDocument();
   });
 
   it('shows navigation items when granted via explicit permission code regardless of role name', () => {
@@ -81,6 +81,6 @@ describe('SessionContext & RoleAwareNav RBAC integration', () => {
     );
 
     expect(screen.getByRole('link', { name: 'Subscriptions' })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Application users' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'EduQuest users' })).not.toBeInTheDocument();
   });
 });

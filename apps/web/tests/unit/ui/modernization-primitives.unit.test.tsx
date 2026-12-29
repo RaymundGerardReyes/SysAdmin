@@ -43,7 +43,7 @@ describe('UI/UX Modernization Primitives (Tailwind v4 + Motion + modern-web-guid
     const overviewLink = screen.getByRole('link', { name: 'Overview' });
     expect(overviewLink).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('link', { name: 'Notifications' })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Roles & Policies' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Roles & permissions' })).not.toBeInTheDocument();
   });
 
   it('opens and closes MobileNavDrawer via native dialog showModal and close', () => {

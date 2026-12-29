@@ -64,7 +64,7 @@ public sealed class AccessAndBillingIntegrationTests(PostgresTestFixture fixture
         var accResp = await AccessAndBillingTestHelpers.PostIdempotentAsync(client, "/api/v1/access/service-accounts", "ab-acc", new
         {
             serviceId = svc.Id, accountIdentifier = $"ops-shared-{suffix}@eduquest.internal",
-            displayLabel = "Shared Ops Inbox", isSharedAccount = true, credentialVaultRef = "dotenvx://OPS_SHARED_KEY"
+            displayLabel = "Shared Ops Inbox", isSharedAccount = true, password = "Test-only-shared-pass"
         });
         Assert.Equal(HttpStatusCode.Created, accResp.StatusCode);
         var account = (await accResp.Content.ReadFromJsonAsync<ServiceAccountCreatedDto>())!;

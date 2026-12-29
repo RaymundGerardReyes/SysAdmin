@@ -36,9 +36,12 @@ export function SafeFieldRestoreWizard({
   onReloadLatest
 }: SafeFieldRestoreWizardProps) {
   const [step, setStep] = useState<1 | 2>(1);
-  const [selectedFields, setSelectedFields] = useState<string[]>(() =>
-    diffs.filter((d) => d.statusLabel === 'Restorable').map((d) => d.fieldName)
-  );
+  const [selectedFields, setSelectedFields] = useState<string[]>([]);
+  const [phrase, setPhrase] = useState('');
+  const [reference, setReference] = useState('');
+  const [confirmed, setConfirmed] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const requiredPhrase = 'RESTORE SELECTED FIELDS';
   const [acknowledged, setAcknowledged] = useState(false);
   const [auditReason, setAuditReason] = useState('');
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -58,6 +61,7 @@ export function SafeFieldRestoreWizard({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (step !== 2 || saving || restoredFieldsResult) return;
     setValidationError(null);
     setApiError(null);
 
@@ -79,17 +83,30 @@ export function SafeFieldRestoreWizard({
       return;
     }
 
+    if (!confirmed || !reference.trim() || phrase !== requiredPhrase) {
+      setValidationError('Enter the review reference, type the confirmation phrase and acknowledge the selected fields.');
+      return;
+    }
+    const reason = '[' + reference.trim() + '] ' + auditReason.trim();
+    if (reason.length > 500) {
+      setValidationError('Shorten the combined reference and reason to 500 characters or fewer.');
+      return;
+    }
+    setSaving(true);
     try {
       const result = await executeSafeFieldRestore({
         targetVersionId,
         expectedLiveRowVersion: currentLiveRowVersion,
         fieldMask: selectedFields,
-        auditReason: auditReason.trim(),
+        auditReason: reason,
         expectedLiveSnapshotJson: currentLiveSnapshotJson
       });
       setRestoredFieldsResult(result.restoredFields);
     } catch (err) {
       if (err instanceof ApiClientError) setApiError(err.translated);
+      else setValidationError("Unable to confirm the restore. Check the audit trail before retrying.");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -114,7 +131,7 @@ export function SafeFieldRestoreWizard({
         </AlertBanner>
       ) : null}
 
-      <form onSubmit={handleSubmit}>
+      {!restoredFieldsResult && <form onSubmit={handleSubmit}>
         <div hidden={step !== 1}>
           <VersionDiffViewer
             entityType={entityType}
@@ -153,6 +170,10 @@ export function SafeFieldRestoreWizard({
             acknowledged={acknowledged}
             onAcknowledgeChange={setAcknowledged}
           />
+          <p className="my-3">Restore from v{targetVersionNumber} · <strong>{selectedFields.join(', ')}</strong></p>
+          <AccessibleField id="review-reference" label="Review reference" required>
+            {(props) => <Input {...props} value={reference} onChange={(e) => setReference(e.target.value)} />}
+          </AccessibleField>
           <AccessibleField
             id="safe-restore-reason"
             label="Mandatory Audit Reason"
@@ -169,16 +190,25 @@ export function SafeFieldRestoreWizard({
               />
             )}
           </AccessibleField>
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.75rem' }}>
-            <Button type="button" onClick={() => setStep(1)}>
+          <AccessibleField id="restore-phrase" label={'Type ' + requiredPhrase} required>
+            {(props) => <Input {...props} autoComplete="off" value={phrase} onChange={(e) => setPhrase(e.target.value)} />}
+          </AccessibleField>
+          <label className="mb-5 flex items-start gap-2">
+            <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
+            I reviewed the selected fields and authorize a new version of this record.
+          </label>
+          <div className="flex flex-wrap justify-between gap-3">
+            <Button type="button" disabled={saving} onClick={() => {
+              setConfirmed(false); setAcknowledged(false); setPhrase(''); setValidationError(null); setStep(1);
+            }}>
               Previous Step
             </Button>
-            <Button type="submit" variant="primary">
+            <Button type="submit" variant="primary" disabled={saving}>
               Execute Safe Field Restore
             </Button>
           </div>
         </div>
-      </form>
+      </form>}
     </section>
   );
 }

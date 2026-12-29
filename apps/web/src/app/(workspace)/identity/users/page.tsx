@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { WorkspaceDataError } from '@/components/ui/workspace-panel';
+import { PageHeading, WorkspaceDataError } from '@/components/ui/workspace-panel';
 import { serverApiFetch } from '@/lib/api/server-fetch';
 import { ApplicationUserTable } from '@/features/identity/users/components/application-user-table';
 import { UserSessionsAndRolesDrawer } from '@/features/identity/users/components/user-sessions-and-roles-drawer';
@@ -16,14 +16,13 @@ export default async function IdentityUsersPage({
 
   return (
     <div>
-      <header>
-        <h1 id="main-heading" tabIndex={-1}>Application users</h1>
-        <p className="mt-2 text-sm text-text-muted">Manage application identity, role assignments, and active sessions.</p>
+      <PageHeading tag="Administration" title="EduQuest users"
+        description="People who can sign in to EduQuest, what they can do, and when they signed in. Employee records are kept separately.">
         <div className="mt-3 flex flex-wrap gap-4 text-sm font-semibold text-brand-accent">
-          <Link href="/identity/roles">Roles &amp; Policies</Link>
-          <Link href="/identity/users/sync-health">Login Registry Sync Health</Link>
+          <Link href="/identity/roles">Roles &amp; permissions</Link>
+          <Link href="/identity/users/sync-health">Sign-in list sync</Link>
         </div>
-      </header>
+      </PageHeading>
       <WorkspaceDataError error={list.error} />
       <div className={selected ? 'eq-detail-split' : undefined}>
         {list.data ? <ApplicationUserTable initialUsers={list.data.items} /> : <div />}

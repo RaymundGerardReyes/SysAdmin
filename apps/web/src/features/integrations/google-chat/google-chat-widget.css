@@ -13,7 +13,7 @@
   padding: 0.65rem 1.05rem;
   border-radius: 9999px;
   border: 1px solid rgb(255 255 255 / 0.16);
-  background: var(--brand-accent);
+  background: var(--eq-brand-purple, var(--brand-accent));
   color: #ffffff;
   font: inherit;
   font-size: 0.875rem;
@@ -47,6 +47,12 @@
   font-weight: 700;
   background: #ef4444;
   color: #ffffff;
+}
+
+@layer components {
+  @media (width < 640px) {
+    .eq-workspace-grid .eq-gchat-fab:where(button) { justify-content: center; }
+  }
 }
 
 @media (pointer: coarse) {

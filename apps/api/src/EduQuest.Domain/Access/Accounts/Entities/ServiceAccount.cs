@@ -36,6 +36,10 @@ public sealed class ServiceAccount : AggregateRoot<Guid>
     public string DisplayLabel { get; private set; }
     public bool IsSharedAccount { get; private set; }
     public CredentialVaultReference? CredentialVaultRef { get; private set; }
+
+    /// <summary>False for SSO accounts and for older text-only references, which never held a password.</summary>
+    public bool HasStoredPassword => CredentialVaultRef?.IsStoredPassword ?? false;
+
     public ExternalAccountStatus ExternalStatus { get; private set; }
     public ProviderVerificationStatus VerificationStatus { get; private set; }
     public DateTimeOffset? VerifiedAtUtc { get; private set; }

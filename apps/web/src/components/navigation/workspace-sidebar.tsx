@@ -1,3 +1,5 @@
+import Image from 'next/image';
+import shield from '@/assets/workspace/Shield.svg';
 import type { AuthenticatedSessionContext } from '@/types/rbac.types';
 import { RoleAwareNav } from './role-aware-nav';
 import { WorkspaceBrand } from './workspace-brand';
@@ -6,14 +8,20 @@ export function WorkspaceSidebar({ session }: { readonly session: AuthenticatedS
   return (
     <aside
       aria-label="Workspace sidebar"
-      className="eq-workspace-sidebar sticky top-0 hidden h-dvh flex-col gap-7 overflow-y-auto px-[18px] pt-[30px] pb-6 min-[900px]:flex"
+      className="eq-workspace-sidebar sticky top-0 hidden h-dvh flex-col gap-5 overflow-y-auto px-4 py-6 lg:flex"
     >
       <WorkspaceBrand />
-      <div className="rounded-lg bg-white/13 p-3">
-        <p className="text-[11px] text-[#e9d7f0]">WORKSPACE</p>
-        <p className="mt-1 text-xs font-semibold text-white">EduQuest · Internal V1</p>
-      </div>
+      <WorkspaceIdentity />
       <RoleAwareNav session={session} />
     </aside>
+  );
+}
+
+export function WorkspaceIdentity() {
+  return (
+    <div className="flex items-center gap-3 rounded-[10px] border border-white/15 bg-white/7 px-3.5 py-3">
+      <Image src={shield} width={20} height={20} unoptimized alt="" />
+      <div><strong className="text-white">Internal V1</strong><p className="text-xs">EduQuest workspace</p></div>
+    </div>
   );
 }

@@ -3,9 +3,11 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import bell from '@/assets/workspace/Bell1.svg';
-import { useCallback, useEffect, useId, useState } from 'react';
+import { InboxContext } from '@/components/navigation/unread-count';
+import { useContext, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   listUserNotifications,
   markAllNotificationsRead,
@@ -30,8 +32,14 @@ export function NotificationCenterPopover({
 }: NotificationCenterPopoverProps) {
   const popoverId = useId().replace(/:/g, '');
   const [unreadCount, setUnreadCount] = useState(initialUnreadCount);
+  const { update } = useContext(InboxContext);
+  useEffect(() => { update(unreadCount); }, [unreadCount, update]);
   const [items, setItems] = useState<ReadonlyArray<NotificationItemDto>>([]);
   const [markingAll, setMarkingAll] = useState(false);
+  const [markAllFailed, setMarkAllFailed] = useState(false);
+  const [load, setLoad] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const panelRef = useRef<HTMLElement>(null);
+  const closePanel = () => panelRef.current?.hidePopover?.();
   const [isVisible, setIsVisible] = useState(
     typeof document === 'undefined' ? true : document.visibilityState !== 'hidden'
   );
@@ -41,12 +49,15 @@ export function NotificationCenterPopover({
       const res = await listUserNotifications(true);
       setItems(res.page.items);
       setUnreadCount(Number(res.unreadCount ?? res.page.items.length));
+      setLoad('ready');
     } catch {
-      // Non-blocking background poll
+      // Keep the last good list on screen; only an inbox that never loaded shows the failure.
+      setLoad((state) => (state === 'ready' ? state : 'failed'));
     }
   }, []);
 
   useEffect(() => {
+    if (compact) void refreshInbox();
     const onVisibilityChange = () => {
       const nextVisible = document.visibilityState !== 'hidden';
       setIsVisible(nextVisible);
@@ -55,8 +66,12 @@ export function NotificationCenterPopover({
       }
     };
     document.addEventListener('visibilitychange', onVisibilityChange);
-    return () => document.removeEventListener('visibilitychange', onVisibilityChange);
-  }, [refreshInbox]);
+    window.addEventListener('eq-inbox-change', refreshInbox);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('eq-inbox-change', refreshInbox);
+    };
+  }, [compact, refreshInbox]);
 
   useEffect(() => {
     if (!isVisible) return;
@@ -71,10 +86,14 @@ export function NotificationCenterPopover({
   const handleMarkAllRead = async () => {
     if (markingAll || unreadCount === 0) return;
     setMarkingAll(true);
+    setMarkAllFailed(false);
     try {
       await markAllNotificationsRead();
       setItems([]);
       setUnreadCount(0);
+      window.dispatchEvent(new CustomEvent('eq-inbox-change', { detail: {} }));
+    } catch {
+      setMarkAllFailed(true);
     } finally {
       setMarkingAll(false);
     }
@@ -84,39 +103,66 @@ export function NotificationCenterPopover({
     <div style={{ display: 'inline-block', position: 'relative' }}>
       <Button
         type="button"
-        aria-label={compact ? 'Alerts' : undefined}
+        aria-label={compact ? `Alerts · ${unreadCount} unread` : undefined}
         onClick={() => void refreshInbox()}
         {...({ popoverTarget: popoverId } as Record<string, string>)}
       >
-        {compact ? <Image src={bell} width={18} height={18} unoptimized alt="" /> : 'Alerts'} <Badge tone={unreadCount > 0 ? 'warning' : 'neutral'}>{unreadCount}</Badge>
+        {compact ? <Image src={bell} width={18} height={18} unoptimized alt="" /> : 'Alerts'} {(!compact || unreadCount > 0) && <Badge tone={unreadCount > 0 ? 'warning' : 'neutral'}>{unreadCount}</Badge>}
       </Button>
 
       <section
         id={popoverId}
+        ref={panelRef}
         aria-label="Recent Operational Notifications"
-        {...({ popover: 'auto' } as Record<string, string>)}
-        style={{
-          inlineSize: 'min(26rem, 92vw)',
-          maxBlockSize: '28rem',
-          overflow: 'auto'
-        }}
+        popover="auto"
+        className="eq-popover eq-inbox"
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', marginBlockEnd: '0.75rem' }}>
-          <strong>Unread Alerts ({unreadCount})</strong>
-          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-            {unreadCount > 0 ? (
-              <Button type="button" disabled={markingAll} onClick={() => void handleMarkAllRead()}>
-                {markingAll ? 'Marking...' : 'Mark All Read'}
-              </Button>
-            ) : null}
-            <Link href="/notifications">View All</Link>
-          </div>
+        <header className="eq-inbox-header">
+          <h2 className="flex items-center gap-2 text-base font-semibold">
+            Unread Alerts
+            <Badge tone={unreadCount > 0 ? 'accent' : 'neutral'}>{unreadCount}</Badge>
+          </h2>
+          {unreadCount > 0 ? (
+            <button type="button" className="eq-alert-action eq-alert-open" disabled={markingAll}
+              onClick={() => void handleMarkAllRead()}>
+              {markingAll ? 'Marking...' : 'Mark All Read'}
+            </button>
+          ) : null}
+        </header>
+        <div className="eq-inbox-body" tabIndex={0} role="region" aria-label="Unread alerts">
+          {markAllFailed && (
+            <p role="alert" className="eq-alert-error">Alerts could not be marked as read. Try again.</p>
+          )}
+          {load === 'loading' && (
+            <div role="status" className="grid gap-3 py-3">
+              <span className="sr-only">Loading alerts</span>
+              {[0, 1, 2].map((row) => <Skeleton key={row} className="h-18 rounded-lg" />)}
+            </div>
+          )}
+          {load === 'failed' && (
+            <div role="alert" className="eq-alert-empty">
+              <p className="text-text-muted">Alerts could not be loaded.</p>
+              <Button type="button" onClick={() => void refreshInbox()}>Try again</Button>
+            </div>
+          )}
+          {load === 'ready' && (
+            <NotificationList
+              grouped
+              initialItems={items}
+              showMarkAllRead={false}
+              onNavigate={closePanel}
+              onUnreadDelta={(delta) => setUnreadCount((c) => Math.max(0, c + delta))}
+            />
+          )}
         </div>
-        <NotificationList
-          initialItems={items}
-          showMarkAllRead={false}
-          onUnreadDelta={(delta) => setUnreadCount((c) => Math.max(0, c + delta))}
-        />
+        <footer className="eq-inbox-footer">
+          {load === 'ready' && unreadCount > items.length && (
+            <span className="text-text-muted">Showing the latest {items.length} of {unreadCount}</span>
+          )}
+          <Link href="/notifications" className="eq-alert-action eq-alert-open ms-auto" onClick={closePanel}>
+            View All
+          </Link>
+        </footer>
       </section>
     </div>
   );

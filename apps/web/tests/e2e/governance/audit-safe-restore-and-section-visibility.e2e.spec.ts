@@ -26,7 +26,7 @@ test.describe('Governance Audit, Safe Restore & Section Visibility', () => {
     });
 
     await page.goto('/governance/section-visibility');
-    await expect(page.getByRole('heading', { name: /Heading-Based Section Visibility/i })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Hidden sections' })).toBeVisible();
 
     await page.getByLabel(/Select sec-1$/i).check();
     await page.getByRole('button', { name: /Hide Selected \(1 Root\)/i }).click();
@@ -43,7 +43,7 @@ test.describe('Governance Audit, Safe Restore & Section Visibility', () => {
   test('renders immutable audit ledger with search landmark', async ({ page }) => {
     await page.context().addCookies([AUTH_COOKIE]);
     await page.goto('/governance/audit');
-    await expect(page.getByRole('heading', { level: 1, name: 'Audit & versions' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Change history' })).toBeVisible();
     await expect(page.locator('search').getByRole('searchbox', { name: 'Filter by Entity Type' })).toBeVisible();
   });
 });

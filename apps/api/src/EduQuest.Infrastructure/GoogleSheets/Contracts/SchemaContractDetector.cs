@@ -6,7 +6,8 @@ namespace EduQuest.Infrastructure.GoogleSheets.Contracts;
 
 public sealed class SchemaContractDetector(
     IMigrationRepository migrationRepository,
-    IReadOnlySheetGateway sheetGateway) : ISchemaContractDetector
+    IReadOnlySheetGateway sheetGateway,
+    ISchemaContractCatalog contractCatalog) : ISchemaContractDetector
 {
     public async Task<SchemaContractGateResult> EvaluateAsync(
         string contractKey,
@@ -38,6 +39,16 @@ public sealed class SchemaContractDetector(
         }
 
         var snapshot = await migrationRepository.GetContractSnapshotAsync(contractKey, ct);
+        if (snapshot is not null
+            && contractCatalog.Find(contractKey) is { } reference
+            && !reference.Matches(snapshot.SheetTabName, snapshot.ExpectedFingerprint.Value))
+        {
+            return new SchemaContractGateResult(
+                SchemaContractGateStatus.DriftDetected,
+                "SCHEMA_CONTRACT_RECHECK_REQUIRED",
+                $"The last check of contract '{contractKey}' used the '{snapshot.SheetTabName}' tab or an outdated baseline. Check the '{reference.SheetTabName}' tab again.");
+        }
+
         if (snapshot is not null && snapshot.Status == SchemaContractStatus.DriftBlocked)
         {
             return new SchemaContractGateResult(

@@ -1,0 +1,5441 @@
+[
+  {
+    "w": 1304,
+    "bg": "#f9f5e9",
+    "row": true,
+    "gap": 12,
+    "px": 20,
+    "py": 20,
+    "children": [
+      {
+        "w": 1123,
+        "bg": "",
+        "row": false,
+        "gap": 12,
+        "px": 0,
+        "py": 0,
+        "children": [
+          {
+            "w": 1123,
+            "text": "DUMMY DATA ONLY  /  No production connection",
+            "size": 15,
+            "color": "#550f6e"
+          },
+          {
+            "w": 1123,
+            "text": "60 eligible rows is a forecast, not an import result. No test evidence, signatures or deployment confirmations exist.",
+            "size": 14,
+            "color": "#626262"
+          }
+        ]
+      },
+      {
+        "w": 129,
+        "bg": "#fdeded",
+        "row": false,
+        "gap": 0,
+        "px": 8,
+        "py": 8,
+        "children": [
+          {
+            "w": 113,
+            "text": "Production blocked",
+            "size": 12,
+            "color": "#9e2929"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "w": 1304,
+    "bg": "",
+    "row": true,
+    "gap": 16,
+    "px": 0,
+    "py": 0,
+    "children": [
+      {
+        "w": 424,
+        "bg": "#ffffff",
+        "row": false,
+        "gap": 8,
+        "px": 20,
+        "py": 20,
+        "children": [
+          { "w": 384, "text": "Core MVP", "size": 12, "color": "#7a159d" },
+          { "w": 384, "text": "12–14 weeks", "size": 24, "color": "#1f1f1f" },
+          {
+            "w": 384,
+            "text": "Optional · narrower core records and controls",
+            "size": 11,
+            "color": "#626262"
+          }
+        ]
+      },
+      {
+        "w": 424,
+        "bg": "#f2e8f5",
+        "row": false,
+        "gap": 8,
+        "px": 20,
+        "py": 20,
+        "children": [
+          {
+            "w": 384,
+            "text": "Internal V1 baseline",
+            "size": 12,
+            "color": "#7a159d"
+          },
+          { "w": 384, "text": "18–20 weeks", "size": 24, "color": "#1f1f1f" },
+          {
+            "w": 384,
+            "text": "Recommended · proposed pending approval",
+            "size": 11,
+            "color": "#626262"
+          }
+        ]
+      },
+      {
+        "w": 424,
+        "bg": "#ffffff",
+        "row": false,
+        "gap": 8,
+        "px": 20,
+        "py": 20,
+        "children": [
+          {
+            "w": 384,
+            "text": "Extended scope",
+            "size": 12,
+            "color": "#7a159d"
+          },
+          { "w": 384, "text": "22–26 weeks", "size": 24, "color": "#1f1f1f" },
+          {
+            "w": 384,
+            "text": "Optional · integrations and advanced workflow",
+            "size": 11,
+            "color": "#626262"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "w": 1304,
+    "bg": "#ffffff",
+    "row": false,
+    "gap": 16,
+    "px": 25,
+    "py": 25,
+    "children": [
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 16,
+        "px": 0,
+        "py": 0,
+        "children": [
+          {
+            "w": 1097,
+            "bg": "",
+            "row": false,
+            "gap": 4,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 1097,
+                "text": "Internal Extended · working scope",
+                "size": 18,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 1097,
+                "text": "Proposed extension for this dummy scenario. The approved baseline has not changed.",
+                "size": 13,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 141,
+            "bg": "#f9f5e9",
+            "row": false,
+            "gap": 0,
+            "px": 6,
+            "py": 6,
+            "children": [
+              {
+                "w": 129,
+                "text": "Scope approval pending",
+                "size": 11,
+                "color": "#725a12"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "text": "The existing 22–26 week option remains an estimate, not a commitment. Re-baseline scope, effort, budget and gate dates before adopting an extension; the 18–20 week gate register below still describes the baseline.",
+        "size": 13,
+        "color": "#626262"
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 16,
+        "px": 0,
+        "py": 0,
+        "children": [
+          {
+            "w": 619,
+            "bg": "#f7f1fa",
+            "row": false,
+            "gap": 6,
+            "px": 16,
+            "py": 16,
+            "children": [
+              {
+                "w": 587,
+                "text": "Carry forward · Internal V1",
+                "size": 14,
+                "color": "#550f6e"
+              },
+              {
+                "w": 587,
+                "text": "Employees and departments; service/access records; subscriptions and payments; application users; audit/restore; notifications; controlled migration. Employee records, app sign-in and provider access remain separate.",
+                "size": 13,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 619,
+            "bg": "#f7f1fa",
+            "row": false,
+            "gap": 6,
+            "px": 16,
+            "py": 16,
+            "children": [
+              {
+                "w": 587,
+                "text": "Proposed extension · approve separately",
+                "size": 14,
+                "color": "#550f6e"
+              },
+              {
+                "w": 587,
+                "text": "Integration preview, source-change detection, controlled replay and a post-cutover observation window. No live connectors, provider provisioning, automated charges or external notifications are enabled.",
+                "size": 13,
+                "color": "#626262"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "bg": "#550f6e",
+        "row": false,
+        "gap": 0,
+        "px": 0,
+        "py": 0,
+        "children": [
+          {
+            "w": 1254,
+            "bg": "#550f6e",
+            "row": true,
+            "gap": 16,
+            "px": 12,
+            "py": 12,
+            "children": [
+              {
+                "w": 330,
+                "text": "Role / proposed responsibility",
+                "size": 12,
+                "color": "#ffffff"
+              },
+              {
+                "w": 884,
+                "text": "Authority boundary",
+                "size": 12,
+                "color": "#ffffff"
+              }
+            ]
+          },
+          {
+            "w": 1254,
+            "bg": "#fafafb",
+            "row": true,
+            "gap": 16,
+            "px": 12,
+            "py": 12,
+            "children": [
+              {
+                "w": 330,
+                "text": "Source owner · HR / Finance / IT",
+                "size": 12,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 884,
+                "text": "Review source meaning and exception evidence; cannot self-grant release authority.",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 1254,
+            "bg": "#ffffff",
+            "row": true,
+            "gap": 16,
+            "px": 12,
+            "py": 12,
+            "children": [
+              {
+                "w": 330,
+                "text": "Operator · IT / authorized administrator",
+                "size": 12,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 884,
+                "text": "Prepare or run an approved staging attempt; cannot turn a result into client approval.",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 1254,
+            "bg": "#fafafb",
+            "row": true,
+            "gap": 16,
+            "px": 12,
+            "py": 12,
+            "children": [
+              {
+                "w": 330,
+                "text": "Reviewer / authorized client approver",
+                "size": 12,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 884,
+                "text": "Reviewer checks results; an assigned client authority decides G5/G6. Coordinator is not automatically an approver.",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "text": "Extension request must name the affected source, fields, access rights, acceptance checks, owner and rollback impact. A scope or rule change invalidates affected downstream evidence; it does not erase history. All roles here are proposed dummy assignments.",
+        "size": 12,
+        "color": "#626262"
+      }
+    ]
+  },
+  {
+    "w": 1304,
+    "bg": "#ffffff",
+    "row": false,
+    "gap": 12,
+    "px": 25,
+    "py": 25,
+    "children": [
+      {
+        "w": 1254,
+        "text": "MIG-2026-01 · Rehearsal workspace",
+        "size": 18,
+        "color": "#1f1f1f"
+      },
+      {
+        "w": 1254,
+        "text": "Draft configuration • staging only • snapshot EMP_OCT26 and related sources • mapping MAP-01 v1 • transform TR-01 v1",
+        "size": 13,
+        "color": "#626262"
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 12.0,
+        "px": 0,
+        "py": 0,
+        "children": [
+          {
+            "w": 304.5,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 16,
+            "py": 16,
+            "children": [
+              {
+                "w": 272.5,
+                "text": "Source rows",
+                "size": 13,
+                "color": "#626262"
+              },
+              { "w": 272.5, "text": "67", "size": 28, "color": "#7a159d" },
+              {
+                "w": 272.5,
+                "text": "7 source inventories",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 304.5,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 16,
+            "py": 16,
+            "children": [
+              {
+                "w": 272.5,
+                "text": "Eligible forecast",
+                "size": 13,
+                "color": "#626262"
+              },
+              { "w": 272.5, "text": "60", "size": 28, "color": "#7a159d" },
+              {
+                "w": 272.5,
+                "text": "Not imported",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 304.5,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 16,
+            "py": 16,
+            "children": [
+              {
+                "w": 272.5,
+                "text": "Quarantined",
+                "size": 13,
+                "color": "#626262"
+              },
+              { "w": 272.5, "text": "7", "size": 28, "color": "#626262" },
+              {
+                "w": 272.5,
+                "text": "6 exception groups",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 304.5,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 16,
+            "py": 16,
+            "children": [
+              {
+                "w": 272.5,
+                "text": "Actual imports",
+                "size": 13,
+                "color": "#626262"
+              },
+              { "w": 272.5, "text": "0", "size": 28, "color": "#7a159d" },
+              {
+                "w": 272.5,
+                "text": "No preview or import run",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "text": "Proposed owners: Ana Ramos · HR   |   Marco Reyes · Finance   |   Paolo Lim · IT   |   Celine Ong · coordinator",
+        "size": 13,
+        "color": "#626262"
+      },
+      {
+        "w": 1254,
+        "text": "Next: confirm baseline versus proposed Internal Extended scope, review all 7 held rows and lock mapping revisions before requesting a read-only staging preview.",
+        "size": 14,
+        "color": "#1f1f1f"
+      }
+    ]
+  },
+  {
+    "w": 1304,
+    "bg": "#ffffff",
+    "row": false,
+    "gap": 16,
+    "px": 25,
+    "py": 25,
+    "children": [
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 16,
+        "px": 0,
+        "py": 0,
+        "children": [
+          {
+            "w": 1144,
+            "bg": "",
+            "row": false,
+            "gap": 4,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 1144,
+                "text": "Start here · three decisions before a preview",
+                "size": 18,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 1144,
+                "text": "Current stage: draft configuration. No validation attempt, business-data import or client approval has occurred.",
+                "size": 13,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 94,
+            "bg": "#f7f1fa",
+            "row": false,
+            "gap": 0,
+            "px": 6,
+            "py": 6,
+            "children": [
+              {
+                "w": 82,
+                "text": "Action required",
+                "size": 11,
+                "color": "#7a159d"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 16.0,
+        "px": 0,
+        "py": 0,
+        "children": [
+          {
+            "w": 407.3333435058594,
+            "bg": "",
+            "row": false,
+            "gap": 8,
+            "px": 16,
+            "py": 16,
+            "children": [
+              {
+                "w": 375.3333435058594,
+                "text": "01 · Confirm the scope",
+                "size": 15,
+                "color": "#550f6e"
+              },
+              {
+                "w": 375.3333435058594,
+                "text": "Client authority / coordinator",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 375.3333435058594,
+                "text": "Choose baseline or proposed extension; approve owners and permission boundaries.",
+                "size": 13,
+                "color": "#626262"
+              },
+              {
+                "w": 89,
+                "bg": "#f9f5e9",
+                "row": false,
+                "gap": 0,
+                "px": 6,
+                "py": 6,
+                "children": [
+                  {
+                    "w": 77,
+                    "text": "Not confirmed",
+                    "size": 11,
+                    "color": "#725a12"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "w": 407.33331298828125,
+            "bg": "",
+            "row": false,
+            "gap": 8,
+            "px": 16,
+            "py": 16,
+            "children": [
+              {
+                "w": 375.33331298828125,
+                "text": "02 · Review the 7 held rows",
+                "size": 15,
+                "color": "#550f6e"
+              },
+              {
+                "w": 375.33331298828125,
+                "text": "HR · Finance · IT",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 375.33331298828125,
+                "text": "Record one disposition per row; preserve originals. Revalidate corrected rows and any dependants.",
+                "size": 13,
+                "color": "#626262"
+              },
+              {
+                "w": 140,
+                "bg": "",
+                "row": false,
+                "gap": 0,
+                "px": 6,
+                "py": 6,
+                "children": [
+                  {
+                    "w": 128,
+                    "text": "0 dispositions approved",
+                    "size": 11,
+                    "color": "#725a12"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "w": 407.33331298828125,
+            "bg": "",
+            "row": false,
+            "gap": 8,
+            "px": 16,
+            "py": 16,
+            "children": [
+              {
+                "w": 375.33331298828125,
+                "text": "03 · Request a staging preview",
+                "size": 15,
+                "color": "#550f6e"
+              },
+              {
+                "w": 375.33331298828125,
+                "text": "Authorized operator + reviewer",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 375.33331298828125,
+                "text": "Lock source/rule revisions, approve the eligible set and confirm no business-data writes.",
+                "size": 13,
+                "color": "#626262"
+              },
+              {
+                "w": 115,
+                "bg": "",
+                "row": false,
+                "gap": 0,
+                "px": 6,
+                "py": 6,
+                "children": [
+                  {
+                    "w": 103,
+                    "text": "Blocked by reviews",
+                    "size": 11,
+                    "color": "#725a12"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "text": "Do not fix the screen by marking items complete. An enabled action requires the reviewed inputs and evidence described below; this design shows conditions only, not executable controls.",
+        "size": 12,
+        "color": "#626262"
+      }
+    ]
+  },
+  {
+    "w": 1304,
+    "bg": "#ffffff",
+    "row": false,
+    "gap": 12,
+    "px": 25,
+    "py": 25,
+    "children": [
+      {
+        "w": 1254,
+        "text": "Controlled path to go-live",
+        "size": 18,
+        "color": "#1f1f1f"
+      },
+      {
+        "w": 1254,
+        "text": "FR-013 • 12 required steps. Labels describe this dummy scenario, not completed work.",
+        "size": 13,
+        "color": "#626262"
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 12.0,
+        "px": 0,
+        "py": 0,
+        "children": [
+          {
+            "w": 304.5,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 12,
+            "py": 12,
+            "children": [
+              {
+                "w": 280.5,
+                "text": "01 Inventory",
+                "size": 14,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 280.5,
+                "text": "7 sources listed",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 304.5,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 12,
+            "py": 12,
+            "children": [
+              {
+                "w": 280.5,
+                "text": "02 Profile",
+                "size": 14,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 280.5,
+                "text": "67 rows · draft profile",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 304.5,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 12,
+            "py": 12,
+            "children": [
+              {
+                "w": 280.5,
+                "text": "03 Classify",
+                "size": 14,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 280.5,
+                "text": "Scope / privacy review",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 304.5,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 12,
+            "py": 12,
+            "children": [
+              { "w": 280.5, "text": "04 Map", "size": 14, "color": "#1f1f1f" },
+              {
+                "w": 280.5,
+                "text": "MAP-01 · review required",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 12.0,
+        "px": 0,
+        "py": 0,
+        "children": [
+          {
+            "w": 304.5,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 12,
+            "py": 12,
+            "children": [
+              {
+                "w": 280.5,
+                "text": "05 Cleanse",
+                "size": 14,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 280.5,
+                "text": "7 rows held",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 304.5,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 12,
+            "py": 12,
+            "children": [
+              {
+                "w": 280.5,
+                "text": "06 Transform",
+                "size": 14,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 280.5,
+                "text": "TR-01 · not run",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 304.5,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 12,
+            "py": 12,
+            "children": [
+              {
+                "w": 280.5,
+                "text": "07 Dry run",
+                "size": 14,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 280.5,
+                "text": "Not executed",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 304.5,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 12,
+            "py": 12,
+            "children": [
+              {
+                "w": 280.5,
+                "text": "08 Reconcile",
+                "size": 14,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 280.5,
+                "text": "Awaiting output",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 12.0,
+        "px": 0,
+        "py": 0,
+        "children": [
+          {
+            "w": 304.5,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 12,
+            "py": 12,
+            "children": [
+              {
+                "w": 280.5,
+                "text": "09 UAT validate",
+                "size": 14,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 280.5,
+                "text": "0 / 14 evidenced",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 304.5,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 12,
+            "py": 12,
+            "children": [
+              {
+                "w": 280.5,
+                "text": "10 Freeze / cutover",
+                "size": 14,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 280.5,
+                "text": "Not approved",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 304.5,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 12,
+            "py": 12,
+            "children": [
+              {
+                "w": 280.5,
+                "text": "11 Final migrate",
+                "size": 14,
+                "color": "#1f1f1f"
+              },
+              { "w": 280.5, "text": "Locked", "size": 12, "color": "#626262" }
+            ]
+          },
+          {
+            "w": 304.5,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 12,
+            "py": 12,
+            "children": [
+              {
+                "w": 280.5,
+                "text": "12 Final sign-off",
+                "size": 14,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 280.5,
+                "text": "No signatures",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "w": 1304,
+    "bg": "#ffffff",
+    "row": false,
+    "gap": 18,
+    "px": 24,
+    "py": 24,
+    "children": [
+      {
+        "w": 1256,
+        "bg": "",
+        "row": true,
+        "gap": 16,
+        "px": 0,
+        "py": 0,
+        "children": [
+          {
+            "w": 1112,
+            "bg": "",
+            "row": false,
+            "gap": 3,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 1112,
+                "text": "Source inventory, profiling & mapping",
+                "size": 16,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 1112,
+                "text": "Example migration batch MIG-2026-01 · inventory → profile → map → quarantine → dry run → reconcile → sign off",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 128,
+            "bg": "",
+            "row": false,
+            "gap": 0,
+            "px": 8,
+            "py": 4,
+            "children": [
+              {
+                "w": 112,
+                "text": "Dry run not executed",
+                "size": 11,
+                "color": "#7a159d"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1256,
+        "bg": "",
+        "row": true,
+        "gap": 12,
+        "px": 0,
+        "py": 0,
+        "children": [
+          {
+            "w": 114,
+            "bg": "#ffffff",
+            "row": false,
+            "gap": 0,
+            "px": 13,
+            "py": 13,
+            "children": [
+              {
+                "w": 88,
+                "text": "All sources · 7",
+                "size": 13,
+                "color": "#7a159d"
+              }
+            ]
+          },
+          {
+            "w": 95,
+            "bg": "#ffffff",
+            "row": false,
+            "gap": 0,
+            "px": 13,
+            "py": 13,
+            "children": [
+              { "w": 69, "text": "Owner · All", "size": 13, "color": "#7a159d" }
+            ]
+          },
+          {
+            "w": 137,
+            "bg": "#ffffff",
+            "row": false,
+            "gap": 0,
+            "px": 13,
+            "py": 13,
+            "children": [
+              {
+                "w": 111,
+                "text": "Review mappings",
+                "size": 13,
+                "color": "#7a159d"
+              }
+            ]
+          },
+          {
+            "w": 148,
+            "bg": "#f5f5f7",
+            "row": false,
+            "gap": 0,
+            "px": 13,
+            "py": 13,
+            "children": [
+              {
+                "w": 122,
+                "text": "Dry run unavailable",
+                "size": 13,
+                "color": "#626262"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1256,
+        "bg": "#7a159d",
+        "row": false,
+        "gap": 0,
+        "px": 0,
+        "py": 0,
+        "children": [
+          {
+            "w": 1256,
+            "bg": "#7a159d",
+            "row": true,
+            "gap": 12.0,
+            "px": 12,
+            "py": 12.5,
+            "children": [
+              {
+                "w": 266.79998779296875,
+                "text": "Source inventory",
+                "size": 11,
+                "color": "#ffffff"
+              },
+              {
+                "w": 301.6000061035156,
+                "text": "Target / mapping",
+                "size": 11,
+                "color": "#ffffff"
+              },
+              {
+                "w": 104.4000015258789,
+                "text": "Source rows",
+                "size": 11,
+                "color": "#ffffff"
+              },
+              {
+                "w": 104.4000015258789,
+                "text": "Valid target",
+                "size": 11,
+                "color": "#ffffff"
+              },
+              {
+                "w": 116,
+                "text": "Quarantine",
+                "size": 11,
+                "color": "#ffffff"
+              },
+              {
+                "w": 150.8000030517578,
+                "text": "Accountable owner",
+                "size": 11,
+                "color": "#ffffff"
+              },
+              { "w": 116, "text": "Sign-off", "size": 11, "color": "#ffffff" }
+            ]
+          },
+          {
+            "w": 1256,
+            "bg": "#ffffff",
+            "row": true,
+            "gap": 12.0,
+            "px": 12,
+            "py": 10,
+            "children": [
+              {
+                "w": 266.79998779296875,
+                "text": "HR employee workbook EMP_OCT26.xlsx",
+                "size": 12,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 301.6000061035156,
+                "text": "Employee ID → stable employee key",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 104.4000015258789,
+                "text": "10",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 104.4000015258789,
+                "text": "8",
+                "size": 12,
+                "color": "#626262"
+              },
+              { "w": 116, "text": "2", "size": 12, "color": "#626262" },
+              {
+                "w": 150.8000030517578,
+                "text": "Ana Ramos",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 116,
+                "bg": "",
+                "row": false,
+                "gap": 0,
+                "px": 0,
+                "py": 0,
+                "children": [
+                  {
+                    "w": 60,
+                    "bg": "",
+                    "row": false,
+                    "gap": 0,
+                    "px": 8,
+                    "py": 4,
+                    "children": [
+                      {
+                        "w": 44,
+                        "text": "Pending",
+                        "size": 11,
+                        "color": "#855100"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "w": 1256,
+            "bg": "#fafafb",
+            "row": true,
+            "gap": 12.0,
+            "px": 12,
+            "py": 10,
+            "children": [
+              {
+                "w": 266.79998779296875,
+                "text": "Department reference sheet DEPT_MASTER.xlsx",
+                "size": 12,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 301.6000061035156,
+                "text": "Department code → department ID",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 104.4000015258789,
+                "text": "6",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 104.4000015258789,
+                "text": "5",
+                "size": 12,
+                "color": "#626262"
+              },
+              { "w": 116, "text": "1", "size": 12, "color": "#626262" },
+              {
+                "w": 150.8000030517578,
+                "text": "Ana Ramos",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 116,
+                "bg": "",
+                "row": false,
+                "gap": 0,
+                "px": 0,
+                "py": 0,
+                "children": [
+                  {
+                    "w": 60,
+                    "bg": "",
+                    "row": false,
+                    "gap": 0,
+                    "px": 8,
+                    "py": 4,
+                    "children": [
+                      {
+                        "w": 44,
+                        "text": "Pending",
+                        "size": 11,
+                        "color": "#855100"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "w": 1256,
+            "bg": "#ffffff",
+            "row": true,
+            "gap": 12.0,
+            "px": 12,
+            "py": 10,
+            "children": [
+              {
+                "w": 266.79998779296875,
+                "text": "IT service inventory SERVICES.csv",
+                "size": 12,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 301.6000061035156,
+                "text": "Product label → service ID",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 104.4000015258789,
+                "text": "6",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 104.4000015258789,
+                "text": "6",
+                "size": 12,
+                "color": "#626262"
+              },
+              { "w": 116, "text": "0", "size": 12, "color": "#626262" },
+              {
+                "w": 150.8000030517578,
+                "text": "Paolo Lim",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 116,
+                "bg": "",
+                "row": false,
+                "gap": 0,
+                "px": 0,
+                "py": 0,
+                "children": [
+                  {
+                    "w": 60,
+                    "bg": "",
+                    "row": false,
+                    "gap": 0,
+                    "px": 8,
+                    "py": 4,
+                    "children": [
+                      {
+                        "w": 44,
+                        "text": "Pending",
+                        "size": 11,
+                        "color": "#855100"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "w": 1256,
+            "bg": "#fafafb",
+            "row": true,
+            "gap": 12.0,
+            "px": 12,
+            "py": 10,
+            "children": [
+              {
+                "w": 266.79998779296875,
+                "text": "Finance renewal register RENEWALS.xlsx",
+                "size": 12,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 301.6000061035156,
+                "text": "Service + contract → subscription ID",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 104.4000015258789,
+                "text": "9",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 104.4000015258789,
+                "text": "8",
+                "size": 12,
+                "color": "#626262"
+              },
+              { "w": 116, "text": "1", "size": 12, "color": "#626262" },
+              {
+                "w": 150.8000030517578,
+                "text": "Marco Reyes",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 116,
+                "bg": "",
+                "row": false,
+                "gap": 0,
+                "px": 0,
+                "py": 0,
+                "children": [
+                  {
+                    "w": 60,
+                    "bg": "",
+                    "row": false,
+                    "gap": 0,
+                    "px": 8,
+                    "py": 4,
+                    "children": [
+                      {
+                        "w": 44,
+                        "text": "Pending",
+                        "size": 11,
+                        "color": "#855100"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "w": 1256,
+            "bg": "#ffffff",
+            "row": true,
+            "gap": 12.0,
+            "px": 12,
+            "py": 10,
+            "children": [
+              {
+                "w": 266.79998779296875,
+                "text": "Payment transaction ledger PAYMENTS.xlsx",
+                "size": 12,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 301.6000061035156,
+                "text": "Transaction reference → payment ID",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 104.4000015258789,
+                "text": "10",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 104.4000015258789,
+                "text": "9",
+                "size": 12,
+                "color": "#626262"
+              },
+              { "w": 116, "text": "1", "size": 12, "color": "#626262" },
+              {
+                "w": 150.8000030517578,
+                "text": "Marco Reyes",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 116,
+                "bg": "",
+                "row": false,
+                "gap": 0,
+                "px": 0,
+                "py": 0,
+                "children": [
+                  {
+                    "w": 60,
+                    "bg": "",
+                    "row": false,
+                    "gap": 0,
+                    "px": 8,
+                    "py": 4,
+                    "children": [
+                      {
+                        "w": 44,
+                        "text": "Pending",
+                        "size": 11,
+                        "color": "#855100"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "w": 1256,
+            "bg": "#fafafb",
+            "row": true,
+            "gap": 12.0,
+            "px": 12,
+            "py": 10,
+            "children": [
+              {
+                "w": 266.79998779296875,
+                "text": "IT access roster ACCESS.csv",
+                "size": 12,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 301.6000061035156,
+                "text": "Employee + service → assignment ID",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 104.4000015258789,
+                "text": "18",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 104.4000015258789,
+                "text": "16",
+                "size": 12,
+                "color": "#626262"
+              },
+              { "w": 116, "text": "2", "size": 12, "color": "#626262" },
+              {
+                "w": 150.8000030517578,
+                "text": "Paolo Lim",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 116,
+                "bg": "",
+                "row": false,
+                "gap": 0,
+                "px": 0,
+                "py": 0,
+                "children": [
+                  {
+                    "w": 60,
+                    "bg": "",
+                    "row": false,
+                    "gap": 0,
+                    "px": 8,
+                    "py": 4,
+                    "children": [
+                      {
+                        "w": 44,
+                        "text": "Pending",
+                        "size": 11,
+                        "color": "#855100"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "w": 1256,
+            "bg": "#ffffff",
+            "row": true,
+            "gap": 12.0,
+            "px": 12,
+            "py": 10,
+            "children": [
+              {
+                "w": 266.79998779296875,
+                "text": "Application account roster APP_USERS.csv",
+                "size": 12,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 301.6000061035156,
+                "text": "Login identity → optional employee link",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 104.4000015258789,
+                "text": "8",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 104.4000015258789,
+                "text": "8",
+                "size": 12,
+                "color": "#626262"
+              },
+              { "w": 116, "text": "0", "size": 12, "color": "#626262" },
+              {
+                "w": 150.8000030517578,
+                "text": "Celine Ong",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 116,
+                "bg": "",
+                "row": false,
+                "gap": 0,
+                "px": 0,
+                "py": 0,
+                "children": [
+                  {
+                    "w": 60,
+                    "bg": "",
+                    "row": false,
+                    "gap": 0,
+                    "px": 8,
+                    "py": 4,
+                    "children": [
+                      {
+                        "w": 44,
+                        "text": "Pending",
+                        "size": 11,
+                        "color": "#855100"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1256,
+        "text": "Profile whitespace, dates, unique keys, foreign keys and transaction references before import. Missing Notion renewal evidence remains Needs Verification, not an invented date.",
+        "size": 11,
+        "color": "#626262"
+      },
+      {
+        "w": 1256,
+        "text": "Dry run is unavailable until source scope, mappings, exception treatment and execution permission are approved. This design does not execute imports.",
+        "size": 12,
+        "color": "#626262"
+      }
+    ]
+  },
+  {
+    "w": 1304,
+    "bg": "#ffffff",
+    "row": false,
+    "gap": 12,
+    "px": 25,
+    "py": 25,
+    "children": [
+      {
+        "w": 1254,
+        "text": "Mapping & preflight checks",
+        "size": 18,
+        "color": "#1f1f1f"
+      },
+      {
+        "w": 1254,
+        "text": "Dummy rules awaiting owner review • input values are preserved with source-row references.",
+        "size": 13,
+        "color": "#626262"
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 12,
+        "px": 0,
+        "py": 0,
+        "children": [
+          {
+            "w": 240,
+            "bg": "",
+            "row": false,
+            "gap": 0,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 240,
+                "text": "Employee department",
+                "size": 14,
+                "color": "#1f1f1f"
+              }
+            ]
+          },
+          {
+            "w": 1002,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 1002,
+                "text": "Legacy department code → existing Department ID",
+                "size": 14,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 1002,
+                "text": "Unknown DEP-X → quarantine; never invent a department.",
+                "size": 13,
+                "color": "#626262"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 12,
+        "px": 0,
+        "py": 0,
+        "children": [
+          {
+            "w": 240,
+            "bg": "",
+            "row": false,
+            "gap": 0,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 240,
+                "text": "Employee identity",
+                "size": 14,
+                "color": "#1f1f1f"
+              }
+            ]
+          },
+          {
+            "w": 1002,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 1002,
+                "text": "Employee ID stays stable; people reviewed separately",
+                "size": 14,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 1002,
+                "text": "Block duplicate EMP-001 and quarantine the row; do not merge similar names.",
+                "size": 13,
+                "color": "#626262"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 12,
+        "px": 0,
+        "py": 0,
+        "children": [
+          {
+            "w": 240,
+            "bg": "",
+            "row": false,
+            "gap": 0,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 240,
+                "text": "Billing dates",
+                "size": 14,
+                "color": "#1f1f1f"
+              }
+            ]
+          },
+          {
+            "w": 1002,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 1002,
+                "text": "Verified evidence → due date + verification note",
+                "size": 14,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 1002,
+                "text": "Unknown Notion date → Needs Verification, not Not Yet Due.",
+                "size": 13,
+                "color": "#626262"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 12,
+        "px": 0,
+        "py": 0,
+        "children": [
+          {
+            "w": 240,
+            "bg": "",
+            "row": false,
+            "gap": 0,
+            "px": 0,
+            "py": 0,
+            "children": [
+              { "w": 240, "text": "Payments", "size": 14, "color": "#1f1f1f" }
+            ]
+          },
+          {
+            "w": 1002,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 1002,
+                "text": "Transaction reference → individual payment",
+                "size": 14,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 1002,
+                "text": "Duplicate PAY-003 held; preserve all legitimate payments.",
+                "size": 13,
+                "color": "#626262"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 12,
+        "px": 0,
+        "py": 0,
+        "children": [
+          {
+            "w": 240,
+            "bg": "",
+            "row": false,
+            "gap": 0,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 240,
+                "text": "Access and sign-in",
+                "size": 14,
+                "color": "#1f1f1f"
+              }
+            ]
+          },
+          {
+            "w": 1002,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 1002,
+                "text": "Employee/service links validated independently",
+                "size": 14,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 1002,
+                "text": "Employee import grants no app login or provider access.",
+                "size": 13,
+                "color": "#626262"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 12,
+        "px": 0,
+        "py": 0,
+        "children": [
+          {
+            "w": 240,
+            "bg": "",
+            "row": false,
+            "gap": 0,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 240,
+                "text": "Privacy and secrets",
+                "size": 14,
+                "color": "#1f1f1f"
+              }
+            ]
+          },
+          {
+            "w": 1002,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 1002,
+                "text": "Only necessary records; vault reference only",
+                "size": 14,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 1002,
+                "text": "No passwords or keys in imports, notes or audit snapshots.",
+                "size": 13,
+                "color": "#626262"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "text": "Run safeguards — proposed: pin source identity, scope and rule revisions; distinguish read-only preview from staging import. Prevent duplicate submissions; resolve unknown transaction outcomes before retry. Changed inputs create a new reviewed revision; retain old evidence.",
+        "size": 13,
+        "color": "#626262"
+      }
+    ]
+  },
+  {
+    "w": 1304,
+    "bg": "#ffffff",
+    "row": false,
+    "gap": 16,
+    "px": 25,
+    "py": 25,
+    "children": [
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 16,
+        "px": 0,
+        "py": 0,
+        "children": [
+          {
+            "w": 1154,
+            "bg": "",
+            "row": false,
+            "gap": 4,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 1154,
+                "text": "Execution contract · preview is not an import",
+                "size": 18,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 1154,
+                "text": "Proposed behavior rules • current attempt: none • completed staging commits: 0 • production writes: 0",
+                "size": 13,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 84,
+            "bg": "#f9f5e9",
+            "row": false,
+            "gap": 0,
+            "px": 6,
+            "py": 6,
+            "children": [
+              {
+                "w": 72,
+                "text": "Not executed",
+                "size": 11,
+                "color": "#725a12"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 16,
+        "px": 0,
+        "py": 0,
+        "children": [
+          {
+            "w": 619,
+            "bg": "#f7f1fa",
+            "row": false,
+            "gap": 6,
+            "px": 16,
+            "py": 16,
+            "children": [
+              {
+                "w": 587,
+                "text": "Mode A · read-only staging preview",
+                "size": 14,
+                "color": "#550f6e"
+              },
+              {
+                "w": 587,
+                "text": "Validate and transform candidates without writing business records. It may produce preview evidence, but must not grant access, send notifications or change payments. A successful preview leaves actual imports at 0.",
+                "size": 13,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 619,
+            "bg": "#f7f1fa",
+            "row": false,
+            "gap": 6,
+            "px": 16,
+            "py": 16,
+            "children": [
+              {
+                "w": 587,
+                "text": "Mode B · approved staging import",
+                "size": 14,
+                "color": "#550f6e"
+              },
+              {
+                "w": 587,
+                "text": "A separate authorized action may commit only the reviewed eligible set. Use parent-first dependency order and an all-or-nothing business-data transaction. A preview success never silently starts this action.",
+                "size": 13,
+                "color": "#626262"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "bg": "#550f6e",
+        "row": false,
+        "gap": 0,
+        "px": 0,
+        "py": 0,
+        "children": [
+          {
+            "w": 1254,
+            "bg": "#550f6e",
+            "row": true,
+            "gap": 16,
+            "px": 12,
+            "py": 12,
+            "children": [
+              {
+                "w": 300,
+                "text": "State / transition",
+                "size": 12,
+                "color": "#ffffff"
+              },
+              {
+                "w": 914,
+                "text": "Required rule and visible outcome",
+                "size": 12,
+                "color": "#ffffff"
+              }
+            ]
+          },
+          {
+            "w": 1254,
+            "bg": "#fafafb",
+            "row": true,
+            "gap": 16,
+            "px": 12,
+            "py": 12,
+            "children": [
+              {
+                "w": 300,
+                "text": "Draft → Ready for preview",
+                "size": 12,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 914,
+                "text": "Authorize the operator; pin source snapshot, scope, MAP-01/TR-01 revisions and target environment; resolve or explicitly approve continued holds.",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 1254,
+            "bg": "#ffffff",
+            "row": true,
+            "gap": 16,
+            "px": 12,
+            "py": 12,
+            "children": [
+              {
+                "w": 300,
+                "text": "Ready → Preview running → Review required",
+                "size": 12,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 914,
+                "text": "Lock duplicate submissions. Report attempted / validated / failed candidates, run reference and mode. Success means review required, never production ready.",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 1254,
+            "bg": "#fafafb",
+            "row": true,
+            "gap": 16,
+            "px": 12,
+            "py": 12,
+            "children": [
+              {
+                "w": 300,
+                "text": "Failed / cancelled / unknown outcome",
+                "size": 12,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 914,
+                "text": "Preserve the last confirmed checkpoint. Cancellation is not rollback proof. For an unknown commit result, lock retry until the transaction outcome is reconciled.",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 1254,
+            "bg": "#ffffff",
+            "row": true,
+            "gap": 16,
+            "px": 12,
+            "py": 12,
+            "children": [
+              {
+                "w": 300,
+                "text": "Retry / changed inputs",
+                "size": 12,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 914,
+                "text": "Same request identity returns the original attempt result; a failed confirmed rollback may create a linked attempt. Changed inputs require a new reviewed revision.",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 1254,
+            "bg": "#fafafb",
+            "row": true,
+            "gap": 16,
+            "px": 12,
+            "py": 12,
+            "children": [
+              {
+                "w": 300,
+                "text": "Staging committed → Reconcile → Accepted",
+                "size": 12,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 914,
+                "text": "Import success is not acceptance. Check counts, money and relationships; record reviewer decision. Unexplained differences keep production blocked.",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "bg": "#f9f5e9",
+        "row": false,
+        "gap": 6,
+        "px": 16,
+        "py": 16,
+        "children": [
+          {
+            "w": 1222,
+            "text": "Accounting now · no invented progress",
+            "size": 14,
+            "color": "#550f6e"
+          },
+          {
+            "w": 1222,
+            "text": "67 source = 60 pending candidates + 7 held + 0 committed + 0 rejected + 0 approved out-of-scope. Preview validation does not move a candidate into committed. After a confirmed full rollback, committed stays 0; the eligible candidates remain pending.",
+            "size": 13,
+            "color": "#626262"
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "text": "Dependency order: validate Departments, Employees and Services before Access links; validate referenced Employees/Services before Subscriptions and referenced Subscriptions before Payments. Application-user mapping is separate and must never activate sign-in automatically.",
+        "size": 13,
+        "color": "#626262"
+      },
+      {
+        "w": 1254,
+        "bg": "#550f6e",
+        "row": false,
+        "gap": 0,
+        "px": 0,
+        "py": 0,
+        "children": [
+          {
+            "w": 1254,
+            "bg": "#550f6e",
+            "row": true,
+            "gap": 16,
+            "px": 12,
+            "py": 12,
+            "children": [
+              {
+                "w": 360,
+                "text": "Failure example · not a test result",
+                "size": 12,
+                "color": "#ffffff"
+              },
+              {
+                "w": 854,
+                "text": "Expected safe behavior",
+                "size": 12,
+                "color": "#ffffff"
+              }
+            ]
+          },
+          {
+            "w": 1254,
+            "bg": "#fafafb",
+            "row": true,
+            "gap": 16,
+            "px": 12,
+            "py": 12,
+            "children": [
+              {
+                "w": 360,
+                "text": "A held parent has an otherwise eligible child",
+                "size": 12,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 854,
+                "text": "Hold the child too and recalculate the forecast; never invent a parent or preserve a broken reference.",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 1254,
+            "bg": "#ffffff",
+            "row": true,
+            "gap": 16,
+            "px": 12,
+            "py": 12,
+            "children": [
+              {
+                "w": 360,
+                "text": "Two reviewers update the same exception",
+                "size": 12,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 854,
+                "text": "Reject the stale revision, show the latest decision, and require a fresh review; never overwrite silently.",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 1254,
+            "bg": "#fafafb",
+            "row": true,
+            "gap": 16,
+            "px": 12,
+            "py": 12,
+            "children": [
+              {
+                "w": 360,
+                "text": "Same request submitted twice / timeout",
+                "size": 12,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 854,
+                "text": "Check the immutable request identity and transaction outcome. Do not replay confirmed successful writes.",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 1254,
+            "bg": "#ffffff",
+            "row": true,
+            "gap": 16,
+            "px": 12,
+            "py": 12,
+            "children": [
+              {
+                "w": 360,
+                "text": "A mapping, source or evidence revision changes",
+                "size": 12,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 854,
+                "text": "Retain old evidence as superseded; invalidate affected downstream reviews and request another preview.",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "text": "Proposed request identity: batch + source snapshot fingerprint + scope revision + mapping revision + transform revision + mode + target environment. Each attempt records its own ID, initiator and outcome; timestamps or employee IDs alone are not sufficient.",
+        "size": 12,
+        "color": "#626262"
+      }
+    ]
+  },
+  {
+    "w": 1304,
+    "bg": "",
+    "row": true,
+    "gap": 24,
+    "px": 0,
+    "py": 0,
+    "children": [
+      {
+        "w": 640,
+        "bg": "#ffffff",
+        "row": false,
+        "gap": 18,
+        "px": 24,
+        "py": 24,
+        "children": [
+          {
+            "w": 592,
+            "bg": "",
+            "row": false,
+            "gap": 0,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 592,
+                "bg": "",
+                "row": false,
+                "gap": 3,
+                "px": 0,
+                "py": 0,
+                "children": [
+                  {
+                    "w": 592,
+                    "text": "Quarantine review",
+                    "size": 16,
+                    "color": "#1f1f1f"
+                  },
+                  {
+                    "w": 592,
+                    "text": "7 excluded source rows · no silent merge or deletion",
+                    "size": 12,
+                    "color": "#626262"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "w": 592,
+            "bg": "#7a159d",
+            "row": false,
+            "gap": 0,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 592,
+                "bg": "#7a159d",
+                "row": true,
+                "gap": 12.0,
+                "px": 12,
+                "py": 12.5,
+                "children": [
+                  {
+                    "w": 316.9200134277344,
+                    "text": "Issue / rows",
+                    "size": 11,
+                    "color": "#ffffff"
+                  },
+                  {
+                    "w": 239.0800018310547,
+                    "text": "Resolution owner",
+                    "size": 11,
+                    "color": "#ffffff"
+                  }
+                ]
+              },
+              {
+                "w": 592,
+                "bg": "#ffffff",
+                "row": true,
+                "gap": 12.0,
+                "px": 12,
+                "py": 15.5,
+                "children": [
+                  {
+                    "w": 316.9200134277344,
+                    "text": "Duplicate Employee ID EMP-001 · 1",
+                    "size": 12,
+                    "color": "#1f1f1f"
+                  },
+                  {
+                    "w": 239.0800018310547,
+                    "text": "Ana Ramos · inspect source",
+                    "size": 12,
+                    "color": "#626262"
+                  }
+                ]
+              },
+              {
+                "w": 592,
+                "bg": "#fafafb",
+                "row": true,
+                "gap": 12.0,
+                "px": 12,
+                "py": 15.5,
+                "children": [
+                  {
+                    "w": 316.9200134277344,
+                    "text": "Unavailable department DEP-X · 1",
+                    "size": 12,
+                    "color": "#1f1f1f"
+                  },
+                  {
+                    "w": 239.0800018310547,
+                    "text": "Ana Ramos · correct mapping",
+                    "size": 12,
+                    "color": "#626262"
+                  }
+                ]
+              },
+              {
+                "w": 592,
+                "bg": "#ffffff",
+                "row": true,
+                "gap": 12.0,
+                "px": 12,
+                "py": 15.5,
+                "children": [
+                  {
+                    "w": 316.9200134277344,
+                    "text": "Duplicate department DEP-FIN · 1",
+                    "size": 12,
+                    "color": "#1f1f1f"
+                  },
+                  {
+                    "w": 239.0800018310547,
+                    "text": "Ana Ramos · reconcile master",
+                    "size": 12,
+                    "color": "#626262"
+                  }
+                ]
+              },
+              {
+                "w": 592,
+                "bg": "#fafafb",
+                "row": true,
+                "gap": 12.0,
+                "px": 12,
+                "py": 15.5,
+                "children": [
+                  {
+                    "w": 316.9200134277344,
+                    "text": "Duplicate subscription SUB-002 · 1",
+                    "size": 12,
+                    "color": "#1f1f1f"
+                  },
+                  {
+                    "w": 239.0800018310547,
+                    "text": "Marco Reyes · review contract",
+                    "size": 12,
+                    "color": "#626262"
+                  }
+                ]
+              },
+              {
+                "w": 592,
+                "bg": "#ffffff",
+                "row": true,
+                "gap": 12.0,
+                "px": 12,
+                "py": 10,
+                "children": [
+                  {
+                    "w": 316.9200134277344,
+                    "text": "Duplicate payment reference PAY-003 · 1",
+                    "size": 12,
+                    "color": "#1f1f1f"
+                  },
+                  {
+                    "w": 239.0800018310547,
+                    "text": "Marco Reyes · preserve one valid transaction",
+                    "size": 12,
+                    "color": "#626262"
+                  }
+                ]
+              },
+              {
+                "w": 592,
+                "bg": "#fafafb",
+                "row": true,
+                "gap": 12.0,
+                "px": 12,
+                "py": 15.5,
+                "children": [
+                  {
+                    "w": 316.9200134277344,
+                    "text": "Orphan access relationships · 2",
+                    "size": 12,
+                    "color": "#1f1f1f"
+                  },
+                  {
+                    "w": 239.0800018310547,
+                    "text": "Paolo Lim · resolve employee/service",
+                    "size": 12,
+                    "color": "#626262"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "w": 592,
+            "text": "A possible duplicate person is a separate HR review, even with different unique IDs. Keep the source row, review decision and correction trail.",
+            "size": 11,
+            "color": "#626262"
+          }
+        ]
+      },
+      {
+        "w": 640,
+        "bg": "#ffffff",
+        "row": false,
+        "gap": 18,
+        "px": 24,
+        "py": 24,
+        "children": [
+          {
+            "w": 592,
+            "bg": "",
+            "row": true,
+            "gap": 16,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 462,
+                "bg": "",
+                "row": false,
+                "gap": 3,
+                "px": 0,
+                "py": 0,
+                "children": [
+                  {
+                    "w": 462,
+                    "text": "Dry-run reconciliation targets",
+                    "size": 16,
+                    "color": "#1f1f1f"
+                  },
+                  {
+                    "w": 462,
+                    "text": "Illustrative arithmetic only · actual results and evidence pending",
+                    "size": 12,
+                    "color": "#626262"
+                  }
+                ]
+              },
+              {
+                "w": 114,
+                "bg": "",
+                "row": false,
+                "gap": 0,
+                "px": 8,
+                "py": 4,
+                "children": [
+                  {
+                    "w": 98,
+                    "text": "Awaiting evidence",
+                    "size": 11,
+                    "color": "#855100"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "w": 592,
+            "bg": "",
+            "row": true,
+            "gap": 16.0,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 186.6666717529297,
+                "bg": "",
+                "row": false,
+                "gap": 5,
+                "px": 0,
+                "py": 0,
+                "children": [
+                  {
+                    "w": 186.6666717529297,
+                    "text": "Source rows",
+                    "size": 11,
+                    "color": "#626262"
+                  },
+                  {
+                    "w": 186.6666717529297,
+                    "text": "67",
+                    "size": 13,
+                    "color": "#1f1f1f"
+                  }
+                ]
+              },
+              {
+                "w": 186.66665649414062,
+                "bg": "",
+                "row": false,
+                "gap": 5,
+                "px": 0,
+                "py": 0,
+                "children": [
+                  {
+                    "w": 186.66665649414062,
+                    "text": "Eligible target forecast",
+                    "size": 11,
+                    "color": "#626262"
+                  },
+                  {
+                    "w": 186.66665649414062,
+                    "text": "60",
+                    "size": 13,
+                    "color": "#1f1f1f"
+                  }
+                ]
+              },
+              {
+                "w": 186.66665649414062,
+                "bg": "",
+                "row": false,
+                "gap": 5,
+                "px": 0,
+                "py": 0,
+                "children": [
+                  {
+                    "w": 186.66665649414062,
+                    "text": "Quarantined rows",
+                    "size": 11,
+                    "color": "#626262"
+                  },
+                  {
+                    "w": 186.66665649414062,
+                    "text": "7",
+                    "size": 13,
+                    "color": "#626262"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "w": 592,
+            "text": "Count target: 67 = 60 valid + 7 quarantined",
+            "size": 12,
+            "color": "#1f1f1f"
+          },
+          {
+            "w": 592,
+            "bg": "#7a159d",
+            "row": false,
+            "gap": 0,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 592,
+                "bg": "#7a159d",
+                "row": true,
+                "gap": 12.0,
+                "px": 12,
+                "py": 12.5,
+                "children": [
+                  {
+                    "w": 305.79998779296875,
+                    "text": "Financial check",
+                    "size": 11,
+                    "color": "#ffffff"
+                  },
+                  {
+                    "w": 250.1999969482422,
+                    "text": "Example target (PHP)",
+                    "size": 11,
+                    "color": "#ffffff"
+                  }
+                ]
+              },
+              {
+                "w": 592,
+                "bg": "#ffffff",
+                "row": true,
+                "gap": 12.0,
+                "px": 12,
+                "py": 15.5,
+                "children": [
+                  {
+                    "w": 305.79998779296875,
+                    "text": "Raw payment source total",
+                    "size": 12,
+                    "color": "#1f1f1f"
+                  },
+                  {
+                    "w": 250.1999969482422,
+                    "text": "₱175,500",
+                    "size": 12,
+                    "color": "#626262"
+                  }
+                ]
+              },
+              {
+                "w": 592,
+                "bg": "#fafafb",
+                "row": true,
+                "gap": 12.0,
+                "px": 12,
+                "py": 15.5,
+                "children": [
+                  {
+                    "w": 305.79998779296875,
+                    "text": "Duplicate quarantined payment",
+                    "size": 12,
+                    "color": "#1f1f1f"
+                  },
+                  {
+                    "w": 250.1999969482422,
+                    "text": "₱12,000",
+                    "size": 12,
+                    "color": "#626262"
+                  }
+                ]
+              },
+              {
+                "w": 592,
+                "bg": "#ffffff",
+                "row": true,
+                "gap": 12.0,
+                "px": 12,
+                "py": 15.5,
+                "children": [
+                  {
+                    "w": 305.79998779296875,
+                    "text": "Valid preserved payments · all periods",
+                    "size": 12,
+                    "color": "#1f1f1f"
+                  },
+                  {
+                    "w": 250.1999969482422,
+                    "text": "₱163,500",
+                    "size": 12,
+                    "color": "#626262"
+                  }
+                ]
+              },
+              {
+                "w": 592,
+                "bg": "#fafafb",
+                "row": true,
+                "gap": 12.0,
+                "px": 12,
+                "py": 15.5,
+                "children": [
+                  {
+                    "w": 305.79998779296875,
+                    "text": "October 2026 payments only",
+                    "size": 12,
+                    "color": "#1f1f1f"
+                  },
+                  {
+                    "w": 250.1999969482422,
+                    "text": "₱31,000",
+                    "size": 12,
+                    "color": "#626262"
+                  }
+                ]
+              },
+              {
+                "w": 592,
+                "bg": "#ffffff",
+                "row": true,
+                "gap": 12.0,
+                "px": 12,
+                "py": 15.5,
+                "children": [
+                  {
+                    "w": 305.79998779296875,
+                    "text": "Active monthly subscription reserve",
+                    "size": 12,
+                    "color": "#1f1f1f"
+                  },
+                  {
+                    "w": 250.1999969482422,
+                    "text": "₱57,500",
+                    "size": 12,
+                    "color": "#626262"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "w": 592,
+            "text": "Owner sign-off: Ana Ramos / Marco Reyes / Paolo Lim — pending. Actual dry-run output, relationship checks and zero unexplained differences are required before approval.",
+            "size": 11,
+            "color": "#626262"
+          },
+          {
+            "w": 592,
+            "text": "Actual target imported: 0 rows • actual financial result: not available. Forecasts above are not evidence.",
+            "size": 13,
+            "color": "#7a159d"
+          },
+          {
+            "w": 592,
+            "text": "Accounting rule: source = pending + committed + held + rejected + approved out-of-scope. Current dummy state: 67 = 60 + 0 + 7 + 0 + 0. A preview result is not a committed import. Every held row needs an approved disposition before acceptance.",
+            "size": 13,
+            "color": "#626262"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "w": 1304,
+    "bg": "#ffffff",
+    "row": false,
+    "gap": 12,
+    "px": 25,
+    "py": 25,
+    "children": [
+      {
+        "w": 1254,
+        "text": "Quarantine detail · EX-001",
+        "size": 18,
+        "color": "#1f1f1f"
+      },
+      {
+        "w": 1254,
+        "text": "Selected from the 7 held rows • fixture only • no resolution has been submitted",
+        "size": 13,
+        "color": "#626262"
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 12,
+        "px": 0,
+        "py": 0,
+        "children": [
+          {
+            "w": 637,
+            "bg": "#fafafb",
+            "row": false,
+            "gap": 129,
+            "px": 16,
+            "py": 16,
+            "children": [
+              {
+                "w": 605,
+                "text": "Duplicate Employee ID · EMP-001",
+                "size": 16,
+                "color": "#7a159d"
+              },
+              {
+                "w": 605,
+                "text": "A matching ID does not prove this is the same person. Do not invent another Employee ID or merge records automatically.",
+                "size": 13,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 605,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 605,
+                "text": "Resolution decision",
+                "size": 14,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 605,
+                "bg": "#f2e8f5",
+                "row": false,
+                "gap": 0,
+                "px": 12,
+                "py": 12,
+                "children": [
+                  {
+                    "w": 581,
+                    "text": "Hold for HR review · selected",
+                    "size": 14,
+                    "color": "#7a159d"
+                  }
+                ]
+              },
+              {
+                "w": 605,
+                "text": "Reason · required before any disposition",
+                "size": 13,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 605,
+                "bg": "#ffffff",
+                "row": false,
+                "gap": 0,
+                "px": 13,
+                "py": 13,
+                "children": [
+                  {
+                    "w": 579,
+                    "text": "Awaiting source-owner confirmation: duplicate source row or a different person?",
+                    "size": 14,
+                    "color": "#626262"
+                  }
+                ]
+              },
+              {
+                "w": 605,
+                "bg": "",
+                "row": true,
+                "gap": 12,
+                "px": 0,
+                "py": 0,
+                "children": [
+                  {
+                    "w": 91,
+                    "bg": "#7a159d",
+                    "row": false,
+                    "gap": 0,
+                    "px": 13,
+                    "py": 13,
+                    "children": [
+                      {
+                        "w": 65,
+                        "text": "Save draft",
+                        "size": 13,
+                        "color": "#ffffff"
+                      }
+                    ]
+                  },
+                  {
+                    "w": 103,
+                    "bg": "#f5f5f7",
+                    "row": false,
+                    "gap": 0,
+                    "px": 13,
+                    "py": 13,
+                    "children": [
+                      {
+                        "w": 77,
+                        "text": "Resolve row",
+                        "size": 13,
+                        "color": "#626262"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "w": 605,
+                "text": "Resolve stays unavailable until a decision, reason, reviewer authority and supporting evidence are present. No source row is deleted.",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "text": "On an approved correction: retain the original row + before/after values + actor + time + reason; rerun validation and recalculate this batch. A rejected or superseded decision remains in history.",
+        "size": 13,
+        "color": "#626262"
+      }
+    ]
+  },
+  {
+    "w": 1304,
+    "bg": "#ffffff",
+    "row": false,
+    "gap": 18,
+    "px": 24,
+    "py": 24,
+    "children": [
+      {
+        "w": 1256,
+        "bg": "",
+        "row": true,
+        "gap": 16,
+        "px": 0,
+        "py": 0,
+        "children": [
+          {
+            "w": 1136,
+            "bg": "",
+            "row": false,
+            "gap": 3,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 1136,
+                "text": "Acceptance evidence & release traceability",
+                "size": 16,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 1136,
+                "text": "No fabricated test passes. Attach real evidence and obtain accountable review before changing a status.",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 104,
+            "bg": "",
+            "row": false,
+            "gap": 0,
+            "px": 8,
+            "py": 4,
+            "children": [
+              {
+                "w": 88,
+                "text": "0 / 14 evidenced",
+                "size": 11,
+                "color": "#686872"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1256,
+        "bg": "#7a159d",
+        "row": false,
+        "gap": 0,
+        "px": 0,
+        "py": 0,
+        "children": [
+          {
+            "w": 1256,
+            "bg": "#7a159d",
+            "row": true,
+            "gap": 12.0,
+            "px": 12,
+            "py": 12.5,
+            "children": [
+              {
+                "w": 275.0799865722656,
+                "text": "Test ID / requirement",
+                "size": 11,
+                "color": "#ffffff"
+              },
+              {
+                "w": 574.0800170898438,
+                "text": "Critical acceptance condition",
+                "size": 11,
+                "color": "#ffffff"
+              },
+              {
+                "w": 167.44000244140625,
+                "text": "Owner",
+                "size": 11,
+                "color": "#ffffff"
+              },
+              {
+                "w": 179.39999389648438,
+                "text": "Status",
+                "size": 11,
+                "color": "#ffffff"
+              }
+            ]
+          },
+          {
+            "w": 1256,
+            "bg": "#ffffff",
+            "row": true,
+            "gap": 12.0,
+            "px": 12,
+            "py": 10,
+            "children": [
+              {
+                "w": 275.0799865722656,
+                "text": "AT-001 · Duplicate ID Employee integrity",
+                "size": 12,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 574.0800170898438,
+                "text": "Reject duplicate Employee ID; possible duplicate person handled separately.",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 167.44000244140625,
+                "text": "Ana Ramos",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 179.39999389648438,
+                "bg": "",
+                "row": false,
+                "gap": 0,
+                "px": 0,
+                "py": 0,
+                "children": [
+                  {
+                    "w": 56,
+                    "bg": "",
+                    "row": false,
+                    "gap": 0,
+                    "px": 8,
+                    "py": 4,
+                    "children": [
+                      {
+                        "w": 40,
+                        "text": "Not run",
+                        "size": 11,
+                        "color": "#855100"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "w": 1256,
+            "bg": "#fafafb",
+            "row": true,
+            "gap": 12.0,
+            "px": 12,
+            "py": 10,
+            "children": [
+              {
+                "w": 275.0799865722656,
+                "text": "AT-002 · Unauthorized billing change Server authorization",
+                "size": 12,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 574.0800170898438,
+                "text": "An HR user without billing-edit permission is denied by the server; no charge changes.",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 167.44000244140625,
+                "text": "Celine Ong",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 179.39999389648438,
+                "bg": "",
+                "row": false,
+                "gap": 0,
+                "px": 0,
+                "py": 0,
+                "children": [
+                  {
+                    "w": 56,
+                    "bg": "",
+                    "row": false,
+                    "gap": 0,
+                    "px": 8,
+                    "py": 4,
+                    "children": [
+                      {
+                        "w": 40,
+                        "text": "Not run",
+                        "size": 11,
+                        "color": "#855100"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "w": 1256,
+            "bg": "#ffffff",
+            "row": true,
+            "gap": 12.0,
+            "px": 12,
+            "py": 10,
+            "children": [
+              {
+                "w": 275.0799865722656,
+                "text": "AT-003 · Audit Change evidence",
+                "size": 12,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 574.0800170898438,
+                "text": "Record actor, timestamp, record, action/field, before/after and result.",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 167.44000244140625,
+                "text": "Rafael Dizon",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 179.39999389648438,
+                "bg": "",
+                "row": false,
+                "gap": 0,
+                "px": 0,
+                "py": 0,
+                "children": [
+                  {
+                    "w": 56,
+                    "bg": "",
+                    "row": false,
+                    "gap": 0,
+                    "px": 8,
+                    "py": 4,
+                    "children": [
+                      {
+                        "w": 40,
+                        "text": "Not run",
+                        "size": 11,
+                        "color": "#855100"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "w": 1256,
+            "bg": "#fafafb",
+            "row": true,
+            "gap": 12.0,
+            "px": 12,
+            "py": 10,
+            "children": [
+              {
+                "w": 275.0799865722656,
+                "text": "AT-004 · Targeted restore Preserve later valid work",
+                "size": 12,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 574.0800170898438,
+                "text": "9 AM department error → 11 AM Finance restore; preserve 10 AM email.",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 167.44000244140625,
+                "text": "Ana Ramos",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 179.39999389648438,
+                "bg": "",
+                "row": false,
+                "gap": 0,
+                "px": 0,
+                "py": 0,
+                "children": [
+                  {
+                    "w": 56,
+                    "bg": "",
+                    "row": false,
+                    "gap": 0,
+                    "px": 8,
+                    "py": 4,
+                    "children": [
+                      {
+                        "w": 40,
+                        "text": "Not run",
+                        "size": 11,
+                        "color": "#855100"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "w": 1256,
+            "bg": "#ffffff",
+            "row": true,
+            "gap": 12.0,
+            "px": 12,
+            "py": 10,
+            "children": [
+              {
+                "w": 275.0799865722656,
+                "text": "AT-005 · Notification duplication Threshold and event rules",
+                "size": 12,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 574.0800170898438,
+                "text": "Suppress duplicate rule + recipient + record + threshold reminders.",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 167.44000244140625,
+                "text": "Paolo Lim",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 179.39999389648438,
+                "bg": "",
+                "row": false,
+                "gap": 0,
+                "px": 0,
+                "py": 0,
+                "children": [
+                  {
+                    "w": 56,
+                    "bg": "",
+                    "row": false,
+                    "gap": 0,
+                    "px": 8,
+                    "py": 4,
+                    "children": [
+                      {
+                        "w": 40,
+                        "text": "Not run",
+                        "size": 11,
+                        "color": "#855100"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "w": 1256,
+            "bg": "#fafafb",
+            "row": true,
+            "gap": 12.0,
+            "px": 12,
+            "py": 10,
+            "children": [
+              {
+                "w": 275.0799865722656,
+                "text": "AT-006 · Read-only restriction Management viewer",
+                "size": 12,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 574.0800170898438,
+                "text": "Block edits, payment writes and restore attempts for read-only roles.",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 167.44000244140625,
+                "text": "Celine Ong",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 179.39999389648438,
+                "bg": "",
+                "row": false,
+                "gap": 0,
+                "px": 0,
+                "py": 0,
+                "children": [
+                  {
+                    "w": 56,
+                    "bg": "",
+                    "row": false,
+                    "gap": 0,
+                    "px": 8,
+                    "py": 4,
+                    "children": [
+                      {
+                        "w": 40,
+                        "text": "Not run",
+                        "size": 11,
+                        "color": "#855100"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "w": 1256,
+            "bg": "#ffffff",
+            "row": true,
+            "gap": 12.0,
+            "px": 12,
+            "py": 10,
+            "children": [
+              {
+                "w": 275.0799865722656,
+                "text": "AT-007 · Migration reconciliation Counts, money and relationships",
+                "size": 12,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 574.0800170898438,
+                "text": "Reconcile counts, totals and relationships; correct or approve every exception disposition.",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 167.44000244140625,
+                "text": "Marco Reyes",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 179.39999389648438,
+                "bg": "",
+                "row": false,
+                "gap": 0,
+                "px": 0,
+                "py": 0,
+                "children": [
+                  {
+                    "w": 114,
+                    "bg": "",
+                    "row": false,
+                    "gap": 0,
+                    "px": 8,
+                    "py": 4,
+                    "children": [
+                      {
+                        "w": 98,
+                        "text": "Awaiting evidence",
+                        "size": 11,
+                        "color": "#855100"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "w": 1256,
+            "bg": "#fafafb",
+            "row": true,
+            "gap": 12.0,
+            "px": 12,
+            "py": 10,
+            "children": [
+              {
+                "w": 275.0799865722656,
+                "text": "AT-008 · Release approval Client acceptance",
+                "size": 12,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 574.0800170898438,
+                "text": "In staging, deny missing/wrong authority; verify matching signed fixtures. Actual G5 approval is still required before cutover.",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 167.44000244140625,
+                "text": "Celine Ong",
+                "size": 12,
+                "color": "#626262"
+              },
+              {
+                "w": 179.39999389648438,
+                "bg": "",
+                "row": false,
+                "gap": 0,
+                "px": 0,
+                "py": 0,
+                "children": [
+                  {
+                    "w": 114,
+                    "bg": "",
+                    "row": false,
+                    "gap": 0,
+                    "px": 8,
+                    "py": 4,
+                    "children": [
+                      {
+                        "w": 98,
+                        "text": "Awaiting evidence",
+                        "size": 11,
+                        "color": "#855100"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "w": 1304,
+    "bg": "#ffffff",
+    "row": false,
+    "gap": 12,
+    "px": 25,
+    "py": 25,
+    "children": [
+      {
+        "w": 1254,
+        "text": "Additional proposal coverage · AT-009–AT-014",
+        "size": 18,
+        "color": "#1f1f1f"
+      },
+      {
+        "w": 1254,
+        "text": "FR-014 • section visibility is separate from version restoration. All six scenarios are Not run; evidence is absent.",
+        "size": 13,
+        "color": "#626262"
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 12,
+        "px": 8,
+        "py": 8,
+        "children": [
+          {
+            "w": 240,
+            "bg": "",
+            "row": false,
+            "gap": 0,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 240,
+                "text": "AT-009 · Selected heading boundary",
+                "size": 14,
+                "color": "#1f1f1f"
+              }
+            ]
+          },
+          {
+            "w": 842,
+            "bg": "",
+            "row": false,
+            "gap": 0,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 842,
+                "text": "Hide the chosen section and nested content only, stopping before the next same/higher heading.",
+                "size": 14,
+                "color": "#1f1f1f"
+              }
+            ]
+          },
+          {
+            "w": 132,
+            "bg": "#f9f5e9",
+            "row": false,
+            "gap": 0,
+            "px": 8,
+            "py": 8,
+            "children": [
+              { "w": 116, "text": "Not run", "size": 13, "color": "#886e19" }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 12,
+        "px": 8,
+        "py": 8,
+        "children": [
+          {
+            "w": 240,
+            "bg": "",
+            "row": false,
+            "gap": 0,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 240,
+                "text": "AT-010 · Parent / child protection",
+                "size": 14,
+                "color": "#1f1f1f"
+              }
+            ]
+          },
+          {
+            "w": 842,
+            "bg": "",
+            "row": false,
+            "gap": 0,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 842,
+                "text": "Hidden parents hide descendants effectively while preserving each child’s own visibility state.",
+                "size": 14,
+                "color": "#1f1f1f"
+              }
+            ]
+          },
+          {
+            "w": 132,
+            "bg": "#f9f5e9",
+            "row": false,
+            "gap": 0,
+            "px": 8,
+            "py": 8,
+            "children": [
+              { "w": 116, "text": "Not run", "size": 13, "color": "#886e19" }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 12,
+        "px": 8,
+        "py": 8,
+        "children": [
+          {
+            "w": 240,
+            "bg": "",
+            "row": false,
+            "gap": 0,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 240,
+                "text": "AT-011 · Restore original structure",
+                "size": 14,
+                "color": "#1f1f1f"
+              }
+            ]
+          },
+          {
+            "w": 842,
+            "bg": "",
+            "row": false,
+            "gap": 0,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 842,
+                "text": "Restore the retained parent, heading level and display order without changing business values.",
+                "size": 14,
+                "color": "#1f1f1f"
+              }
+            ]
+          },
+          {
+            "w": 132,
+            "bg": "#f9f5e9",
+            "row": false,
+            "gap": 0,
+            "px": 8,
+            "py": 8,
+            "children": [
+              { "w": 116, "text": "Not run", "size": 13, "color": "#886e19" }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 12,
+        "px": 8,
+        "py": 8,
+        "children": [
+          {
+            "w": 240,
+            "bg": "",
+            "row": false,
+            "gap": 0,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 240,
+                "text": "AT-012 · Changed hierarchy",
+                "size": 14,
+                "color": "#1f1f1f"
+              }
+            ]
+          },
+          {
+            "w": 842,
+            "bg": "",
+            "row": false,
+            "gap": 0,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 842,
+                "text": "Stop automatic restoration when the original location changed; require an authorized placement decision.",
+                "size": 14,
+                "color": "#1f1f1f"
+              }
+            ]
+          },
+          {
+            "w": 132,
+            "bg": "#f9f5e9",
+            "row": false,
+            "gap": 0,
+            "px": 8,
+            "py": 8,
+            "children": [
+              { "w": 116, "text": "Not run", "size": 13, "color": "#886e19" }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 12,
+        "px": 8,
+        "py": 8,
+        "children": [
+          {
+            "w": 240,
+            "bg": "",
+            "row": false,
+            "gap": 0,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 240,
+                "text": "AT-013 · Protected / unauthorized",
+                "size": 14,
+                "color": "#1f1f1f"
+              }
+            ]
+          },
+          {
+            "w": 842,
+            "bg": "",
+            "row": false,
+            "gap": 0,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 842,
+                "text": "Server rejects Hide or Restore for protected headings or users lacking Manage Section Visibility.",
+                "size": 14,
+                "color": "#1f1f1f"
+              }
+            ]
+          },
+          {
+            "w": 132,
+            "bg": "#f9f5e9",
+            "row": false,
+            "gap": 0,
+            "px": 8,
+            "py": 8,
+            "children": [
+              { "w": 116, "text": "Not run", "size": 13, "color": "#886e19" }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 12,
+        "px": 8,
+        "py": 8,
+        "children": [
+          {
+            "w": 240,
+            "bg": "",
+            "row": false,
+            "gap": 0,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 240,
+                "text": "AT-014 · Overlapping selections",
+                "size": 14,
+                "color": "#1f1f1f"
+              }
+            ]
+          },
+          {
+            "w": 842,
+            "bg": "",
+            "row": false,
+            "gap": 0,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 842,
+                "text": "Process the highest selected ancestor once; never duplicate actions for selected descendants.",
+                "size": 14,
+                "color": "#1f1f1f"
+              }
+            ]
+          },
+          {
+            "w": 132,
+            "bg": "#f9f5e9",
+            "row": false,
+            "gap": 0,
+            "px": 8,
+            "py": 8,
+            "children": [
+              { "w": 116, "text": "Not run", "size": 13, "color": "#886e19" }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "text": "Proposed coordinator: Celine Ong • reviewer authority and test criticality require client approval. Evidence must identify the build, scenario, expected/actual result, tester, time, defect and reviewer decision.",
+        "size": 13,
+        "color": "#626262"
+      }
+    ]
+  },
+  {
+    "w": 1304,
+    "bg": "",
+    "row": true,
+    "gap": 24,
+    "px": 0,
+    "py": 0,
+    "children": [
+      {
+        "w": 640,
+        "bg": "#ffffff",
+        "row": false,
+        "gap": 18,
+        "px": 24,
+        "py": 24,
+        "children": [
+          {
+            "w": 592,
+            "bg": "",
+            "row": true,
+            "gap": 16,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 517,
+                "bg": "",
+                "row": false,
+                "gap": 3,
+                "px": 0,
+                "py": 0,
+                "children": [
+                  {
+                    "w": 517,
+                    "text": "Production release gates",
+                    "size": 16,
+                    "color": "#1f1f1f"
+                  },
+                  {
+                    "w": 517,
+                    "text": "All remain open · client approval is required",
+                    "size": 12,
+                    "color": "#626262"
+                  }
+                ]
+              },
+              {
+                "w": 59,
+                "bg": "",
+                "row": false,
+                "gap": 0,
+                "px": 8,
+                "py": 4,
+                "children": [
+                  { "w": 43, "text": "Blocked", "size": 11, "color": "#a82d2d" }
+                ]
+              }
+            ]
+          },
+          {
+            "w": 592,
+            "bg": "",
+            "row": true,
+            "gap": 10,
+            "px": 0,
+            "py": 0,
+            "children": [
+              { "w": 16, "text": "", "size": 12 },
+              {
+                "w": 566,
+                "text": "Management-approved permissions, privacy and escalation policy",
+                "size": 12,
+                "color": "#1f1f1f"
+              }
+            ]
+          },
+          {
+            "w": 592,
+            "bg": "",
+            "row": true,
+            "gap": 10,
+            "px": 0,
+            "py": 0,
+            "children": [
+              { "w": 16, "text": "", "size": 12 },
+              {
+                "w": 566,
+                "text": "AT-001 through AT-014 evidence reviewed; approved critical scenarios pass",
+                "size": 12,
+                "color": "#1f1f1f"
+              }
+            ]
+          },
+          {
+            "w": 592,
+            "bg": "",
+            "row": true,
+            "gap": 10,
+            "px": 0,
+            "py": 0,
+            "children": [
+              { "w": 16, "text": "", "size": 12 },
+              {
+                "w": 566,
+                "text": "Migration reconciled and business owners signed off",
+                "size": 12,
+                "color": "#1f1f1f"
+              }
+            ]
+          },
+          {
+            "w": 592,
+            "bg": "",
+            "row": true,
+            "gap": 10,
+            "px": 0,
+            "py": 0,
+            "children": [
+              { "w": 16, "text": "", "size": 12 },
+              {
+                "w": 566,
+                "text": "Security review, operational handover and client release approval",
+                "size": 12,
+                "color": "#1f1f1f"
+              }
+            ]
+          },
+          {
+            "w": 592,
+            "text": "Celine Ong coordinates readiness; coordination is not release authority. No production deployment is implied.",
+            "size": 11,
+            "color": "#626262"
+          }
+        ]
+      },
+      {
+        "w": 640,
+        "bg": "#ffffff",
+        "row": false,
+        "gap": 18,
+        "px": 24,
+        "py": 24,
+        "children": [
+          {
+            "w": 592,
+            "bg": "",
+            "row": true,
+            "gap": 16,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 462,
+                "bg": "",
+                "row": false,
+                "gap": 3,
+                "px": 0,
+                "py": 0,
+                "children": [
+                  {
+                    "w": 462,
+                    "text": "Infrastructure backup & disaster recovery",
+                    "size": 16,
+                    "color": "#1f1f1f"
+                  },
+                  {
+                    "w": 462,
+                    "text": "Separate from field-level application restore",
+                    "size": 12,
+                    "color": "#626262"
+                  }
+                ]
+              },
+              {
+                "w": 114,
+                "bg": "",
+                "row": false,
+                "gap": 0,
+                "px": 8,
+                "py": 4,
+                "children": [
+                  {
+                    "w": 98,
+                    "text": "Awaiting evidence",
+                    "size": 11,
+                    "color": "#855100"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "w": 592,
+            "text": "Production must define backup retention, restore testing, recovery objectives, ownership and a disaster-recovery runbook. RPO/RTO and authorization are pending approval.",
+            "size": 12,
+            "color": "#626262"
+          },
+          {
+            "w": 592,
+            "bg": "",
+            "row": true,
+            "gap": 24,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 284,
+                "bg": "",
+                "row": false,
+                "gap": 5,
+                "px": 0,
+                "py": 0,
+                "children": [
+                  {
+                    "w": 284,
+                    "text": "Backup/DR test evidence",
+                    "size": 11,
+                    "color": "#626262"
+                  },
+                  {
+                    "w": 284,
+                    "text": "Not provided",
+                    "size": 13,
+                    "color": "#1f1f1f"
+                  }
+                ]
+              },
+              {
+                "w": 284,
+                "bg": "",
+                "row": false,
+                "gap": 5,
+                "px": 0,
+                "py": 0,
+                "children": [
+                  {
+                    "w": 284,
+                    "text": "Infrastructure owner",
+                    "size": 11,
+                    "color": "#626262"
+                  },
+                  {
+                    "w": 284,
+                    "text": "Paolo Lim · proposed",
+                    "size": 13,
+                    "color": "#1f1f1f"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "w": 592,
+            "bg": "#f0f0f3",
+            "row": true,
+            "gap": 12,
+            "px": 16,
+            "py": 16,
+            "children": [
+              { "w": 18, "text": "", "size": 12 },
+              {
+                "w": 530,
+                "bg": "",
+                "row": false,
+                "gap": 4,
+                "px": 0,
+                "py": 0,
+                "children": [
+                  {
+                    "w": 530,
+                    "text": "No backup success is claimed",
+                    "size": 13,
+                    "color": "#626262"
+                  },
+                  {
+                    "w": 530,
+                    "text": "The application’s Department-only restore is not infrastructure recovery evidence. Real backup/DR testing is a separate release gate.",
+                    "size": 12,
+                    "color": "#626262"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "w": 1304,
+    "bg": "#ffffff",
+    "row": false,
+    "gap": 12,
+    "px": 25,
+    "py": 25,
+    "children": [
+      {
+        "w": 1254,
+        "text": "Client stage gates · G0–G6",
+        "size": 18,
+        "color": "#1f1f1f"
+      },
+      {
+        "w": 1254,
+        "text": "NFR-003 • baseline gate dates shown, not an Extended-scope schedule • all 7 approvals pending. Re-baseline dates if the proposed extension is approved.",
+        "size": 13,
+        "color": "#626262"
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 12,
+        "px": 8,
+        "py": 8,
+        "children": [
+          {
+            "w": 240,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 240,
+                "text": "G0 · Initiation",
+                "size": 14,
+                "color": "#1f1f1f"
+              },
+              { "w": 240, "text": "End week 1", "size": 12, "color": "#626262" }
+            ]
+          },
+          {
+            "w": 842,
+            "text": "Stakeholders, decision owners and source owners identified.",
+            "size": 14,
+            "color": "#1f1f1f"
+          },
+          {
+            "w": 132,
+            "bg": "#f9f5e9",
+            "row": false,
+            "gap": 0,
+            "px": 8,
+            "py": 8,
+            "children": [
+              { "w": 116, "text": "Pending", "size": 13, "color": "#886e19" }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 12,
+        "px": 8,
+        "py": 8,
+        "children": [
+          {
+            "w": 240,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 240,
+                "text": "G1 · Requirements baseline",
+                "size": 14,
+                "color": "#1f1f1f"
+              },
+              { "w": 240, "text": "End week 2", "size": 12, "color": "#626262" }
+            ]
+          },
+          {
+            "w": 842,
+            "text": "Scope, permission matrix, notification rules and open decisions accepted.",
+            "size": 14,
+            "color": "#1f1f1f"
+          },
+          {
+            "w": 132,
+            "bg": "#f9f5e9",
+            "row": false,
+            "gap": 0,
+            "px": 8,
+            "py": 8,
+            "children": [
+              { "w": 116, "text": "Pending", "size": 13, "color": "#886e19" }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 12,
+        "px": 8,
+        "py": 8,
+        "children": [
+          {
+            "w": 240,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 240,
+                "text": "G2 · Architecture / data",
+                "size": 14,
+                "color": "#1f1f1f"
+              },
+              { "w": 240, "text": "End week 4", "size": 12, "color": "#626262" }
+            ]
+          },
+          {
+            "w": 842,
+            "text": "Data model, UX, mapping and security approach reviewed.",
+            "size": 14,
+            "color": "#1f1f1f"
+          },
+          {
+            "w": 132,
+            "bg": "#f9f5e9",
+            "row": false,
+            "gap": 0,
+            "px": 8,
+            "py": 8,
+            "children": [
+              { "w": 116, "text": "Pending", "size": 13, "color": "#886e19" }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 12,
+        "px": 8,
+        "py": 8,
+        "children": [
+          {
+            "w": 240,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 240,
+                "text": "G3 · Feature complete for UAT",
+                "size": 14,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 240,
+                "text": "End week 16",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 842,
+            "text": "Integrated scope reviewed; blocking defects closed or formally dispositioned.",
+            "size": 14,
+            "color": "#1f1f1f"
+          },
+          {
+            "w": 132,
+            "bg": "#f9f5e9",
+            "row": false,
+            "gap": 0,
+            "px": 8,
+            "py": 8,
+            "children": [
+              { "w": 116, "text": "Pending", "size": 13, "color": "#886e19" }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 12,
+        "px": 8,
+        "py": 8,
+        "children": [
+          {
+            "w": 240,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 240,
+                "text": "G4 · Migration / UAT ready",
+                "size": 14,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 240,
+                "text": "End week 17",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 842,
+            "text": "Rehearsal reconciled, exceptions dispositioned and cutover plan accepted.",
+            "size": 14,
+            "color": "#1f1f1f"
+          },
+          {
+            "w": 132,
+            "bg": "#f9f5e9",
+            "row": false,
+            "gap": 0,
+            "px": 8,
+            "py": 8,
+            "children": [
+              { "w": 116, "text": "Pending", "size": 13, "color": "#886e19" }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 12,
+        "px": 8,
+        "py": 8,
+        "children": [
+          {
+            "w": 240,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 240,
+                "text": "G5 · Production approval",
+                "size": 14,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 240,
+                "text": "End week 19",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 842,
+            "text": "Current UAT, security, infrastructure, recovery, handover readiness and budget accepted; authorize controlled cutover, not final go-live acceptance.",
+            "size": 14,
+            "color": "#1f1f1f"
+          },
+          {
+            "w": 132,
+            "bg": "#f9f5e9",
+            "row": false,
+            "gap": 0,
+            "px": 8,
+            "py": 8,
+            "children": [
+              { "w": 116, "text": "Pending", "size": 13, "color": "#886e19" }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 12,
+        "px": 8,
+        "py": 8,
+        "children": [
+          {
+            "w": 240,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 240,
+                "text": "G6 · Go-live acceptance",
+                "size": 14,
+                "color": "#1f1f1f"
+              },
+              { "w": 240, "text": "Week 20", "size": 12, "color": "#626262" }
+            ]
+          },
+          {
+            "w": 842,
+            "text": "After G5 and final migration: reconcile final results, complete release checks and obtain client acknowledgement.",
+            "size": 14,
+            "color": "#1f1f1f"
+          },
+          {
+            "w": 132,
+            "bg": "#f9f5e9",
+            "row": false,
+            "gap": 0,
+            "px": 8,
+            "py": 8,
+            "children": [
+              { "w": 116, "text": "Pending", "size": 13, "color": "#886e19" }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "text": "Approver: authorized client representative, not yet assigned. Celine Ong coordinates; coordination does not grant release authority. Any approval records its exact scope, evidence revision, decision, reason, reviewer and timestamp.",
+        "size": 13,
+        "color": "#626262"
+      },
+      {
+        "w": 1254,
+        "text": "If inputs, mappings, release scope or evidence change, mark affected prior reviews stale and request re-review. Do not silently carry approval to a different release.",
+        "size": 13,
+        "color": "#7a159d"
+      }
+    ]
+  },
+  {
+    "w": 1304,
+    "bg": "#ffffff",
+    "row": false,
+    "gap": 12,
+    "px": 25,
+    "py": 25,
+    "children": [
+      {
+        "w": 1254,
+        "text": "Infrastructure & budget readiness",
+        "size": 18,
+        "color": "#1f1f1f"
+      },
+      {
+        "w": 1254,
+        "text": "NFR-004 • based on proposal §19, not a current provider quotation • no provider selected or provisioned.",
+        "size": 13,
+        "color": "#626262"
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 12,
+        "px": 0,
+        "py": 0,
+        "children": [
+          {
+            "w": 621,
+            "bg": "#fafafb",
+            "row": false,
+            "gap": 12,
+            "px": 16,
+            "py": 16,
+            "children": [
+              {
+                "w": 589,
+                "text": "Initial capacity · proposed",
+                "size": 16,
+                "color": "#7a159d"
+              },
+              {
+                "w": 589,
+                "text": "3–5 authorized users; approximately 2 GB active business data. The 8-row imported account forecast does not authorize 8 active users.",
+                "size": 14,
+                "color": "#1f1f1f"
+              }
+            ]
+          },
+          {
+            "w": 621,
+            "bg": "#f9f5e9",
+            "row": false,
+            "gap": 66,
+            "px": 16,
+            "py": 16,
+            "children": [
+              {
+                "w": 589,
+                "text": "Managed non-HA planning bracket",
+                "size": 16,
+                "color": "#886e19"
+              },
+              {
+                "w": 589,
+                "text": "Proposal estimates use the Oct 26, 2026 exchange reference. Revalidate the provider quote, taxes and exchange rate before approval. This is infrastructure cost, not SaaS reserve or total project cost.",
+                "size": 13,
+                "color": "#626262"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 12,
+        "px": 8,
+        "py": 8,
+        "children": [
+          {
+            "w": 230,
+            "text": "Availability decision",
+            "size": 14,
+            "color": "#1f1f1f"
+          },
+          {
+            "w": 996,
+            "text": "Single-node outage risk not accepted; high-availability choice and budget remain pending management review.",
+            "size": 14,
+            "color": "#1f1f1f"
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 12,
+        "px": 8,
+        "py": 8,
+        "children": [
+          {
+            "w": 230,
+            "text": "Secure access / privacy",
+            "size": 14,
+            "color": "#1f1f1f"
+          },
+          {
+            "w": 996,
+            "text": "Existing first-level subdomain, encrypted access, permitted users, data location, retention and disposal require approval. Cloudflare is optional, not the application host.",
+            "size": 14,
+            "color": "#1f1f1f"
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 12,
+        "px": 8,
+        "py": 8,
+        "children": [
+          {
+            "w": 230,
+            "text": "Operating responsibility",
+            "size": 14,
+            "color": "#1f1f1f"
+          },
+          {
+            "w": 996,
+            "text": "Proposed administrator: Paolo Lim. Patching, monitoring, incidents, capacity triggers and support handover remain unassigned or unconfirmed.",
+            "size": 14,
+            "color": "#1f1f1f"
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 12,
+        "px": 8,
+        "py": 8,
+        "children": [
+          {
+            "w": 230,
+            "text": "Recovery evidence",
+            "size": 14,
+            "color": "#1f1f1f"
+          },
+          {
+            "w": 996,
+            "text": "Backup frequency, storage, encryption, retention, recovery-time and data-loss targets are not approved. No backup or recovery drill has run.",
+            "size": 14,
+            "color": "#1f1f1f"
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "text": "Budget excludes development/implementation labor, existing domain renewal, paid APIs, messaging usage, desktop distribution and other separately approved services. Native clients and external integrations remain future scope.",
+        "size": 13,
+        "color": "#626262"
+      }
+    ]
+  },
+  {
+    "w": 1304,
+    "bg": "#ffffff",
+    "row": false,
+    "gap": 12,
+    "px": 25,
+    "py": 25,
+    "children": [
+      {
+        "w": 1254,
+        "text": "Cutover, rollback & handover",
+        "size": 18,
+        "color": "#1f1f1f"
+      },
+      {
+        "w": 1254,
+        "text": "Draft runbook CUT-01 v1 • proposed week 20 • no freeze window scheduled • FR-013 / NFR-001",
+        "size": 13,
+        "color": "#626262"
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 12,
+        "px": 8,
+        "py": 8,
+        "children": [
+          {
+            "w": 230,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 230,
+                "text": "01 · Approve prerequisites",
+                "size": 14,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 230,
+                "text": "Before freeze",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 996,
+            "text": "Confirm G5, authorized operator, reconciled rehearsal, backup/recovery drill and approved runbook.",
+            "size": 14,
+            "color": "#1f1f1f"
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 12,
+        "px": 8,
+        "py": 8,
+        "children": [
+          {
+            "w": 230,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 230,
+                "text": "02 · Freeze sources",
+                "size": 14,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 230,
+                "text": "Not scheduled",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 996,
+            "text": "Agree the source cutoff and permitted changes; preserve the final extract and source references.",
+            "size": 14,
+            "color": "#1f1f1f"
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 12,
+        "px": 8,
+        "py": 8,
+        "children": [
+          {
+            "w": 230,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 230,
+                "text": "03 · Capture baseline",
+                "size": 14,
+                "color": "#1f1f1f"
+              },
+              { "w": 230, "text": "Not run", "size": 12, "color": "#626262" }
+            ]
+          },
+          {
+            "w": 996,
+            "text": "Record the pre-cutover state and recovery point; verify approved recovery access.",
+            "size": 14,
+            "color": "#1f1f1f"
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 12,
+        "px": 8,
+        "py": 8,
+        "children": [
+          {
+            "w": 230,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 230,
+                "text": "04 · Final migration",
+                "size": 14,
+                "color": "#1f1f1f"
+              },
+              { "w": 230, "text": "Locked", "size": 12, "color": "#626262" }
+            ]
+          },
+          {
+            "w": 996,
+            "text": "Use the approved mapping/transform version once; retain the run reference and row outcomes.",
+            "size": 14,
+            "color": "#1f1f1f"
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 12,
+        "px": 8,
+        "py": 8,
+        "children": [
+          {
+            "w": 230,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 230,
+                "text": "05 · Reconcile & validate",
+                "size": 14,
+                "color": "#1f1f1f"
+              },
+              { "w": 230, "text": "Blocked", "size": 12, "color": "#626262" }
+            ]
+          },
+          {
+            "w": 996,
+            "text": "Check counts, duplicate keys, relationships, required fields and money; business owners review results.",
+            "size": 14,
+            "color": "#1f1f1f"
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 12,
+        "px": 8,
+        "py": 8,
+        "children": [
+          {
+            "w": 230,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 230,
+                "text": "06 · Enable & hand over",
+                "size": 14,
+                "color": "#1f1f1f"
+              },
+              { "w": 230, "text": "Locked", "size": 12, "color": "#626262" }
+            ]
+          },
+          {
+            "w": 996,
+            "text": "After final reconciliation: complete release checks and G6 acceptance, then activate approved users and confirm monitoring/support handover.",
+            "size": 14,
+            "color": "#1f1f1f"
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "bg": "#fdeded",
+        "row": false,
+        "gap": 12,
+        "px": 16,
+        "py": 16,
+        "children": [
+          {
+            "w": 1222,
+            "text": "Stop and invoke the approved rollback plan when…",
+            "size": 15,
+            "color": "#9e2929"
+          },
+          {
+            "w": 1222,
+            "text": "There is an unexplained count or financial difference, invalid record relationships, a critical security/data defect, or a failed agreed recovery checkpoint. Exact thresholds and decision authority require approval.",
+            "size": 14,
+            "color": "#1f1f1f"
+          },
+          {
+            "w": 1222,
+            "text": "Keep users on the previous controlled state until reconciliation is accepted. Preserve source extracts, run results and incident evidence. Infrastructure recovery, migration rollback and field-level record restore are separate controls.",
+            "size": 13,
+            "color": "#626262"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "w": 1304,
+    "bg": "#ffffff",
+    "row": false,
+    "gap": 16,
+    "px": 25,
+    "py": 25,
+    "children": [
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 16,
+        "px": 0,
+        "py": 0,
+        "children": [
+          {
+            "w": 1122,
+            "bg": "",
+            "row": false,
+            "gap": 4,
+            "px": 0,
+            "py": 0,
+            "children": [
+              {
+                "w": 1122,
+                "text": "Readiness rules · authorize first, accept after cutover",
+                "size": 18,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 1122,
+                "text": "Decision logic for the dummy release. Gate approval is never inferred from a progress count.",
+                "size": 13,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 116,
+            "bg": "#fceeee",
+            "row": false,
+            "gap": 0,
+            "px": 6,
+            "py": 6,
+            "children": [
+              {
+                "w": 104,
+                "text": "Production blocked",
+                "size": 11,
+                "color": "#9e2929"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 16,
+        "px": 0,
+        "py": 0,
+        "children": [
+          {
+            "w": 619,
+            "bg": "#f7f1fa",
+            "row": false,
+            "gap": 6,
+            "px": 16,
+            "py": 16,
+            "children": [
+              {
+                "w": 587,
+                "text": "Phase 1 · G5 production authorization",
+                "size": 14,
+                "color": "#550f6e"
+              },
+              {
+                "w": 587,
+                "text": "Require G0–G4 accepted; current reviewed rehearsal and reconciliation; acceptance checks satisfied with reviewed evidence; no blocking defects; approved security, recovery, budget and runbook; authorized client decision. G6 is not a prerequisite for G5.",
+                "size": 13,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 619,
+            "bg": "#f7f1fa",
+            "row": false,
+            "gap": 6,
+            "px": 16,
+            "py": 16,
+            "children": [
+              {
+                "w": 587,
+                "text": "Phase 2 · G6 go-live acceptance",
+                "size": 14,
+                "color": "#550f6e"
+              },
+              {
+                "w": 587,
+                "text": "Only after G5 authorization, the controlled final migration and final reconciliation. Verify the released revision, smoke checks, approved users and support handover; obtain client acknowledgement. Never count G6 as accepted before cutover.",
+                "size": 13,
+                "color": "#626262"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "bg": "#550f6e",
+        "row": false,
+        "gap": 0,
+        "px": 0,
+        "py": 0,
+        "children": [
+          {
+            "w": 1254,
+            "bg": "#550f6e",
+            "row": true,
+            "gap": 16,
+            "px": 12,
+            "py": 12,
+            "children": [
+              {
+                "w": 350,
+                "text": "Release invariant",
+                "size": 12,
+                "color": "#ffffff"
+              },
+              {
+                "w": 864,
+                "text": "Required outcome before authorization",
+                "size": 12,
+                "color": "#ffffff"
+              }
+            ]
+          },
+          {
+            "w": 1254,
+            "bg": "#fafafb",
+            "row": true,
+            "gap": 16,
+            "px": 12,
+            "py": 12,
+            "children": [
+              {
+                "w": 350,
+                "text": "Every source row has one accounting category",
+                "size": 12,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 864,
+                "text": "Pending / committed / held / rejected / approved out-of-scope are mutually exclusive. Explain every difference.",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 1254,
+            "bg": "#ffffff",
+            "row": true,
+            "gap": 16,
+            "px": 12,
+            "py": 12,
+            "children": [
+              {
+                "w": 350,
+                "text": "Zero unexplained count or money variance",
+                "size": 12,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 864,
+                "text": "Reconcile the same snapshot, currency, period and rules. ₱31,000 October payments is not the ₱163,500 all-period total.",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 1254,
+            "bg": "#fafafb",
+            "row": true,
+            "gap": 16,
+            "px": 12,
+            "py": 12,
+            "children": [
+              {
+                "w": 350,
+                "text": "Every held row has an approved disposition",
+                "size": 12,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 864,
+                "text": "Correct and revalidate, reject with evidence, or approve an explicit deferral. A deferred hold is not imported; linked rows must remain valid.",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 1254,
+            "bg": "#ffffff",
+            "row": true,
+            "gap": 16,
+            "px": 12,
+            "py": 12,
+            "children": [
+              {
+                "w": 350,
+                "text": "Evidence matches this release revision",
+                "size": 12,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 864,
+                "text": "Record requirement, mode/environment, snapshot, rule versions, expected/actual result, reviewer and decision. Any material change triggers re-review.",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 1254,
+            "bg": "#fafafb",
+            "row": true,
+            "gap": 16,
+            "px": 12,
+            "py": 12,
+            "children": [
+              {
+                "w": 350,
+                "text": "Independent decision and recovery readiness",
+                "size": 12,
+                "color": "#1f1f1f"
+              },
+              {
+                "w": 864,
+                "text": "Operator cannot approve their own release. Authorized client approval, recovery proof and rollback ownership must all be recorded.",
+                "size": 12,
+                "color": "#626262"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "bg": "#f9f5e9",
+        "row": false,
+        "gap": 6,
+        "px": 16,
+        "py": 16,
+        "children": [
+          {
+            "w": 1222,
+            "text": "What progress means in this scenario",
+            "size": 14,
+            "color": "#550f6e"
+          },
+          {
+            "w": 1222,
+            "text": "0 / 14 existing scenarios have reviewed evidence; 0 / 7 lifecycle gates are accepted. The failure examples above are additional proposed checks, not executed tests and not additions to the 14- scenario denominator. No completion percentage is claimed.",
+            "size": 13,
+            "color": "#626262"
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "text": "Observation and incident plan · proposed, not scheduled: assign a support owner and review window before cutover. An unexplained variance, broken relationship or critical authorization failure stops activation and invokes the approved incident/rollback decision. Close observation only with recorded client acknowledgement.",
+        "size": 13,
+        "color": "#626262"
+      }
+    ]
+  },
+  {
+    "w": 1304,
+    "bg": "#ffffff",
+    "row": false,
+    "gap": 12,
+    "px": 25,
+    "py": 25,
+    "children": [
+      {
+        "w": 1254,
+        "text": "Release decision · blocked",
+        "size": 18,
+        "color": "#1f1f1f"
+      },
+      {
+        "w": 1254,
+        "text": "Dummy readiness case REL-01 • 0 / 7 lifecycle gates accepted • 0 / 14 scenarios evidenced • G5 precedes cutover; G6 follows it",
+        "size": 13,
+        "color": "#626262"
+      },
+      {
+        "w": 1254,
+        "bg": "",
+        "row": true,
+        "gap": 12.0,
+        "px": 0,
+        "py": 0,
+        "children": [
+          {
+            "w": 304.5,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 16,
+            "py": 16,
+            "children": [
+              { "w": 272.5, "text": "Data", "size": 15, "color": "#7a159d" },
+              {
+                "w": 272.5,
+                "text": "7 held rows need disposition; no dry-run output",
+                "size": 13,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 304.5,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 16,
+            "py": 16,
+            "children": [
+              { "w": 272.5, "text": "Testing", "size": 15, "color": "#7a159d" },
+              {
+                "w": 272.5,
+                "text": "14 scenarios lack evidence; defect review not performed",
+                "size": 13,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 304.5,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 16,
+            "py": 16,
+            "children": [
+              {
+                "w": 272.5,
+                "text": "Operations",
+                "size": 15,
+                "color": "#7a159d"
+              },
+              {
+                "w": 272.5,
+                "text": "Infrastructure, budget and recovery unapproved",
+                "size": 13,
+                "color": "#626262"
+              }
+            ]
+          },
+          {
+            "w": 304.5,
+            "bg": "",
+            "row": false,
+            "gap": 12,
+            "px": 16,
+            "py": 16,
+            "children": [
+              {
+                "w": 272.5,
+                "text": "Authority",
+                "size": 15,
+                "color": "#7a159d"
+              },
+              {
+                "w": 272.5,
+                "text": "Client sign-off and cutover approval absent",
+                "size": 13,
+                "color": "#626262"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "text": "Required evidence packet: approved scope/revisions + source inventory + rule revisions + mode-tagged run output + reconciliation + exception dispositions + UAT/defect decisions + security and recovery reviews + signed G5 decision. Add final migration evidence and G6 acknowledgement after cutover.",
+        "size": 14,
+        "color": "#1f1f1f"
+      },
+      {
+        "w": 287,
+        "bg": "#f5f5f7",
+        "row": false,
+        "gap": 0,
+        "px": 14,
+        "py": 14,
+        "children": [
+          {
+            "w": 259,
+            "text": "Request release approval · unavailable",
+            "size": 14,
+            "color": "#626262"
+          }
+        ]
+      },
+      {
+        "w": 1254,
+        "text": "Next action: confirm scope and authority, review all 7 held rows, then authorize a read-only staging preview. Dry-run success is not an import, a test pass or client acceptance.",
+        "size": 14,
+        "color": "#7a159d"
+      },
+      {
+        "w": 1254,
+        "text": "Example activity: draft MAP-01 v1 listed by Celine Ong; EX-001 assigned to HR review. These fixture entries are not real audit events, test results, approvals or deliveries.",
+        "size": 12,
+        "color": "#626262"
+      }
+    ]
+  }
+]

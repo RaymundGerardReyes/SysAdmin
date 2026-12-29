@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using EduQuest.Application.Abstractions.Messaging;
 using EduQuest.Domain.Access.Accounts;
 using FluentValidation;
@@ -9,7 +10,7 @@ public sealed record CreateServiceAccountCommand(
     string AccountIdentifier,
     string DisplayLabel,
     bool IsSharedAccount,
-    string? CredentialVaultRef,
+    [property: JsonIgnore] AccountPasswordInput? Password,
     string IdempotencyKey)
     : IControlledCommand<ServiceAccountCreatedDto>
 {
@@ -25,7 +26,8 @@ public sealed record ServiceAccountCreatedDto(
     bool IsSharedAccount,
     string ExternalStatus,
     string VerificationStatus,
-    long RowVersion);
+    long RowVersion,
+    bool HasStoredPassword);
 
 public sealed class CreateServiceAccountValidator : AbstractValidator<CreateServiceAccountCommand>
 {
@@ -34,7 +36,7 @@ public sealed class CreateServiceAccountValidator : AbstractValidator<CreateServ
         RuleFor(x => x.ServiceId).NotEmpty();
         RuleFor(x => x.AccountIdentifier).NotEmpty().MaximumLength(256);
         RuleFor(x => x.DisplayLabel).NotEmpty().MaximumLength(150);
-        RuleFor(x => x.CredentialVaultRef).MaximumLength(256);
+        RuleFor(x => x.Password!).SetValidator(new AccountPasswordInputValidator()).When(x => x.Password is not null);
         RuleFor(x => x.IdempotencyKey).NotEmpty().MaximumLength(128);
     }
 }
