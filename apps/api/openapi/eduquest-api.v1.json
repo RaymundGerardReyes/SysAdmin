@@ -7432,6 +7432,315 @@
           }
         }
       }
+    },
+    "/api/v1/integrations/zoho-bigin/status": {
+      "get": {
+        "tags": [
+          "Integrations.ZohoBigin"
+        ],
+        "operationId": "GetZohoBiginStatus",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZohoBiginStatusDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (ProblemDetails)"
+          },
+          "403": {
+            "description": "Forbidden (ProblemDetails)"
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/zoho-bigin/oauth-authorize-url": {
+      "get": {
+        "tags": [
+          "Integrations.ZohoBigin"
+        ],
+        "operationId": "GetZohoBiginAuthorizeUrl",
+        "parameters": [
+          {
+            "name": "dataCenter",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "redirectUri",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZohoBiginAuthorizeUrlDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized (ProblemDetails)"
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/zoho-bigin/connect": {
+      "post": {
+        "tags": [
+          "Integrations.ZohoBigin"
+        ],
+        "operationId": "ConnectZohoBigin",
+        "parameters": [
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectZohoBiginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZohoBiginStatusDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized (ProblemDetails)"
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/zoho-bigin/connection": {
+      "delete": {
+        "tags": [
+          "Integrations.ZohoBigin"
+        ],
+        "operationId": "DisconnectZohoBigin",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZohoBiginDisconnectedDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (ProblemDetails)"
+          },
+          "401": {
+            "description": "Unauthorized (ProblemDetails)"
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/zoho-bigin/preflight": {
+      "post": {
+        "tags": [
+          "Integrations.ZohoBigin"
+        ],
+        "operationId": "RunZohoBiginPreflight",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZohoBiginPreflightReportDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (ProblemDetails)"
+          },
+          "401": {
+            "description": "Unauthorized (ProblemDetails)"
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/zoho-bigin/sync": {
+      "post": {
+        "tags": [
+          "Integrations.ZohoBigin"
+        ],
+        "operationId": "SyncZohoBiginNow",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SyncZohoBiginRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZohoBiginSyncRunResultDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (ProblemDetails)"
+          },
+          "401": {
+            "description": "Unauthorized (ProblemDetails)"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -7448,10 +7757,16 @@
         "type": "object",
         "properties": {
           "auditFileName": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "auditFileBase64": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "activityStart": {
             "type": "string",
@@ -7524,6 +7839,10 @@
             "additionalProperties": {
               "type": "string"
             }
+          },
+          "useZohoBiginLive": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -7537,10 +7856,16 @@
         "type": "object",
         "properties": {
           "fileName": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "fileBase64": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "startDate": {
             "type": "string",
@@ -7576,6 +7901,10 @@
             "additionalProperties": {
               "type": "string"
             }
+          },
+          "useZohoBiginLive": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -8128,6 +8457,31 @@
         "properties": {
           "authorizationCode": {
             "type": "string"
+          }
+        }
+      },
+      "ConnectZohoBiginRequest": {
+        "required": [
+          "dataCenter",
+          "authorizationCode"
+        ],
+        "type": "object",
+        "properties": {
+          "dataCenter": {
+            "type": "string"
+          },
+          "authorizationCode": {
+            "type": "string"
+          },
+          "redirectUri": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isSelfClient": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -11686,10 +12040,16 @@
         "type": "object",
         "properties": {
           "auditFileName": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "auditFileBase64": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "activityStart": {
             "type": "string",
@@ -11771,6 +12131,10 @@
             "additionalProperties": {
               "type": "string"
             }
+          },
+          "useZohoBiginLive": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -11807,10 +12171,16 @@
         "type": "object",
         "properties": {
           "fileName": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "fileBase64": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "startDate": {
             "type": "string",
@@ -11849,6 +12219,10 @@
             "additionalProperties": {
               "type": "string"
             }
+          },
+          "useZohoBiginLive": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -11950,10 +12324,16 @@
             "type": "string"
           },
           "primaryFileName": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "primaryFileBase64": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "scheduleFileName": {
             "type": [
@@ -12009,6 +12389,10 @@
             ],
             "format": "int32",
             "default": 30
+          },
+          "useZohoBiginLive": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -15602,6 +15986,15 @@
           }
         }
       },
+      "SyncZohoBiginRequest": {
+        "type": "object",
+        "properties": {
+          "fullBackfill": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
       "ToggleScheduleStatusRequest": {
         "required": [
           "pause"
@@ -16606,6 +16999,494 @@
             "type": "string"
           }
         }
+      },
+      "ZohoBiginAuthorizeUrlDto": {
+        "required": [
+          "authorizeUrl",
+          "dataCenter",
+          "state",
+          "scopes"
+        ],
+        "type": "object",
+        "properties": {
+          "authorizeUrl": {
+            "type": "string"
+          },
+          "dataCenter": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ZohoBiginDisconnectedDto": {
+        "required": [
+          "disconnected"
+        ],
+        "type": "object",
+        "properties": {
+          "disconnected": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ZohoBiginPreflightCheckItemDto": {
+        "required": [
+          "step",
+          "name",
+          "passed",
+          "warning",
+          "detail"
+        ],
+        "type": "object",
+        "properties": {
+          "step": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "warning": {
+            "type": "boolean"
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      },
+      "ZohoBiginPreflightReportDto": {
+        "required": [
+          "passed",
+          "isAdminProfile",
+          "orgId",
+          "orgName",
+          "orgTimeZone",
+          "licenseEdition",
+          "connectedZohoUserId",
+          "connectedZohoEmail",
+          "connectedProfileName",
+          "supportsIfModifiedSince",
+          "callsUsesLegacyWhoWhatKeys",
+          "teamPipelineCount",
+          "checks",
+          "verifiedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "passed": {
+            "type": "boolean"
+          },
+          "isAdminProfile": {
+            "type": "boolean"
+          },
+          "orgId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "orgName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "orgTimeZone": {
+            "type": "string"
+          },
+          "licenseEdition": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "connectedZohoUserId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "connectedZohoEmail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "connectedProfileName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "supportsIfModifiedSince": {
+            "type": "boolean"
+          },
+          "callsUsesLegacyWhoWhatKeys": {
+            "type": "boolean"
+          },
+          "teamPipelineCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ZohoBiginPreflightCheckItemDto"
+            }
+          },
+          "verifiedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "discoveredSchemaJson": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ZohoBiginStatusDto": {
+        "required": [
+          "isEnabled",
+          "isConnected",
+          "status",
+          "dataCenter",
+          "orgName",
+          "orgTimeZone",
+          "licenseEdition",
+          "connectedZohoEmail",
+          "connectedProfileName",
+          "isAdminProfile",
+          "supportsIfModifiedSince",
+          "grantedScopes",
+          "connectedAtUtc",
+          "lastPreflightAtUtc",
+          "lastActivitySyncAtUtc",
+          "lastDeletedSyncAtUtc",
+          "lastCountReconcileAtUtc",
+          "lastErrorCode",
+          "lastErrorMessage",
+          "cachedTasksCount",
+          "cachedEventsCount",
+          "cachedCallsCount",
+          "cachedNotesCount",
+          "auditEventsCount",
+          "pipelinesCacheCount",
+          "contactsCacheCount",
+          "preflightSummaryJson",
+          "lastSyncSummaryJson",
+          "oAuthRedirectConfigured",
+          "requiredReadScopes"
+        ],
+        "type": "object",
+        "properties": {
+          "isEnabled": {
+            "type": "boolean"
+          },
+          "isConnected": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "dataCenter": {
+            "type": "string"
+          },
+          "orgName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "orgTimeZone": {
+            "type": "string"
+          },
+          "licenseEdition": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "connectedZohoEmail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "connectedProfileName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isAdminProfile": {
+            "type": "boolean"
+          },
+          "supportsIfModifiedSince": {
+            "type": "boolean"
+          },
+          "grantedScopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "connectedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "lastPreflightAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "lastActivitySyncAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "lastDeletedSyncAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "lastCountReconcileAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "lastErrorCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastErrorMessage": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "cachedTasksCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "cachedEventsCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "cachedCallsCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "cachedNotesCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "auditEventsCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "pipelinesCacheCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "contactsCacheCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "preflightSummaryJson": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastSyncSummaryJson": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "oAuthRedirectConfigured": {
+            "type": "boolean"
+          },
+          "requiredReadScopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ZohoBiginSyncRunResultDto": {
+        "required": [
+          "succeeded",
+          "durationMs",
+          "apiCallsUsed",
+          "pipelinesSynced",
+          "contactsSynced",
+          "accountsSynced",
+          "usersSynced",
+          "activeActivitiesUpserted",
+          "deletedRecordsProcessed",
+          "auditEventsAppended",
+          "countDriftSummary",
+          "errorMessage",
+          "completedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "succeeded": {
+            "type": "boolean"
+          },
+          "durationMs": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "apiCallsUsed": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "pipelinesSynced": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "contactsSynced": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "accountsSynced": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "usersSynced": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "activeActivitiesUpserted": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "deletedRecordsProcessed": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "auditEventsAppended": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "countDriftSummary": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "errorMessage": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "completedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       }
     }
   },
@@ -16690,6 +17571,9 @@
     },
     {
       "name": "Integrations.GoogleChat"
+    },
+    {
+      "name": "Integrations.ZohoBigin"
     }
   ]
 }

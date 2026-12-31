@@ -1,4 +1,5 @@
 using System.Text.Json;
+using EduQuest.Application.Abstractions.Integrations;
 using EduQuest.Application.Abstractions.Reporting;
 using EduQuest.Application.Abstractions.Sheets;
 using EduQuest.Domain.Common;
@@ -9,8 +10,8 @@ using Microsoft.EntityFrameworkCore;
 namespace EduQuest.Infrastructure.Reporting.CrmIntelligence;
 
 /// <summary>
-/// Resolves staged or linked Google Sheet data for a scheduled CRM auto-send, builds artifacts
-/// using the schedule's rolling IANA window and inclusion filter, and persists a CrmReportDelivery.
+/// Resolves staged, linked Google Sheet, or live Zoho Bigin API data for a scheduled CRM auto-send,
+/// builds artifacts using the schedule's rolling IANA window and inclusion filter, and persists a CrmReportDelivery.
 /// </summary>
 public sealed class CrmScheduledAutoSendRunner(
     ICrmDistributionRepository repository,
@@ -18,7 +19,8 @@ public sealed class CrmScheduledAutoSendRunner(
     ICrmActivityService activityService,
     IReadOnlySheetGateway sheetGateway,
     EduQuestDbContext dbContext,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider,
+    IZohoBiginSyncOrchestrator? zohoBiginSync = null)
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
@@ -30,15 +32,26 @@ public sealed class CrmScheduledAutoSendRunner(
         var schedule = await repository.GetScheduleByIdAsync(scheduleId, ct);
         if (schedule is null) return null;
 
-        var sourceResult = await ResolveScheduleSourceBytesAsync(schedule, ct);
-        if (sourceResult.IsFailure)
-        {
-            schedule.RecordExecutionOutcome($"Source error: {sourceResult.Error.Message}", false);
-            await repository.SaveChangesAsync(ct);
-            return null;
-        }
+        var useZohoLive = schedule.SourceKind == CrmScheduleSourceKind.ZohoBiginLiveApi;
+        string fileName = "zoho-bigin-live.csv";
+        byte[] fileBytes = [];
 
-        var (fileName, fileBytes) = sourceResult.Value;
+        if (useZohoLive)
+        {
+            if (zohoBiginSync is not null)
+                await zohoBiginSync.EnsureFreshForScheduledReportAsync(TimeSpan.FromMinutes(15), ct);
+        }
+        else
+        {
+            var sourceResult = await ResolveScheduleSourceBytesAsync(schedule, ct);
+            if (sourceResult.IsFailure)
+            {
+                schedule.RecordExecutionOutcome($"Source error: {sourceResult.Error.Message}", false);
+                await repository.SaveChangesAsync(ct);
+                return null;
+            }
+            (fileName, fileBytes) = sourceResult.Value;
+        }
         var filter = string.IsNullOrWhiteSpace(schedule.FilterSnapshotJson)
             ? new CrmDistributionFilterSnapshot(null, null, null, null, null, null, 2, false, [], [], new Dictionary<string, string>())
             : JsonSerializer.Deserialize<CrmDistributionFilterSnapshot>(schedule.FilterSnapshotJson, JsonOptions)!;
@@ -66,8 +79,8 @@ public sealed class CrmScheduledAutoSendRunner(
         {
             var start = localToday;
             var end = localToday.AddDays(Math.Max(0, schedule.RollingWindowDays - 1));
-            var input = new UpcomingItinerariesInput(fileName, fileBytes, start, end, filter.ExcludedActors, filter.IncludedActors, filter.ActorPurposes);
-            var analysis = itineraryService.Analyze(input);
+            var input = new UpcomingItinerariesInput(fileName, fileBytes, start, end, filter.ExcludedActors, filter.IncludedActors, filter.ActorPurposes, useZohoLive);
+            var analysis = await itineraryService.AnalyzeAsync(input, ct);
             if (analysis.IsFailure)
             {
                 schedule.RecordExecutionOutcome(analysis.Error.Message, false);
@@ -79,7 +92,7 @@ public sealed class CrmScheduledAutoSendRunner(
             summaryJson = JsonSerializer.Serialize(analysis.Value, JsonOptions);
             foreach (var fmt in formats)
             {
-                var exp = itineraryService.Export(input, fmt);
+                var exp = await itineraryService.ExportAsync(input, fmt, ct);
                 if (exp.IsSuccess) artifacts.Add((fmt, exp.Value));
             }
         }
@@ -90,8 +103,8 @@ public sealed class CrmScheduledAutoSendRunner(
             var input = new CrmActivityAnalysisInput(
                 fileName, fileBytes, actStart, schedule.RollingWindowDays, localToday, localToday.AddDays(6),
                 filter.LowThreshold, schedule.StagedScheduleFileName, schedule.StagedScheduleFileBytes,
-                filter.PlanCompleteConfirmed, filter.ExcludedActors, null, filter.IncludedActors, filter.ActorPurposes);
-            var analysis = activityService.Analyze(input);
+                filter.PlanCompleteConfirmed, filter.ExcludedActors, null, filter.IncludedActors, filter.ActorPurposes, useZohoLive);
+            var analysis = await activityService.AnalyzeAsync(input, ct);
             if (analysis.IsFailure)
             {
                 schedule.RecordExecutionOutcome(analysis.Error.Message, false);
@@ -103,7 +116,7 @@ public sealed class CrmScheduledAutoSendRunner(
             summaryJson = JsonSerializer.Serialize(analysis.Value, JsonOptions);
             foreach (var fmt in formats)
             {
-                var exp = activityService.Export(input, fmt);
+                var exp = await activityService.ExportAsync(input, fmt, ct);
                 if (exp.IsSuccess) artifacts.Add((fmt, exp.Value));
             }
         }

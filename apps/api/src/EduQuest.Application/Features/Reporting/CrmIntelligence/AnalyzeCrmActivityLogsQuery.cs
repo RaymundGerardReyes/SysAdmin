@@ -18,7 +18,8 @@ public sealed record AnalyzeCrmActivityLogsQuery(
     bool PlanCompleteConfirmed = false,
     IReadOnlyList<string>? ExcludedDoneBy = null,
     IReadOnlyList<string>? IncludedDoneBy = null,
-    IReadOnlyDictionary<string, string>? ActorPurposes = null)
+    IReadOnlyDictionary<string, string>? ActorPurposes = null,
+    bool UseZohoBiginLive = false)
     : IQuery<CrmActivityReportDto>
 {
     public string QueryName => "Reporting.AnalyzeCrmActivityLogs";
@@ -30,10 +31,11 @@ public sealed class AnalyzeCrmActivityLogsQueryValidator : AbstractValidator<Ana
 {
     public AnalyzeCrmActivityLogsQueryValidator()
     {
-        RuleFor(x => x.AuditFileName).NotEmpty().MaximumLength(260);
+        RuleFor(x => x.AuditFileName).NotEmpty().MaximumLength(260).When(x => !x.UseZohoBiginLive);
         RuleFor(x => x.AuditFileContent)
             .NotNull()
             .Must(b => b.Length > 0 && b.Length <= 25 * 1024 * 1024)
+            .When(x => !x.UseZohoBiginLive)
             .WithMessage("Audit log export must be non-empty and at most 25 MB.");
         RuleFor(x => x.ActivityDays).InclusiveBetween(1, 366);
         RuleFor(x => x.PlanningEnd)
@@ -67,6 +69,7 @@ public sealed class AnalyzeCrmActivityLogsQueryHandler(ICrmActivityService servi
                 query.ExcludedDoneBy,
                 null,
                 query.IncludedDoneBy,
-                query.ActorPurposes),
+                query.ActorPurposes,
+                query.UseZohoBiginLive),
             ct);
 }

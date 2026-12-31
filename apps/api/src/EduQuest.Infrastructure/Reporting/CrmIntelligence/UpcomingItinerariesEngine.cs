@@ -19,8 +19,15 @@ internal static class UpcomingItinerariesEngine
     {
         var sheetResult = CrmTabularFileReader.Read(input.FileName, input.FileContent, maxRows);
         if (sheetResult.IsFailure) return sheetResult.Error;
+        return AnalyzeSheet(sheetResult.Value, input, configuredExclusions, utcNow);
+    }
 
-        var sheet = sheetResult.Value;
+    public static Result<UpcomingItinerariesReportDto> AnalyzeSheet(
+        CrmTabularSheet sheet,
+        UpcomingItinerariesInput input,
+        IReadOnlyCollection<string> configuredExclusions,
+        DateTimeOffset utcNow)
+    {
         if (!UpcomingItinerariesClassifier.TryDiscoverHeader(sheet.Rows, out var headerIndex, out var cols))
         {
             return Error.Validation(

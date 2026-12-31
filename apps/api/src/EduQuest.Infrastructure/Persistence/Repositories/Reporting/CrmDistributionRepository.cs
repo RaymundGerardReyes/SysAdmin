@@ -10,13 +10,17 @@ public sealed class CrmDistributionRepository(EduQuestDbContext dbContext) : ICr
 {
     public async Task<string> NextScheduleBusinessIdAsync(CancellationToken ct)
     {
-        var next = await NextSequenceValueAsync("reporting.crm_schedule_business_id_seq", ct);
+        var next = await dbContext.Database
+            .SqlQueryRaw<long>("SELECT nextval('reporting.crm_schedule_business_id_seq') AS \"Value\"")
+            .SingleAsync(ct);
         return CrmAutoSendSchedule.FormatBusinessId(next);
     }
 
     public async Task<string> NextDeliveryBusinessIdAsync(CancellationToken ct)
     {
-        var next = await NextSequenceValueAsync("reporting.crm_delivery_business_id_seq", ct);
+        var next = await dbContext.Database
+            .SqlQueryRaw<long>("SELECT nextval('reporting.crm_delivery_business_id_seq') AS \"Value\"")
+            .SingleAsync(ct);
         return CrmReportDelivery.FormatBusinessId(next);
     }
 
@@ -114,22 +118,4 @@ public sealed class CrmDistributionRepository(EduQuestDbContext dbContext) : ICr
     }
 
     public Task SaveChangesAsync(CancellationToken ct) => dbContext.SaveChangesAsync(ct);
-
-    private async Task<long> NextSequenceValueAsync(string sequenceName, CancellationToken ct)
-    {
-        var conn = dbContext.Database.GetDbConnection();
-        var shouldClose = conn.State != System.Data.ConnectionState.Open;
-        if (shouldClose) await conn.OpenAsync(ct);
-        try
-        {
-            await using var cmd = conn.CreateCommand();
-            cmd.CommandText = $"SELECT nextval('{sequenceName}')";
-            var val = await cmd.ExecuteScalarAsync(ct);
-            return Convert.ToInt64(val);
-        }
-        finally
-        {
-            if (shouldClose) await conn.CloseAsync();
-        }
-    }
 }

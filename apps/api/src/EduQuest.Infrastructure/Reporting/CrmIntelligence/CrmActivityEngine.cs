@@ -26,7 +26,24 @@ internal static class CrmActivityEngine
         var auditSheetRes = CrmTabularFileReader.Read(input.AuditFileName, input.AuditFileContent, maxRows);
         if (auditSheetRes.IsFailure) return auditSheetRes.Error;
 
-        var auditSheet = auditSheetRes.Value;
+        CrmTabularSheet? scheduleSheet = null;
+        if (input.ScheduleFileContent is { Length: > 0 })
+        {
+            var schedRead = CrmTabularFileReader.Read(input.ScheduleFileName ?? "schedule.csv", input.ScheduleFileContent, maxRows);
+            if (schedRead.IsFailure) return schedRead.Error;
+            scheduleSheet = schedRead.Value;
+        }
+
+        return AnalyzeSheets(auditSheetRes.Value, scheduleSheet, input, configuredExclusions, utcNow);
+    }
+
+    public static Result<CrmActivityReportDto> AnalyzeSheets(
+        CrmTabularSheet auditSheet,
+        CrmTabularSheet? scheduleSheet,
+        CrmActivityAnalysisInput input,
+        IReadOnlyCollection<string> configuredExclusions,
+        DateTimeOffset utcNow)
+    {
         if (!TryMatchAuditHeaders(auditSheet.Rows, out var headerIdx, out var colIndexes))
         {
             return Error.Validation(
@@ -128,17 +145,16 @@ internal static class CrmActivityEngine
         }
 
         string? scheduleLabel = null;
-        var planProvided = input.ScheduleFileContent is { Length: > 0 };
+        var planProvided = scheduleSheet is not null;
         var excludedPlanRows = 0;
         var qualifiedPlans = new List<CrmPlannedItemDto>();
 
         if (planProvided)
         {
-            var schedRes = CrmActivityScheduleLoader.LoadOptionalSchedule(
-                input.ScheduleFileName ?? "schedule.csv",
-                input.ScheduleFileContent!,
+            var schedRes = CrmActivityScheduleLoader.LoadOptionalScheduleSheet(
+                scheduleSheet!,
                 input.PlanningStart, input.PlanningEnd, gapStart,
-                excludedActors, actorsByKey, issues, maxRows);
+                excludedActors, actorsByKey, issues);
             if (schedRes.IsFailure) return schedRes.Error;
             (scheduleLabel, excludedPlanRows, qualifiedPlans) = schedRes.Value;
         }

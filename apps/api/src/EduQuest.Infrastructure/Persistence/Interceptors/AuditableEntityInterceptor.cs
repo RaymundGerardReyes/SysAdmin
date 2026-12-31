@@ -57,6 +57,17 @@ public sealed class AuditableEntityInterceptor(
             {
                 entry.Property("CreatedAtUtc").CurrentValue = utcNow;
                 entry.Property("CreatedByActorId").CurrentValue = actorId;
+                var updatedAt = entry.Property("UpdatedAtUtc");
+                if (!updatedAt.Metadata.IsNullable && updatedAt.CurrentValue is null)
+                {
+                    updatedAt.CurrentValue = utcNow;
+                }
+
+                var updatedBy = entry.Property("UpdatedByActorId");
+                if (!updatedBy.Metadata.IsNullable && updatedBy.CurrentValue is null)
+                {
+                    updatedBy.CurrentValue = actorId;
+                }
             }
             else if (entry.State == EntityState.Modified)
             {

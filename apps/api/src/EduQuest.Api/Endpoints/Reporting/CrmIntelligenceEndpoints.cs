@@ -21,13 +21,14 @@ public static class CrmIntelligenceEndpoints
             ICurrentActorContext actorContext,
             CancellationToken ct) =>
         {
-            if (!TryDecodeBase64(body.FileBase64, out var bytes))
+            byte[] bytes = [];
+            if (!body.UseZohoBiginLive && !TryDecodeBase64(body.FileBase64, out bytes))
                 return InvalidBase64Result(actorContext.CorrelationId);
 
             var result = await queryDispatcher.QueryAsync(
                 new AnalyzeUpcomingItinerariesQuery(
-                    body.FileName, bytes, body.StartDate, body.EndDate,
-                    body.ExcludedOwners, body.IncludedOwners, body.ActorPurposes),
+                    body.FileName ?? "zoho-bigin-live.csv", bytes, body.StartDate, body.EndDate,
+                    body.ExcludedOwners, body.IncludedOwners, body.ActorPurposes, body.UseZohoBiginLive),
                 ct);
             return result.ToHttpResult(actorContext.CorrelationId);
         })
@@ -45,13 +46,14 @@ public static class CrmIntelligenceEndpoints
             if (!TryParseBinaryFormat(body.Format, out var format))
                 return InvalidFormatResult(actorContext.CorrelationId);
 
-            if (!TryDecodeBase64(body.FileBase64, out var bytes))
+            byte[] bytes = [];
+            if (!body.UseZohoBiginLive && !TryDecodeBase64(body.FileBase64, out bytes))
                 return InvalidBase64Result(actorContext.CorrelationId);
 
             var result = await queryDispatcher.QueryAsync(
                 new ExportUpcomingItinerariesQuery(
-                    body.FileName, bytes, body.StartDate, body.EndDate, format,
-                    body.ExcludedOwners, body.IncludedOwners, body.ActorPurposes),
+                    body.FileName ?? "zoho-bigin-live.csv", bytes, body.StartDate, body.EndDate, format,
+                    body.ExcludedOwners, body.IncludedOwners, body.ActorPurposes, body.UseZohoBiginLive),
                 ct);
 
             return result.IsFailure
@@ -69,7 +71,8 @@ public static class CrmIntelligenceEndpoints
             ICurrentActorContext actorContext,
             CancellationToken ct) =>
         {
-            if (!TryDecodeBase64(body.AuditFileBase64, out var auditBytes))
+            byte[] auditBytes = [];
+            if (!body.UseZohoBiginLive && !TryDecodeBase64(body.AuditFileBase64, out auditBytes))
                 return InvalidBase64Result(actorContext.CorrelationId);
 
             if (!TryDecodeOptionalBase64(body.ScheduleFileBase64, out var scheduleBytes))
@@ -77,10 +80,10 @@ public static class CrmIntelligenceEndpoints
 
             var result = await queryDispatcher.QueryAsync(
                 new AnalyzeCrmActivityLogsQuery(
-                    body.AuditFileName, auditBytes, body.ActivityStart, body.ActivityDays,
+                    body.AuditFileName ?? "zoho-bigin-audit-live.csv", auditBytes, body.ActivityStart, body.ActivityDays,
                     body.PlanningStart, body.PlanningEnd, body.LowThreshold,
                     body.ScheduleFileName, scheduleBytes, body.PlanCompleteConfirmed,
-                    body.ExcludedDoneBy, body.IncludedDoneBy, body.ActorPurposes),
+                    body.ExcludedDoneBy, body.IncludedDoneBy, body.ActorPurposes, body.UseZohoBiginLive),
                 ct);
             return result.ToHttpResult(actorContext.CorrelationId);
         })
@@ -98,7 +101,8 @@ public static class CrmIntelligenceEndpoints
             if (!TryParseBinaryFormat(body.Format, out var format))
                 return InvalidFormatResult(actorContext.CorrelationId);
 
-            if (!TryDecodeBase64(body.AuditFileBase64, out var auditBytes))
+            byte[] auditBytes = [];
+            if (!body.UseZohoBiginLive && !TryDecodeBase64(body.AuditFileBase64, out auditBytes))
                 return InvalidBase64Result(actorContext.CorrelationId);
 
             if (!TryDecodeOptionalBase64(body.ScheduleFileBase64, out var scheduleBytes))
@@ -106,10 +110,10 @@ public static class CrmIntelligenceEndpoints
 
             var result = await queryDispatcher.QueryAsync(
                 new ExportCrmActivityLogsQuery(
-                    body.AuditFileName, auditBytes, body.ActivityStart, body.ActivityDays,
+                    body.AuditFileName ?? "zoho-bigin-audit-live.csv", auditBytes, body.ActivityStart, body.ActivityDays,
                     body.PlanningStart, body.PlanningEnd, format, body.LowThreshold,
                     body.ScheduleFileName, scheduleBytes, body.PlanCompleteConfirmed,
-                    body.ExcludedDoneBy, body.SelectedPerson, body.IncludedDoneBy, body.ActorPurposes),
+                    body.ExcludedDoneBy, body.SelectedPerson, body.IncludedDoneBy, body.ActorPurposes, body.UseZohoBiginLive),
                 ct);
 
             return result.IsFailure

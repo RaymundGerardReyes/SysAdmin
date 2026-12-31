@@ -9,6 +9,7 @@ using EduQuest.Application.Abstractions.Security;
 using EduQuest.Application.Abstractions.Sheets;
 using EduQuest.Application.Features.Access.Credentials.Commands;
 using EduQuest.Infrastructure.BackgroundWorkers;
+using EduQuest.Infrastructure.ZohoBigin;
 using EduQuest.Infrastructure.ZohoExpense;
 using EduQuest.Infrastructure.GoogleChat;
 using EduQuest.Infrastructure.GoogleSheets;
@@ -80,6 +81,7 @@ public static class DependencyInjection
         services.Configure<OperationalRetentionOptions>(
             configuration.GetSection(OperationalRetentionOptions.SectionName));
         services.AddEduQuestCrmIntelligence(configuration);
+        services.AddEduQuestZohoBigin(configuration);
         services.AddEduQuestPurchaseRequests(configuration);
         services.AddHttpClient("GoogleChatOAuth", client =>
         {

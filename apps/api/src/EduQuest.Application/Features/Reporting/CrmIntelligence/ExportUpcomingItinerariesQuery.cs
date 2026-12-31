@@ -13,7 +13,8 @@ public sealed record ExportUpcomingItinerariesQuery(
     CrmBinaryExportFormat Format,
     IReadOnlyList<string>? ExcludedOwners = null,
     IReadOnlyList<string>? IncludedOwners = null,
-    IReadOnlyDictionary<string, string>? ActorPurposes = null)
+    IReadOnlyDictionary<string, string>? ActorPurposes = null,
+    bool UseZohoBiginLive = false)
     : IQuery<ReportFileDto>
 {
     public string QueryName => "Reporting.AnalyzeCrmItineraries";
@@ -25,10 +26,11 @@ public sealed class ExportUpcomingItinerariesQueryValidator : AbstractValidator<
 {
     public ExportUpcomingItinerariesQueryValidator()
     {
-        RuleFor(x => x.FileName).NotEmpty().MaximumLength(260);
+        RuleFor(x => x.FileName).NotEmpty().MaximumLength(260).When(x => !x.UseZohoBiginLive);
         RuleFor(x => x.FileContent)
             .NotNull()
             .Must(b => b.Length > 0 && b.Length <= 25 * 1024 * 1024)
+            .When(x => !x.UseZohoBiginLive)
             .WithMessage("Uploaded CRM file must be non-empty and at most 25 MB.");
         RuleFor(x => x.EndDate)
             .GreaterThanOrEqualTo(x => x.StartDate)
@@ -43,7 +45,7 @@ public sealed class ExportUpcomingItinerariesQueryHandler(ICrmItineraryService s
     public Task<Result<ReportFileDto>> HandleAsync(
         ExportUpcomingItinerariesQuery query,
         CancellationToken ct) =>
-        Task.FromResult(service.Export(
+        service.ExportAsync(
             new UpcomingItinerariesInput(
                 query.FileName,
                 query.FileContent,
@@ -51,6 +53,8 @@ public sealed class ExportUpcomingItinerariesQueryHandler(ICrmItineraryService s
                 query.EndDate,
                 query.ExcludedOwners,
                 query.IncludedOwners,
-                query.ActorPurposes),
-            query.Format));
+                query.ActorPurposes,
+                query.UseZohoBiginLive),
+            query.Format,
+            ct);
 }

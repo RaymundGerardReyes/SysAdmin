@@ -150,7 +150,12 @@ public static class PermissionCatalog
         new("Integrations.ListGoogleChatSpaces", "Integrations", "List the current user's personal Google Chat spaces and direct messages."),
         new("Integrations.ListGoogleChatMessages", "Integrations", "List messages in a Google Chat space for the current user."),
         new("Integrations.SendGoogleChatMessage", "Integrations", "Send a message in a Google Chat space as the current user."),
-        new("Integrations.MarkGoogleChatSpaceRead", "Integrations", "Update the current user's read state in a Google Chat space.")
+        new("Integrations.MarkGoogleChatSpaceRead", "Integrations", "Update the current user's read state in a Google Chat space."),
+
+        // Integrations — Zoho Bigin GET-Only API Gateway
+        new("Integrations.GetZohoBiginStatus", "Integrations", "Inspect org-wide Zoho Bigin API gateway status, sync freshness, and pre-flight health."),
+        new("Integrations.ManageZohoBigin", "Integrations", "Connect, disconnect, and run pre-flight verification on the org-wide Zoho Bigin API gateway."),
+        new("Integrations.SyncZohoBiginNow", "Integrations", "Trigger an immediate incremental or backfill GET-only sync from Zoho Bigin API v2.")
     ];
 
     public static readonly IReadOnlySet<string> KnownCodes =

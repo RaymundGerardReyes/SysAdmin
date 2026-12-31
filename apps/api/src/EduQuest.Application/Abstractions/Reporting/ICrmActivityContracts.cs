@@ -16,7 +16,8 @@ public sealed record CrmActivityAnalysisInput(
     IReadOnlyList<string>? ExcludedDoneBy = null,
     string? SelectedPerson = null,
     IReadOnlyList<string>? IncludedDoneBy = null,
-    IReadOnlyDictionary<string, string>? ActorPurposes = null);
+    IReadOnlyDictionary<string, string>? ActorPurposes = null,
+    bool UseZohoBiginLive = false);
 
 public sealed record CrmActorSummaryDto(
     string PersonName,
@@ -127,4 +128,5 @@ public interface ICrmActivityService
     Result<CrmActivityReportDto> Analyze(CrmActivityAnalysisInput input);
     Task<Result<CrmActivityReportDto>> AnalyzeAsync(CrmActivityAnalysisInput input, CancellationToken ct);
     Result<ReportFileDto> Export(CrmActivityAnalysisInput input, CrmBinaryExportFormat format);
+    Task<Result<ReportFileDto>> ExportAsync(CrmActivityAnalysisInput input, CrmBinaryExportFormat format, CancellationToken ct);
 }

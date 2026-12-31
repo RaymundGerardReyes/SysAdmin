@@ -65,7 +65,18 @@ internal static class CrmActivityScheduleLoader
         var readRes = CrmTabularFileReader.Read(fileName, content, maxRows);
         if (readRes.IsFailure) return readRes.Error;
 
-        var sheet = readRes.Value;
+        return LoadOptionalScheduleSheet(readRes.Value, planningStart, planningEnd, gapStart, excludedActors, actorsByKey, issues);
+    }
+
+    public static Result<(string SourceLabel, int ExcludedPlanRows, List<CrmPlannedItemDto> QualifiedPlans)> LoadOptionalScheduleSheet(
+        CrmTabularSheet sheet,
+        DateOnly planningStart,
+        DateOnly planningEnd,
+        DateOnly gapStart,
+        HashSet<string> excludedActors,
+        Dictionary<string, MutableActorStats> actorsByKey,
+        List<CrmDataCheckIssueDto> issues)
+    {
         var limit = Math.Min(sheet.Rows.Count, 25);
         int headerIdx = -1;
         Dictionary<string, int> map = [];

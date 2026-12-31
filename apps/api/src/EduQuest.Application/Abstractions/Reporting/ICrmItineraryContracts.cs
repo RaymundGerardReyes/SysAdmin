@@ -27,7 +27,8 @@ public sealed record UpcomingItinerariesInput(
     DateOnly EndDate,
     IReadOnlyList<string>? ExcludedOwners = null,
     IReadOnlyList<string>? IncludedOwners = null,
-    IReadOnlyDictionary<string, string>? ActorPurposes = null);
+    IReadOnlyDictionary<string, string>? ActorPurposes = null,
+    bool UseZohoBiginLive = false);
 
 /// <summary>
 /// Single visible itinerary plan row. Source Task Id is intentionally omitted per contract.
@@ -94,4 +95,5 @@ public interface ICrmItineraryService
     Result<UpcomingItinerariesReportDto> Analyze(UpcomingItinerariesInput input);
     Task<Result<UpcomingItinerariesReportDto>> AnalyzeAsync(UpcomingItinerariesInput input, CancellationToken ct);
     Result<ReportFileDto> Export(UpcomingItinerariesInput input, CrmBinaryExportFormat format);
+    Task<Result<ReportFileDto>> ExportAsync(UpcomingItinerariesInput input, CrmBinaryExportFormat format, CancellationToken ct);
 }

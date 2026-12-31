@@ -9,7 +9,8 @@ public enum CrmReportKind
 public enum CrmScheduleSourceKind
 {
     StagedFile = 1,
-    GoogleSheet = 2
+    GoogleSheet = 2,
+    ZohoBiginLiveApi = 3
 }
 
 public enum CrmDeliveryVisibilityMode

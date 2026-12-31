@@ -20,7 +20,8 @@ public sealed record ExportCrmActivityLogsQuery(
     IReadOnlyList<string>? ExcludedDoneBy = null,
     string? SelectedPerson = null,
     IReadOnlyList<string>? IncludedDoneBy = null,
-    IReadOnlyDictionary<string, string>? ActorPurposes = null)
+    IReadOnlyDictionary<string, string>? ActorPurposes = null,
+    bool UseZohoBiginLive = false)
     : IQuery<ReportFileDto>
 {
     public string QueryName => "Reporting.AnalyzeCrmActivityLogs";
@@ -32,10 +33,11 @@ public sealed class ExportCrmActivityLogsQueryValidator : AbstractValidator<Expo
 {
     public ExportCrmActivityLogsQueryValidator()
     {
-        RuleFor(x => x.AuditFileName).NotEmpty().MaximumLength(260);
+        RuleFor(x => x.AuditFileName).NotEmpty().MaximumLength(260).When(x => !x.UseZohoBiginLive);
         RuleFor(x => x.AuditFileContent)
             .NotNull()
             .Must(b => b.Length > 0 && b.Length <= 25 * 1024 * 1024)
+            .When(x => !x.UseZohoBiginLive)
             .WithMessage("Audit log export must be non-empty and at most 25 MB.");
         RuleFor(x => x.ActivityDays).InclusiveBetween(1, 366);
         RuleFor(x => x.PlanningEnd).GreaterThanOrEqualTo(x => x.PlanningStart);
@@ -51,7 +53,7 @@ public sealed class ExportCrmActivityLogsQueryHandler(ICrmActivityService servic
     public Task<Result<ReportFileDto>> HandleAsync(
         ExportCrmActivityLogsQuery query,
         CancellationToken ct) =>
-        Task.FromResult(service.Export(
+        service.ExportAsync(
             new CrmActivityAnalysisInput(
                 query.AuditFileName,
                 query.AuditFileContent,
@@ -66,6 +68,8 @@ public sealed class ExportCrmActivityLogsQueryHandler(ICrmActivityService servic
                 query.ExcludedDoneBy,
                 query.SelectedPerson,
                 query.IncludedDoneBy,
-                query.ActorPurposes),
-            query.Format));
+                query.ActorPurposes,
+                query.UseZohoBiginLive),
+            query.Format,
+            ct);
 }

@@ -24,7 +24,8 @@ public sealed record ForwardCrmReportToChatCommand(
     bool SelfScopePerRecipientDm,
     string? CoverMessage,
     int RetentionDays,
-    string IdempotencyKey)
+    string IdempotencyKey,
+    bool UseZohoBiginLive = false)
     : IControlledCommand<CrmReportDeliveryDto>
 {
     public string CommandName => "Reporting.ForwardCrmReportToChat";
@@ -39,10 +40,11 @@ public sealed class ForwardCrmReportToChatCommandValidator : AbstractValidator<F
         RuleFor(x => x.ReportKind).IsInEnum();
         RuleFor(x => x.Title).NotEmpty().MaximumLength(220);
         RuleFor(x => x.PurposeSummary).MaximumLength(320);
-        RuleFor(x => x.PrimaryFileName).NotEmpty().MaximumLength(260);
+        RuleFor(x => x.PrimaryFileName).NotEmpty().MaximumLength(260).When(x => !x.UseZohoBiginLive);
         RuleFor(x => x.PrimaryFileBytes)
             .NotNull()
             .Must(b => b.Length > 0 && b.Length <= 25 * 1024 * 1024)
+            .When(x => !x.UseZohoBiginLive)
             .WithMessage("Uploaded CRM file must be non-empty and at most 25 MB.");
         RuleFor(x => x.Formats).NotEmpty().WithMessage("Select at least one output format (xlsx, csv, or pdf).");
         RuleFor(x => x.VisibilityMode).IsInEnum();
@@ -91,8 +93,9 @@ public sealed class ForwardCrmReportToChatCommandHandler(
             var end = cmd.Filter.EndDate ?? start.AddDays(6);
             var input = new UpcomingItinerariesInput(
                 cmd.PrimaryFileName, cmd.PrimaryFileBytes, start, end,
-                cmd.Filter.ExcludedActors, cmd.Filter.IncludedActors, cmd.Filter.ActorPurposes);
-            var analysis = itineraryService.Analyze(input);
+                cmd.Filter.ExcludedActors, cmd.Filter.IncludedActors, cmd.Filter.ActorPurposes,
+                cmd.UseZohoBiginLive);
+            var analysis = await itineraryService.AnalyzeAsync(input, ct);
             if (analysis.IsFailure) return analysis.Error;
 
             windowLabel = analysis.Value.WindowLabel;
@@ -101,7 +104,7 @@ public sealed class ForwardCrmReportToChatCommandHandler(
 
             foreach (var fmt in formats)
             {
-                var exp = itineraryService.Export(input, fmt);
+                var exp = await itineraryService.ExportAsync(input, fmt, ct);
                 if (exp.IsFailure) return exp.Error;
                 generatedFiles.Add((fmt, exp.Value));
             }
@@ -116,8 +119,8 @@ public sealed class ForwardCrmReportToChatCommandHandler(
                 cmd.PrimaryFileName, cmd.PrimaryFileBytes, actStart, actDays, planStart, planEnd,
                 cmd.Filter.LowThreshold, cmd.ScheduleFileName, cmd.ScheduleFileBytes,
                 cmd.Filter.PlanCompleteConfirmed, cmd.Filter.ExcludedActors, null,
-                cmd.Filter.IncludedActors, cmd.Filter.ActorPurposes);
-            var analysis = activityService.Analyze(input);
+                cmd.Filter.IncludedActors, cmd.Filter.ActorPurposes, cmd.UseZohoBiginLive);
+            var analysis = await activityService.AnalyzeAsync(input, ct);
             if (analysis.IsFailure) return analysis.Error;
 
             windowLabel = $"{analysis.Value.ActivityStart:dd MMM yyyy} - {analysis.Value.ActivityEnd:dd MMM yyyy}";
@@ -126,7 +129,7 @@ public sealed class ForwardCrmReportToChatCommandHandler(
 
             foreach (var fmt in formats)
             {
-                var exp = activityService.Export(input, fmt);
+                var exp = await activityService.ExportAsync(input, fmt, ct);
                 if (exp.IsFailure) return exp.Error;
                 generatedFiles.Add((fmt, exp.Value));
             }

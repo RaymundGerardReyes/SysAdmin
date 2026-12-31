@@ -116,6 +116,7 @@ app.MapMigrationContractEndpoints();
 app.MapMigrationRehearsalEndpoints();
 app.MapLoginRegistrySyncEndpoints();
 app.MapGoogleChatInboxEndpoints();
+app.MapZohoBiginEndpoints();
 
 var exportIdx = Array.IndexOf(args, "--export-openapi");
 if (exportIdx >= 0 && exportIdx + 1 < args.Length)

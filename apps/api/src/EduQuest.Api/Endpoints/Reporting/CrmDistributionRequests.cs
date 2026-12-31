@@ -6,8 +6,8 @@ public sealed record ForwardCrmReportToChatRequest(
     string ReportKind,
     string Title,
     string PurposeSummary,
-    string PrimaryFileName,
-    string PrimaryFileBase64,
+    string? PrimaryFileName,
+    string? PrimaryFileBase64,
     string? ScheduleFileName,
     string? ScheduleFileBase64,
     CrmDistributionFilterSnapshot Filter,
@@ -17,7 +17,8 @@ public sealed record ForwardCrmReportToChatRequest(
     IReadOnlyList<string> AuthorizedViewerEmails,
     bool SelfScopePerRecipientDm = false,
     string? CoverMessage = null,
-    int RetentionDays = 30);
+    int RetentionDays = 30,
+    bool UseZohoBiginLive = false);
 
 public sealed record CreateCrmAutoSendScheduleRequest(
     string Title,

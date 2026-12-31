@@ -34,7 +34,8 @@ public sealed class ChangeSetAuditCollector
 
             // Skip outbox/idempotency, append-only audit/version rows, and encrypted token/password tables.
             if (string.Equals(schema, "outbox", StringComparison.OrdinalIgnoreCase) ||
-                table is "audit_events" or "audit_changes" or "record_versions" or "google_chat_connections" or "service_account_passwords")
+                table is "audit_events" or "audit_changes" or "record_versions" or "google_chat_connections" or "service_account_passwords"
+                    or "zoho_bigin_connections" or "zoho_bigin_parent_cache" or "zoho_bigin_activity_snapshots" or "zoho_bigin_audit_events")
             {
                 continue;
             }

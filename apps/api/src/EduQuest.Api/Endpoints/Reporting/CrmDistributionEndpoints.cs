@@ -30,7 +30,8 @@ public static class CrmDistributionEndpoints
                     .ToProblemResult(actorContext.CorrelationId);
             }
 
-            if (!CrmIntelligenceEndpoints.TryDecodeBase64(body.PrimaryFileBase64, out var primaryBytes) ||
+            byte[] primaryBytes = [];
+            if ((!body.UseZohoBiginLive && !CrmIntelligenceEndpoints.TryDecodeBase64(body.PrimaryFileBase64, out primaryBytes)) ||
                 !CrmIntelligenceEndpoints.TryDecodeOptionalBase64(body.ScheduleFileBase64, out var scheduleBytes))
             {
                 return CrmIntelligenceEndpoints.InvalidBase64Result(actorContext.CorrelationId);
@@ -40,10 +41,10 @@ public static class CrmDistributionEndpoints
             if (formats.Count == 0) return CrmIntelligenceEndpoints.InvalidFormatResult(actorContext.CorrelationId);
 
             var res = await dispatcher.SendAsync(new ForwardCrmReportToChatCommand(
-                kind, body.Title, body.PurposeSummary, body.PrimaryFileName, primaryBytes,
+                kind, body.Title, body.PurposeSummary, body.PrimaryFileName ?? "zoho-bigin-live.csv", primaryBytes,
                 body.ScheduleFileName, scheduleBytes, body.Filter, formats, mode,
                 body.TargetSpaceName, body.AuthorizedViewerEmails ?? [], body.SelfScopePerRecipientDm,
-                body.CoverMessage, body.RetentionDays, ResolveIdempotencyKey(http)), ct);
+                body.CoverMessage, body.RetentionDays, ResolveIdempotencyKey(http), body.UseZohoBiginLive), ct);
 
             return res.ToHttpResult(actorContext.CorrelationId, v => Results.Created($"/api/v1/reporting/crm/shared/{v.Id}", v));
         })

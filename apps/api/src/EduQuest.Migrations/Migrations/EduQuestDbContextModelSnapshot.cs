@@ -1898,6 +1898,548 @@ namespace EduQuest.Migrations.Migrations
                     b.ToTable("google_chat_connections", "integrations");
                 });
 
+            modelBuilder.Entity("EduQuest.Domain.Integrations.ZohoBigin.ZohoBiginActivitySnapshot", b =>
+                {
+                    b.Property<string>("Module")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("module");
+
+                    b.Property<string>("BiginRecordId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("bigin_record_id");
+
+                    b.Property<string>("AccountName")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("account_name");
+
+                    b.Property<string>("CallDuration")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("call_duration");
+
+                    b.Property<string>("CallType")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("call_type");
+
+                    b.Property<string>("ContactId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("contact_id");
+
+                    b.Property<string>("ContactName")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("contact_name");
+
+                    b.Property<DateTimeOffset?>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("CreatedById")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("created_by_id");
+
+                    b.Property<string>("CreatedByName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("created_by_name");
+
+                    b.Property<DateTimeOffset?>("DeletedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at_utc");
+
+                    b.Property<string>("DeletedByName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("deleted_by_name");
+
+                    b.Property<string>("DeletionType")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("deletion_type");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("description");
+
+                    b.Property<DateOnly?>("DueDate")
+                        .HasColumnType("date")
+                        .HasColumnName("due_date");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<DateTimeOffset>("LastSyncedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_synced_at_utc");
+
+                    b.Property<DateTimeOffset?>("ModifiedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_at_utc");
+
+                    b.Property<string>("ModifiedById")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("modified_by_id");
+
+                    b.Property<string>("ModifiedByName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("modified_by_name");
+
+                    b.Property<string>("OwnerId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("owner_id");
+
+                    b.Property<string>("OwnerName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("owner_name");
+
+                    b.Property<string>("PipelineLabel")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("pipeline_label");
+
+                    b.Property<string>("Priority")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("priority");
+
+                    b.Property<string>("RelatedModule")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("related_module");
+
+                    b.Property<string>("RelatedName")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("related_name");
+
+                    b.Property<string>("RelatedRecordId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("related_record_id");
+
+                    b.Property<string>("ReminderSummary")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("reminder_summary");
+
+                    b.Property<string>("RepeatSummary")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("repeat_summary");
+
+                    b.Property<DateTimeOffset?>("ScheduledEndUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("scheduled_end_utc");
+
+                    b.Property<DateTimeOffset?>("ScheduledStartUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("scheduled_start_utc");
+
+                    b.Property<string>("Status")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("subject");
+
+                    b.Property<string>("TagsCsv")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("tags_csv");
+
+                    b.HasKey("Module", "BiginRecordId");
+
+                    b.HasIndex("Module", "ModifiedAtUtc")
+                        .HasDatabaseName("ix_zoho_bigin_snapshots_mod_modtime");
+
+                    b.HasIndex("Module", "IsDeleted", "DueDate")
+                        .HasDatabaseName("ix_zoho_bigin_snapshots_mod_del_due");
+
+                    b.ToTable("zoho_bigin_activity_snapshots", "integrations");
+                });
+
+            modelBuilder.Entity("EduQuest.Domain.Integrations.ZohoBigin.ZohoBiginAuditEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AccountName")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("account_name");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("action");
+
+                    b.Property<DateTimeOffset>("AuditedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("audited_at_utc");
+
+                    b.Property<string>("AuditedTimeLocal")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("audited_time_local");
+
+                    b.Property<string>("BiginRecordId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("bigin_record_id");
+
+                    b.Property<string>("DedupeKey")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("dedupe_key");
+
+                    b.Property<string>("DoneBy")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("done_by");
+
+                    b.Property<string>("Module")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("module");
+
+                    b.Property<string>("Pipeline")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("pipeline");
+
+                    b.Property<string>("RecordName")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("record_name");
+
+                    b.Property<DateTimeOffset>("RecordedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("recorded_at_utc");
+
+                    b.Property<string>("RelatedModule")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("related_module");
+
+                    b.Property<string>("RelatedName")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("related_name");
+
+                    b.Property<string>("ResolutionSource")
+                        .IsRequired()
+                        .HasMaxLength(48)
+                        .HasColumnType("character varying(48)")
+                        .HasColumnName("resolution_source");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuditedAtUtc")
+                        .HasDatabaseName("ix_zoho_bigin_audit_events_audited_utc");
+
+                    b.HasIndex("DedupeKey")
+                        .IsUnique()
+                        .HasDatabaseName("ux_zoho_bigin_audit_events_dedupe");
+
+                    b.ToTable("zoho_bigin_audit_events", "integrations");
+                });
+
+            modelBuilder.Entity("EduQuest.Domain.Integrations.ZohoBigin.ZohoBiginConnection", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("AccessTokenExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("access_token_expires_at_utc");
+
+                    b.Property<byte[]>("AccessTokenNonce")
+                        .HasMaxLength(12)
+                        .HasColumnType("bytea")
+                        .HasColumnName("access_token_nonce");
+
+                    b.Property<byte[]>("AccessTokenTag")
+                        .HasMaxLength(16)
+                        .HasColumnType("bytea")
+                        .HasColumnName("access_token_tag");
+
+                    b.Property<DateTimeOffset>("ConnectedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("connected_at_utc");
+
+                    b.Property<Guid>("ConnectedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("connected_by_user_id");
+
+                    b.Property<string>("ConnectedProfileName")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("connected_profile_name");
+
+                    b.Property<string>("ConnectedZohoEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("connected_zoho_email");
+
+                    b.Property<string>("ConnectedZohoUserId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("connected_zoho_user_id");
+
+                    b.Property<string>("ConnectionKey")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("connection_key");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("CreatedByActorId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("created_by_actor_id");
+
+                    b.Property<int>("DataCenter")
+                        .HasColumnType("integer")
+                        .HasColumnName("data_center");
+
+                    b.Property<DateTimeOffset?>("DisconnectedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("disconnected_at_utc");
+
+                    b.Property<string>("DiscoveredSchemaJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("discovered_schema_json");
+
+                    b.Property<byte[]>("EncryptedAccessToken")
+                        .HasColumnType("bytea")
+                        .HasColumnName("encrypted_access_token");
+
+                    b.Property<byte[]>("EncryptedRefreshToken")
+                        .HasColumnType("bytea")
+                        .HasColumnName("encrypted_refresh_token");
+
+                    b.Property<string>("GrantedScopes")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("granted_scopes");
+
+                    b.Property<bool>("IsAdminProfile")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_admin_profile");
+
+                    b.Property<int>("KeyVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("key_version");
+
+                    b.Property<DateTimeOffset?>("LastActivitySyncAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_activity_sync_at_utc");
+
+                    b.Property<DateTimeOffset?>("LastCountReconcileAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_count_reconcile_at_utc");
+
+                    b.Property<DateTimeOffset?>("LastDeletedSyncAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_deleted_sync_at_utc");
+
+                    b.Property<string>("LastErrorCode")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("last_error_code");
+
+                    b.Property<string>("LastErrorMessage")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("last_error_message");
+
+                    b.Property<DateTimeOffset?>("LastMetadataSyncAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_metadata_sync_at_utc");
+
+                    b.Property<DateTimeOffset?>("LastPreflightAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_preflight_at_utc");
+
+                    b.Property<string>("LastPreflightSummaryJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("last_preflight_summary_json");
+
+                    b.Property<DateTimeOffset?>("LastRefreshedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_refreshed_at_utc");
+
+                    b.Property<string>("LastSyncSummaryJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("last_sync_summary_json");
+
+                    b.Property<string>("LicenseEdition")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("license_edition");
+
+                    b.Property<string>("OrgId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("org_id");
+
+                    b.Property<string>("OrgName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("org_name");
+
+                    b.Property<string>("OrgTimeZone")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("org_time_zone");
+
+                    b.Property<byte[]>("RefreshTokenNonce")
+                        .HasMaxLength(12)
+                        .HasColumnType("bytea")
+                        .HasColumnName("refresh_token_nonce");
+
+                    b.Property<byte[]>("RefreshTokenTag")
+                        .HasMaxLength(16)
+                        .HasColumnType("bytea")
+                        .HasColumnName("refresh_token_tag");
+
+                    b.Property<long>("RowVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("row_version");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer")
+                        .HasColumnName("status");
+
+                    b.Property<bool>("SupportsIfModifiedSince")
+                        .HasColumnType("boolean")
+                        .HasColumnName("supports_if_modified_since");
+
+                    b.Property<DateTimeOffset?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<string>("UpdatedByActorId")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("updated_by_actor_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConnectionKey")
+                        .IsUnique()
+                        .HasDatabaseName("ux_zoho_bigin_connections_key");
+
+                    b.ToTable("zoho_bigin_connections", "integrations");
+                });
+
+            modelBuilder.Entity("EduQuest.Domain.Integrations.ZohoBigin.ZohoBiginParentCacheRecord", b =>
+                {
+                    b.Property<string>("EntityKind")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("entity_kind");
+
+                    b.Property<string>("BiginRecordId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("bigin_record_id");
+
+                    b.Property<string>("AccountId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("account_id");
+
+                    b.Property<string>("AccountName")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("account_name");
+
+                    b.Property<DateTimeOffset?>("BiginModifiedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("bigin_modified_at_utc");
+
+                    b.Property<string>("ContactId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("contact_id");
+
+                    b.Property<string>("ContactName")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("contact_name");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("display_name");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("email");
+
+                    b.Property<string>("PipelineName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("pipeline_name");
+
+                    b.Property<string>("Stage")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("stage");
+
+                    b.Property<string>("SubPipelineName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("sub_pipeline_name");
+
+                    b.Property<DateTimeOffset>("SyncedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("synced_at_utc");
+
+                    b.HasKey("EntityKind", "BiginRecordId");
+
+                    b.ToTable("zoho_bigin_parent_cache", "integrations");
+                });
+
             modelBuilder.Entity("EduQuest.Domain.Migration.Contracts.ContractRegistrySnapshot", b =>
                 {
                     b.Property<Guid>("Id")

@@ -12,7 +12,8 @@ public sealed record AnalyzeUpcomingItinerariesQuery(
     DateOnly EndDate,
     IReadOnlyList<string>? ExcludedOwners = null,
     IReadOnlyList<string>? IncludedOwners = null,
-    IReadOnlyDictionary<string, string>? ActorPurposes = null)
+    IReadOnlyDictionary<string, string>? ActorPurposes = null,
+    bool UseZohoBiginLive = false)
     : IQuery<UpcomingItinerariesReportDto>
 {
     public string QueryName => "Reporting.AnalyzeCrmItineraries";
@@ -24,10 +25,11 @@ public sealed class AnalyzeUpcomingItinerariesQueryValidator : AbstractValidator
 {
     public AnalyzeUpcomingItinerariesQueryValidator()
     {
-        RuleFor(x => x.FileName).NotEmpty().MaximumLength(260);
+        RuleFor(x => x.FileName).NotEmpty().MaximumLength(260).When(x => !x.UseZohoBiginLive);
         RuleFor(x => x.FileContent)
             .NotNull()
             .Must(b => b.Length > 0 && b.Length <= 25 * 1024 * 1024)
+            .When(x => !x.UseZohoBiginLive)
             .WithMessage("Uploaded CRM file must be non-empty and at most 25 MB.");
         RuleFor(x => x.EndDate)
             .GreaterThanOrEqualTo(x => x.StartDate)
@@ -49,6 +51,7 @@ public sealed class AnalyzeUpcomingItinerariesQueryHandler(ICrmItineraryService 
                 query.EndDate,
                 query.ExcludedOwners,
                 query.IncludedOwners,
-                query.ActorPurposes),
+                query.ActorPurposes,
+                query.UseZohoBiginLive),
             ct);
 }
