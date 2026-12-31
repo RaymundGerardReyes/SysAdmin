@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import { useChatViewport } from '@/features/integrations/google-chat/hooks/use-chat-viewport';
 import { Button } from '@/components/ui/button';
 import { useGoogleChatInbox } from '@/features/integrations/google-chat/hooks/use-google-chat-inbox';
 import { useGoogleChatOAuthPopup } from '@/features/integrations/google-chat/hooks/use-google-chat-oauth-popup';
@@ -37,21 +38,24 @@ export function FloatingGoogleChatWidget({
     const handleToggle = (event: Event) => {
       const openNow = (event as ToggleEvent).newState === 'open';
       setIsOpen(openNow);
-      if (!openNow) setCopiedNotice(null);
+      if (openNow) {
+        el.querySelector<HTMLButtonElement>('[aria-label="Close Google Chat panel"]')?.focus({ preventScroll: true });
+      } else {
+        setCopiedNotice(null);
+        el.querySelector('details')?.removeAttribute('open');
+        requestAnimationFrame(() => {
+          if (document.activeElement === document.body || el.contains(document.activeElement))
+            triggerRef.current?.focus({ preventScroll: true });
+        });
+      }
     };
     el.addEventListener('toggle', handleToggle);
     return () => el.removeEventListener('toggle', handleToggle);
   }, []);
 
-  const handleClose = () => {
-    const el = popoverRef.current as (HTMLElement & { hidePopover?: () => void }) | null;
-    if (el && typeof el.hidePopover === 'function') {
-      el.hidePopover();
-    } else {
-      setIsOpen(false);
-    }
-    triggerRef.current?.focus();
-  };
+  useChatViewport(isOpen, popoverRef);
+
+  const handleClose = () => popoverRef.current?.hidePopover();
 
   const handleCopyContext = async () => {
     if (typeof window === 'undefined') return;
@@ -94,6 +98,7 @@ export function FloatingGoogleChatWidget({
         ref={triggerRef}
         type="button"
         className="eq-gchat-fab"
+        hidden={isOpen}
         aria-label={isOpen ? 'Close Google Chat quick panel' : 'Open Google Chat quick panel'}
         aria-expanded={isOpen}
         aria-controls={popoverId}
@@ -140,16 +145,31 @@ export function FloatingGoogleChatWidget({
             <button type="button" className="eq-gchat-icon-btn" aria-label="Refresh Google Chat" onClick={() => void inbox.refreshActiveView()} disabled={inbox.isLoading}>
               ↻
             </button>
+            <details className="eq-gchat-more" onBlur={event => {
+              if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+            }}>
+              <summary aria-label="More chat actions" className="eq-gchat-icon-btn">•••</summary>
+              <div onClick={e => e.currentTarget.closest('details')?.removeAttribute('open')}>
+                <a href={chatUrl} target="_blank" rel="noopener noreferrer">Open Google Chat ↗</a>
+                <button type="button" onClick={handleCopyContext}>Copy Current Panel Link</button>
+                {isLiveConnected && <button type="button" disabled={inbox.isLoading}
+                  onClick={inbox.handleDisconnect}>Disconnect</button>}
+              </div>
+            </details>
             <button type="button" className="eq-gchat-icon-btn" aria-label="Close Google Chat panel" onClick={handleClose}>
               ✕
             </button>
           </div>
         </header>
 
-        <div className="eq-gchat-body">
+        <div className="eq-gchat-body" data-live={isLiveConnected}>
           {isLiveConnected ? (
             inbox.activeSpace ? (
               <GoogleChatThreadView
+                key={inbox.activeSpace.spaceId}
+                draft={inbox.draft}
+                setDraft={inbox.setDraft}
+                isOwn={inbox.isOwn}
                 space={inbox.activeSpace}
                 messages={inbox.messages}
                 isLoading={inbox.isLoading}
@@ -217,25 +237,7 @@ export function FloatingGoogleChatWidget({
           ) : null}
         </div>
 
-        <footer className="eq-gchat-footer">
-          <a
-            href={chatUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="eq-gchat-footer-btn"
-            aria-label="Open Google Chat Workspace"
-          >
-            Open Chat ↗
-          </a>
-          <button type="button" className="eq-gchat-footer-btn" onClick={() => void handleCopyContext()}>
-            Copy Current Panel Link
-          </button>
-          {isLiveConnected ? (
-            <button type="button" className="eq-gchat-footer-btn" onClick={() => void inbox.handleDisconnect()} disabled={inbox.isLoading}>
-              Disconnect
-            </button>
-          ) : null}
-        </footer>
+
       </section>
     </>
   );

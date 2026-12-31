@@ -1,157 +1,130 @@
 'use client';
 
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { GoogleChatMessage, GoogleChatSpace } from '../api/google-chat-inbox.client';
 
-interface GoogleChatThreadViewProps {
-  readonly space: GoogleChatSpace;
-  readonly messages: readonly GoogleChatMessage[];
-  readonly isLoading: boolean;
-  readonly isSending: boolean;
-  readonly onBack: () => void;
-  readonly onSend: (text: string) => Promise<boolean>;
+interface Props {
+  space: GoogleChatSpace;
+  messages: readonly GoogleChatMessage[];
+  isLoading: boolean;
+  isSending: boolean;
+  draft: string;
+  setDraft: (value: string) => void;
+  isOwn: (message: GoogleChatMessage) => boolean;
+  onBack: () => void;
+  onSend: (text: string) => Promise<boolean>;
 }
 
-function formatMessageTime(iso: string): string {
-  const dt = new Date(iso);
-  if (Number.isNaN(dt.getTime())) return '';
-  return dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+function day(date: Date) {
+  if (isNaN(date.getTime())) return '';
+  return date.toDateString() === new Date().toDateString() ? 'Today'
+    : date.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 export function GoogleChatThreadView({
-  space,
-  messages,
-  isLoading,
-  isSending,
-  onBack,
-  onSend
-}: GoogleChatThreadViewProps) {
-  const [draft, setDraft] = useState('');
-  const endRef = useRef<HTMLDivElement | null>(null);
+  space, messages, isLoading, isSending, draft, setDraft, isOwn, onBack, onSend
+}: Props) {
+  const log = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
+  const pinned = useRef(true);
+  const lastHeight = useRef(0);
+  const [showJump, setShowJump] = useState(false);
+  const latest = messages.at(-1)?.messageName;
 
-  useEffect(() => {
-    if (typeof endRef.current?.scrollIntoView === 'function') {
-      endRef.current.scrollIntoView({ block: 'end' });
-    }
-  }, [messages.length]);
+  function jump() {
+    if (log.current) log.current.scrollTop = log.current.scrollHeight;
+    pinned.current = true;
+    setShowJump(false);
+  }
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
+  useLayoutEffect(() => {
+    const el = log.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      if (!el.clientHeight) return;
+      lastHeight.current = el.clientHeight;
+      if (pinned.current || el.scrollHeight - el.clientHeight - el.scrollTop < 32) jump();
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useLayoutEffect(() => {
+    if (pinned.current) jump();
+    else setShowJump(true);
+  }, [latest]);
+
+  useLayoutEffect(() => {
+    const el = input.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = el.scrollHeight + 'px';
+    if (pinned.current) jump();
+  }, [draft]);
+
+  async function submit() {
     if (!draft.trim() || isSending) return;
-    const text = draft.trim();
-    const ok = await onSend(text);
-    if (ok) {
-      setDraft('');
-    }
-  };
-
-  const handleInsertPageLink = () => {
-    if (typeof window === 'undefined') return;
-    const snippet = `${document.title || 'EduQuest'} — ${window.location.href}`;
-    setDraft((prev) => (prev ? `${prev} ${snippet}` : snippet));
-  };
+    input.current?.focus();
+    if (await onSend(draft)) jump();
+  }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', flex: 1, minBlockSize: 0 }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
-        <button type="button" className="eq-gchat-footer-btn" onClick={onBack} aria-label="Back to spaces">
-          ← Spaces
-        </button>
-        <strong
-          style={{
-            fontSize: '0.86rem',
-            flex: 1,
-            minInlineSize: 0,
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap'
-          }}
-        >
-          {space.displayName}
-        </strong>
+    <div className="eq-gchat-thread">
+      <div className="eq-gchat-recipient">
+        <button type="button" aria-label="Back to spaces" onClick={onBack}>← Spaces</button>
+        <strong title={space.displayName}>{space.displayName}</strong>
       </div>
-
-      <div
-        role="log"
-        aria-live="polite"
-        style={{
-          minBlockSize: '11rem',
-          maxBlockSize: '16rem',
-          overflowY: 'auto',
-          overscrollBehavior: 'contain',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '0.55rem',
-          padding: '0.65rem',
-          borderRadius: '0.75rem',
-          border: '1px solid var(--border-subtle)',
-          background: 'var(--surface-canvas)'
-        }}
-      >
-        {isLoading && messages.length === 0 ? (
-          <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-muted)', textAlign: 'center' }}>
-            Loading messages…
-          </p>
-        ) : messages.length === 0 ? (
-          <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-muted)', textAlign: 'center' }}>
-            No recent messages in this space yet.
-          </p>
-        ) : (
-          messages.map((msg) => (
-            <article
-              key={msg.messageName}
-              style={{
-                padding: '0.5rem 0.65rem',
-                borderRadius: '0.65rem',
-                background: 'var(--surface-card)',
-                border: '1px solid var(--border-subtle)',
-                fontSize: '0.82rem',
-                lineHeight: 1.4
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem', marginBlockEnd: '0.18rem' }}>
-                <strong style={{ fontSize: '0.76rem', color: 'var(--text-primary)' }}>{msg.senderDisplayName}</strong>
-                <time style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                  {formatMessageTime(msg.createTimeUtc)}
-                </time>
+      <div className="eq-gchat-history">
+        <div ref={log} role="log" tabIndex={0} aria-label="Messages" aria-live="polite"
+          onScroll={event => {
+            const el = event.currentTarget;
+            if (!el.clientHeight || el.clientHeight !== lastHeight.current) return;
+            pinned.current = el.scrollHeight - el.clientHeight - el.scrollTop < 32;
+            setShowJump(!pinned.current);
+          }}>
+          {!messages.length && <p>{isLoading ? 'Loading messages…' : 'No messages yet'}</p>}
+          {messages.map((msg, i) => {
+            const date = new Date(msg.createTimeUtc);
+            const label = day(date);
+            const mine = isOwn(msg);
+            return (
+              <div key={msg.messageName}>
+                {(!i || label !== day(new Date(messages[i - 1].createTimeUtc))) &&
+                  <div className="eq-gchat-day">{label}</div>}
+                <article data-own={mine}>
+                  <div className="eq-gchat-meta">
+                    <strong>{mine ? 'You' : msg.senderDisplayName}</strong>
+                    <time dateTime={msg.createTimeUtc}>{isNaN(date.getTime()) ? '' :
+                      date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time>
+                  </div>
+                  <div dir="auto">{msg.text}</div>
+                </article>
               </div>
-              <div style={{ color: 'var(--text-primary)', wordBreak: 'break-word', whiteSpace: 'pre-wrap' }}>
-                {msg.text}
-              </div>
-            </article>
-          ))
-        )}
-        <div ref={endRef} />
-      </div>
-
-      <form onSubmit={(e) => void handleSubmit(e)} style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-        <div style={{ display: 'flex', gap: '0.4rem' }}>
-          <input
-            type="text"
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            placeholder="Write a reply…"
-            aria-label="Message text"
-            className="eq-input"
-            style={{ flex: 1, minBlockSize: '40px', padding: '0.45rem 0.65rem', fontSize: '0.84rem' }}
-            disabled={isSending}
-          />
-          <button
-            type="submit"
-            className="eq-btn eq-btn-primary"
-            style={{ minBlockSize: '40px', padding: '0.45rem 0.85rem', fontSize: '0.82rem' }}
-            disabled={isSending || !draft.trim()}
-          >
-            {isSending ? '…' : 'Send'}
-          </button>
+            );
+          })}
         </div>
-        <button
-          type="button"
-          className="eq-gchat-footer-btn"
-          style={{ alignSelf: 'flex-start', fontSize: '0.74rem', minBlockSize: '30px' }}
-          onClick={handleInsertPageLink}
-        >
-          + Insert Current Panel Link
+        {showJump && <button className="eq-gchat-jump" onClick={jump}>↓ Jump to latest</button>}
+      </div>
+      <form onSubmit={e => { e.preventDefault(); void submit(); }}>
+        <button type="button" className="eq-gchat-icon-btn" title="Insert current panel link"
+          aria-label="Insert current panel link" onClick={() => {
+            setDraft((draft ? draft + ' ' : '') + (document.title || 'EduQuest') + ' — ' + location.href);
+            input.current?.focus();
+          }}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <path d="M10 14l4-4m-5 0-3 3a4 4 0 0 0 6 6l3-3m0-2 3-3a4 4 0 0 0-6-6L9 8"/>
+          </svg>
+        </button>
+        <textarea ref={input} rows={1} aria-label="Message text" placeholder="Write a reply…"
+          value={draft} onChange={e => setDraft(e.target.value)}
+          onKeyDown={e => {
+            if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              void submit();
+            }
+          }} />
+        <button className="eq-gchat-send" type="submit" disabled={!draft.trim() || isSending}>
+          {isSending ? 'Sending…' : 'Send'}
         </button>
       </form>
     </div>

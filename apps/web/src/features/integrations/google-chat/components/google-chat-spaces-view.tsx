@@ -35,7 +35,7 @@ export function GoogleChatSpacesView({
     : spaces;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+    <div className="eq-gchat-spaces">
       <input
         type="search"
         value={filter}
@@ -47,7 +47,7 @@ export function GoogleChatSpacesView({
       />
 
       <div
-        role="list"
+        role="group"
         aria-label="Google Chat Spaces"
         style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}
       >
@@ -71,7 +71,7 @@ export function GoogleChatSpacesView({
               <button
                 key={space.spaceId}
                 type="button"
-                role="listitem"
+                title={space.displayName}
                 className="eq-gchat-space-row"
                 onClick={() => onSelectSpace(space)}
                 style={

@@ -6,6 +6,19 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [1.21.0] - 2026-12-31
+
+### Added
+- Google Chat keeps unsent drafts in memory for each conversation until you send them or disconnect. Shift+Enter adds a new line.
+- Jump to latest lets you return to recent messages without losing your place when new replies arrive.
+
+### Changed
+- The Chat panel replaces its floating button while open. The header and reply box stay visible as you scroll, and secondary actions move into the More menu.
+- Messages show date separators and distinguish confirmed outgoing replies. The panel adapts to the visible screen when the mobile keyboard opens.
+
+### Fixed
+- Switching spaces clears the previous conversation and ignores late responses. A successful send preserves text typed while the request was pending.
+
 ## [1.20.0] - 2026-12-30
 
 ### Added
