@@ -6,6 +6,25 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [1.22.0] - 2026-12-31
+
+### Added
+- **Needs Payment on Overview:** Bills that reached their reminder date are listed first, with the amount, days left or late, the next action, and a total per currency. Paid bills are recognised from the payment ledger, and voiding the payment brings the bill back.
+- **Adjustable Payment Timing:** Each subscription can set its own reminder day and Zoho request day, from 0 to 90 days before the due date. Blank values follow the notification rule.
+- **Zoho Expense Purchase Requests:** Each subscription has purchase request details, a renewal summary PDF, a request history, and Retry. With automatic requests on, `PurchaseRequestSchedulerWorker` creates and submits one request per billing period. It never records a payment and never approves a request.
+- **Next Due Date with Payment:** Recording a payment suggests the next due date, which is saved only when ticked. The subscription page also has a Set Due Date button.
+- **Test Coverage:** Added 30 unit, 30 API, 30 integration, and 30 end-to-end cases. `scripts/run-e2e-live.sh` runs the end-to-end cases with a temporary database and a fake Zoho Expense.
+
+### Changed
+- Overdue bills moved from Needs attention to Needs payment. Needs attention now lists only unverified due dates.
+- Due date alerts use the date in Manila and the subscription's own reminder days.
+
+### Migration & Rollback Notes
+- Database Migrations: Apply `20261231104908_AddPurchaseRequestProfiles` and `20261231112118_AddPurchaseRequestsAndPaymentTiming`, then run `--seed-permissions`, before starting the `v1.22.0` API.
+- Zoho Expense Is Off: `Integrations:ZohoExpense:Enabled` defaults to `false`. When enabled, this release accepts only an address on the same computer, so it cannot contact the real Zoho Expense yet.
+- Permissions: Existing Finance and Auditor roles need the new `Billing.*` permissions before they can see the panel.
+- Rollback Target: Previous release `v1.21.0`. Reverting the migrations permanently deletes purchase request details and history.
+
 ## [1.21.0] - 2026-12-31
 
 ### Added
