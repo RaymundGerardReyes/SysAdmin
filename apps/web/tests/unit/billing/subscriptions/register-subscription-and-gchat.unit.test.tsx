@@ -104,7 +104,9 @@ describe('Register Vendor Subscription (SUB-00001 + UUIDv7) & Floating Google Ch
     const fab = screen.getByRole('button', { name: /Open Google Chat quick panel/i });
     expect(fab).toHaveAttribute('popovertarget');
 
-    const link = screen.getByRole('link', { name: /Open Google Chat Workspace/i });
+    // Both actions live in a collapsed menu. jsdom does not open one on click.
+    screen.getByLabelText('More chat actions').closest('details')!.open = true;
+    const link = screen.getByRole('link', { name: /Open Google Chat/i });
     expect(link).toHaveAttribute('href', 'https://chat.google.com/room/ops');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
 

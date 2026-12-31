@@ -72,6 +72,11 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  // The end-to-end run builds beside the normal build, so a running dev server is not disturbed.
+  ...(process.env.EDUQUEST_E2E_BUILD === 'true' && {
+    distDir: '.next-e2e',
+    typescript: { tsconfigPath: 'tsconfig.e2e.json' }
+  }),
   reactStrictMode: true,
   poweredByHeader: false,
   async headers() {

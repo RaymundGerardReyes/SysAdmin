@@ -11,7 +11,7 @@ while IFS= read -r -d '' file; do
     VIOLATIONS=$((VIOLATIONS + 1))
   fi
 done < <(find apps database tests \
-  \( -name node_modules -o -name .next -o -name bin -o -name obj -o -name Migrations \) -prune -o \
+  \( -name node_modules -o -name .next -o -name .next-e2e -o -name bin -o -name obj -o -name Migrations \) -prune -o \
   -type f \( -name "*.cs" -o -name "*.ts" -o -name "*.tsx" -o -name "*.sql" -o -name "*.gs" \) \
   ! -name "openapi.generated.ts" ! -name "*.d.ts" -print0 2>/dev/null)
 
