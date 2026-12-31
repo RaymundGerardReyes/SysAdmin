@@ -1,6 +1,6 @@
 export type CrmBinaryFormat = 'xlsx' | 'csv' | 'pdf';
 export type CrmReportKind = 'UpcomingItineraries' | 'ActivityLogs';
-export type CrmScheduleSourceKind = 'StagedFile' | 'GoogleSheet';
+export type CrmScheduleSourceKind = 'StagedFile' | 'GoogleSheet' | 'ZohoBiginLiveApi';
 export type CrmDeliveryVisibilityMode =
   | 'RestrictedPortalVaultLink'
   | 'DirectMessagePerAuthorizedEmail'

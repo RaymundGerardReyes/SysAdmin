@@ -116,8 +116,8 @@ export interface ForwardCrmReportPayload {
   readonly reportKind: CrmReportKind;
   readonly title: string;
   readonly purposeSummary: string;
-  readonly primaryFileName: string;
-  readonly primaryFileBase64: string;
+  readonly primaryFileName?: string | null;
+  readonly primaryFileBase64?: string | null;
   readonly scheduleFileName?: string | null;
   readonly scheduleFileBase64?: string | null;
   readonly filter: CrmDistributionFilterSnapshot;
@@ -128,6 +128,7 @@ export interface ForwardCrmReportPayload {
   readonly selfScopePerRecipientDm: boolean;
   readonly coverMessage?: string | null;
   readonly retentionDays: number;
+  readonly useZohoBiginLive?: boolean;
 }
 
 export interface CreateCrmSchedulePayload {

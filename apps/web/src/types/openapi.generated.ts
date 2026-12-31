@@ -3,8 +3,8 @@
 export interface components {
   readonly schemas: {
     readonly "AnalyzeCrmActivityLogsRequest": {
-      readonly "auditFileName": string;
-      readonly "auditFileBase64": string;
+      readonly "auditFileName": string | null;
+      readonly "auditFileBase64": string | null;
       readonly "activityStart": string;
       readonly "activityDays": unknown;
       readonly "planningStart": string;
@@ -16,15 +16,17 @@ export interface components {
       readonly "excludedDoneBy"?: ReadonlyArray<string> | null;
       readonly "includedDoneBy"?: ReadonlyArray<string> | null;
       readonly "actorPurposes"?: Record<string, string> | null;
+      readonly "useZohoBiginLive"?: boolean;
     };
     readonly "AnalyzeUpcomingItinerariesRequest": {
-      readonly "fileName": string;
-      readonly "fileBase64": string;
+      readonly "fileName": string | null;
+      readonly "fileBase64": string | null;
       readonly "startDate": string;
       readonly "endDate": string;
       readonly "excludedOwners"?: ReadonlyArray<string> | null;
       readonly "includedOwners"?: ReadonlyArray<string> | null;
       readonly "actorPurposes"?: Record<string, string> | null;
+      readonly "useZohoBiginLive"?: boolean;
     };
     readonly "ApplicationUserCreatedDto": {
       readonly "id": string;
@@ -136,6 +138,12 @@ export interface components {
     };
     readonly "ConnectGoogleChatRequest": {
       readonly "authorizationCode": string;
+    };
+    readonly "ConnectZohoBiginRequest": {
+      readonly "dataCenter": string;
+      readonly "authorizationCode": string;
+      readonly "redirectUri"?: string | null;
+      readonly "isSelfClient"?: boolean;
     };
     readonly "ContractRegistryStatusDto": {
       readonly "contractKey": string;
@@ -809,8 +817,8 @@ export interface components {
       readonly "provenanceSample": ReadonlyArray<components['schemas']["ProvenanceInputDto"]> | null;
     };
     readonly "ExportCrmActivityLogsRequest": {
-      readonly "auditFileName": string;
-      readonly "auditFileBase64": string;
+      readonly "auditFileName": string | null;
+      readonly "auditFileBase64": string | null;
       readonly "activityStart": string;
       readonly "activityDays": unknown;
       readonly "planningStart": string;
@@ -824,6 +832,7 @@ export interface components {
       readonly "selectedPerson"?: string | null;
       readonly "includedDoneBy"?: ReadonlyArray<string> | null;
       readonly "actorPurposes"?: Record<string, string> | null;
+      readonly "useZohoBiginLive"?: boolean;
     };
     readonly "ExportSummarySheetRequest": {
       readonly "reportKey": string;
@@ -831,14 +840,15 @@ export interface components {
       readonly "dryRun": boolean;
     };
     readonly "ExportUpcomingItinerariesRequest": {
-      readonly "fileName": string;
-      readonly "fileBase64": string;
+      readonly "fileName": string | null;
+      readonly "fileBase64": string | null;
       readonly "startDate": string;
       readonly "endDate": string;
       readonly "format": string;
       readonly "excludedOwners"?: ReadonlyArray<string> | null;
       readonly "includedOwners"?: ReadonlyArray<string> | null;
       readonly "actorPurposes"?: Record<string, string> | null;
+      readonly "useZohoBiginLive"?: boolean;
     };
     readonly "ExternalAccountStatus": number;
     readonly "ExternalAccountStatusUpdatedDto": {
@@ -859,8 +869,8 @@ export interface components {
       readonly "reportKind": string;
       readonly "title": string;
       readonly "purposeSummary": string;
-      readonly "primaryFileName": string;
-      readonly "primaryFileBase64": string;
+      readonly "primaryFileName": string | null;
+      readonly "primaryFileBase64": string | null;
       readonly "scheduleFileName": string | null;
       readonly "scheduleFileBase64": string | null;
       readonly "filter": components['schemas']["CrmDistributionFilterSnapshot"];
@@ -871,6 +881,7 @@ export interface components {
       readonly "selfScopePerRecipientDm"?: boolean;
       readonly "coverMessage"?: string | null;
       readonly "retentionDays"?: unknown;
+      readonly "useZohoBiginLive"?: boolean;
     };
     readonly "FutureDueSweepResultDto": {
       readonly "evaluatedDate": string;
@@ -1590,6 +1601,9 @@ export interface components {
       readonly "expectedRowVersion": unknown;
       readonly "auditReason": string;
     };
+    readonly "SyncZohoBiginRequest": {
+      readonly "fullBackfill"?: boolean;
+    };
     readonly "ToggleScheduleStatusRequest": {
       readonly "pause": boolean;
     };
@@ -1778,6 +1792,86 @@ export interface components {
       readonly "headerFingerprint": string;
       readonly "nonEmptyRowCount": unknown;
       readonly "status": string;
+    };
+    readonly "ZohoBiginAuthorizeUrlDto": {
+      readonly "authorizeUrl": string;
+      readonly "dataCenter": string;
+      readonly "state": string;
+      readonly "scopes": ReadonlyArray<string>;
+    };
+    readonly "ZohoBiginDisconnectedDto": {
+      readonly "disconnected": boolean;
+    };
+    readonly "ZohoBiginPreflightCheckItemDto": {
+      readonly "step": unknown;
+      readonly "name": string;
+      readonly "passed": boolean;
+      readonly "warning": boolean;
+      readonly "detail": string;
+    };
+    readonly "ZohoBiginPreflightReportDto": {
+      readonly "passed": boolean;
+      readonly "isAdminProfile": boolean;
+      readonly "orgId": string | null;
+      readonly "orgName": string | null;
+      readonly "orgTimeZone": string;
+      readonly "licenseEdition": string | null;
+      readonly "connectedZohoUserId": string | null;
+      readonly "connectedZohoEmail": string | null;
+      readonly "connectedProfileName": string | null;
+      readonly "supportsIfModifiedSince": boolean;
+      readonly "callsUsesLegacyWhoWhatKeys": boolean;
+      readonly "teamPipelineCount": unknown;
+      readonly "checks": ReadonlyArray<components['schemas']["ZohoBiginPreflightCheckItemDto"]>;
+      readonly "verifiedAtUtc": string;
+      readonly "discoveredSchemaJson"?: string | null;
+    };
+    readonly "ZohoBiginStatusDto": {
+      readonly "isEnabled": boolean;
+      readonly "isConnected": boolean;
+      readonly "status": string;
+      readonly "dataCenter": string;
+      readonly "orgName": string | null;
+      readonly "orgTimeZone": string;
+      readonly "licenseEdition": string | null;
+      readonly "connectedZohoEmail": string | null;
+      readonly "connectedProfileName": string | null;
+      readonly "isAdminProfile": boolean;
+      readonly "supportsIfModifiedSince": boolean;
+      readonly "grantedScopes": ReadonlyArray<string>;
+      readonly "connectedAtUtc": string | null;
+      readonly "lastPreflightAtUtc": string | null;
+      readonly "lastActivitySyncAtUtc": string | null;
+      readonly "lastDeletedSyncAtUtc": string | null;
+      readonly "lastCountReconcileAtUtc": string | null;
+      readonly "lastErrorCode": string | null;
+      readonly "lastErrorMessage": string | null;
+      readonly "cachedTasksCount": unknown;
+      readonly "cachedEventsCount": unknown;
+      readonly "cachedCallsCount": unknown;
+      readonly "cachedNotesCount": unknown;
+      readonly "auditEventsCount": unknown;
+      readonly "pipelinesCacheCount": unknown;
+      readonly "contactsCacheCount": unknown;
+      readonly "preflightSummaryJson": string | null;
+      readonly "lastSyncSummaryJson": string | null;
+      readonly "oAuthRedirectConfigured": boolean;
+      readonly "requiredReadScopes": ReadonlyArray<string>;
+    };
+    readonly "ZohoBiginSyncRunResultDto": {
+      readonly "succeeded": boolean;
+      readonly "durationMs": unknown;
+      readonly "apiCallsUsed": unknown;
+      readonly "pipelinesSynced": unknown;
+      readonly "contactsSynced": unknown;
+      readonly "accountsSynced": unknown;
+      readonly "usersSynced": unknown;
+      readonly "activeActivitiesUpserted": unknown;
+      readonly "deletedRecordsProcessed": unknown;
+      readonly "auditEventsAppended": unknown;
+      readonly "countDriftSummary": string | null;
+      readonly "errorMessage": string | null;
+      readonly "completedAtUtc": string;
     };
   };
 }
@@ -2354,6 +2448,48 @@ export interface paths {
       readonly operationId: "GetGoogleChatConnectionStatus";
       readonly requestBody: never;
       readonly response: components['schemas']["GoogleChatConnectionStatusDto"];
+    };
+  };
+  readonly "/api/v1/integrations/zoho-bigin/connect": {
+    readonly post: {
+      readonly operationId: "ConnectZohoBigin";
+      readonly requestBody: components['schemas']["ConnectZohoBiginRequest"];
+      readonly response: components['schemas']["ZohoBiginStatusDto"];
+    };
+  };
+  readonly "/api/v1/integrations/zoho-bigin/connection": {
+    readonly delete: {
+      readonly operationId: "DisconnectZohoBigin";
+      readonly requestBody: never;
+      readonly response: components['schemas']["ZohoBiginDisconnectedDto"];
+    };
+  };
+  readonly "/api/v1/integrations/zoho-bigin/oauth-authorize-url": {
+    readonly get: {
+      readonly operationId: "GetZohoBiginAuthorizeUrl";
+      readonly requestBody: never;
+      readonly response: components['schemas']["ZohoBiginAuthorizeUrlDto"];
+    };
+  };
+  readonly "/api/v1/integrations/zoho-bigin/preflight": {
+    readonly post: {
+      readonly operationId: "RunZohoBiginPreflight";
+      readonly requestBody: never;
+      readonly response: components['schemas']["ZohoBiginPreflightReportDto"];
+    };
+  };
+  readonly "/api/v1/integrations/zoho-bigin/status": {
+    readonly get: {
+      readonly operationId: "GetZohoBiginStatus";
+      readonly requestBody: never;
+      readonly response: components['schemas']["ZohoBiginStatusDto"];
+    };
+  };
+  readonly "/api/v1/integrations/zoho-bigin/sync": {
+    readonly post: {
+      readonly operationId: "SyncZohoBiginNow";
+      readonly requestBody: null | components['schemas']["SyncZohoBiginRequest"];
+      readonly response: components['schemas']["ZohoBiginSyncRunResultDto"];
     };
   };
   readonly "/api/v1/migration/contracts": {

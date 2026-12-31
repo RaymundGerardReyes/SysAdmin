@@ -62,6 +62,16 @@ export function CrmScheduleTimingFields({ state, onChange }: CrmScheduleTimingFi
           <input
             type="radio"
             name="crm-sched-source"
+            checked={state.sourceKind === 'ZohoBiginLiveApi'}
+            onChange={() => onChange({ sourceKind: 'ZohoBiginLiveApi' })}
+            className="accent-[#7A159D]"
+          />
+          Pull Live Data from Zoho Bigin API Gateway (Recommended)
+        </label>
+        <label className="inline-flex cursor-pointer items-center gap-1.5 font-semibold">
+          <input
+            type="radio"
+            name="crm-sched-source"
             checked={state.sourceKind === 'StagedFile'}
             onChange={() => onChange({ sourceKind: 'StagedFile' })}
             className="accent-[#7A159D]"

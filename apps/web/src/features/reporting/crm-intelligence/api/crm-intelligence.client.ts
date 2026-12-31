@@ -7,18 +7,19 @@ import type {
 } from './crm-intelligence.types';
 
 export interface UpcomingItinerariesPayload {
-  readonly fileName: string;
-  readonly fileBase64: string;
+  readonly fileName?: string;
+  readonly fileBase64?: string;
   readonly startDate: string;
   readonly endDate: string;
   readonly excludedOwners?: readonly string[];
   readonly includedOwners?: readonly string[];
   readonly actorPurposes?: Record<string, string>;
+  readonly useZohoBiginLive?: boolean;
 }
 
 export interface CrmActivityLogsPayload {
-  readonly auditFileName: string;
-  readonly auditFileBase64: string;
+  readonly auditFileName?: string;
+  readonly auditFileBase64?: string;
   readonly activityStart: string;
   readonly activityDays: number;
   readonly planningStart: string;
@@ -31,6 +32,7 @@ export interface CrmActivityLogsPayload {
   readonly selectedPerson?: string | null;
   readonly includedDoneBy?: readonly string[];
   readonly actorPurposes?: Record<string, string>;
+  readonly useZohoBiginLive?: boolean;
 }
 
 export function parseExclusionList(raw: string): string[] {
@@ -56,7 +58,7 @@ export function analyzeUpcomingItineraries(
 ): Promise<UpcomingItinerariesReport> {
   return browserApiFetch<UpcomingItinerariesReport>(
     '/api/v1/reporting/crm/upcoming-itineraries/analyze',
-    { method: 'POST', body: JSON.stringify(payload) }
+    { method: 'POST', body: payload }
   );
 }
 
@@ -65,7 +67,7 @@ export function analyzeCrmActivityLogs(
 ): Promise<CrmActivityReport> {
   return browserApiFetch<CrmActivityReport>(
     '/api/v1/reporting/crm/activity-logs/analyze',
-    { method: 'POST', body: JSON.stringify(payload) }
+    { method: 'POST', body: payload }
   );
 }
 

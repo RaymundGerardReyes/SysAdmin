@@ -21,7 +21,7 @@ export function forwardCrmReportToChat(payload: ForwardCrmReportPayload): Promis
   return browserApiFetch<CrmReportDelivery>('/api/v1/reporting/crm/forward', {
     method: 'POST',
     headers: { 'Idempotency-Key': makeKey('crm-fwd') },
-    body: JSON.stringify(payload)
+    body: payload
   });
 }
 
@@ -32,7 +32,7 @@ export function inspectSpaceViewerAlignment(
   const cleanId = spaceId.replace(/^spaces\//i, '');
   return browserApiFetch<CrmSpaceViewerAlignment>(
     `/api/v1/reporting/crm/spaces/${encodeURIComponent(cleanId)}/viewer-alignment`,
-    { method: 'POST', body: JSON.stringify({ allowlistedEmails }) }
+    { method: 'POST', body: { allowlistedEmails } }
   );
 }
 
@@ -44,7 +44,7 @@ export function createCrmAutoSendSchedule(payload: CreateCrmSchedulePayload): Pr
   return browserApiFetch<CrmAutoSendSchedule>('/api/v1/reporting/crm/schedules', {
     method: 'POST',
     headers: { 'Idempotency-Key': makeKey('crm-sch') },
-    body: JSON.stringify(payload)
+    body: payload
   });
 }
 
@@ -54,7 +54,7 @@ export function toggleCrmAutoSendScheduleStatus(scheduleId: string, pause: boole
     {
       method: 'POST',
       headers: { 'Idempotency-Key': makeKey('crm-tog') },
-      body: JSON.stringify({ pause })
+      body: { pause }
     }
   );
 }

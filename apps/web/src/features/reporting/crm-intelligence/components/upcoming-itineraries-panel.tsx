@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AccessibleField } from '@/components/forms/accessible-field';
 import { UnderstandableErrorSummary } from '@/components/forms/understandable-error-summary';
 import { AlertBanner } from '@/components/ui/alert-banner';
@@ -23,10 +23,17 @@ function formatIsoDate(d: Date): string {
   return d.toISOString().slice(0, 10);
 }
 
-export function UpcomingItinerariesPanel() {
+export interface UpcomingItinerariesPanelProps {
+  readonly biginConnected?: boolean;
+}
+
+export function UpcomingItinerariesPanel({ biginConnected = false }: UpcomingItinerariesPanelProps) {
   const today = new Date();
   const nextWeek = new Date(today.getTime() + 6 * 86_400_000);
 
+  const [sourceMode, setSourceMode] = useState<'bigin-live' | 'file-upload'>(
+    biginConnected ? 'bigin-live' : 'file-upload'
+  );
   const [file, setFile] = useState<File | null>(null);
   const [startDate, setStartDate] = useState(formatIsoDate(today));
   const [endDate, setEndDate] = useState(formatIsoDate(nextWeek));
@@ -40,15 +47,22 @@ export function UpcomingItinerariesPanel() {
   const [apiError, setApiError] = useState<TranslatedUiError | null>(null);
   const [busy, setBusy] = useState<'analyze' | CrmBinaryFormat | null>(null);
 
+  useEffect(() => {
+    if (biginConnected && !file) setSourceMode('bigin-live');
+  }, [biginConnected, file]);
+
+  const useLive = sourceMode === 'bigin-live';
+
   const buildPayload = async (useIncludedFilter: boolean) => {
-    if (!file) {
+    if (!useLive && !file) {
       throw new ApiClientError(
-        translateProblemDetails({ detail: 'Please select a Bigin/CRM Task export (.csv or .xlsx) first.' }, 400)
+        translateProblemDetails({ detail: 'Select a Bigin/CRM Task export (.csv or .xlsx) or switch to Zoho Bigin Live API.' }, 400)
       );
     }
     return {
-      fileName: file.name,
-      fileBase64: await readFileAsBase64(file),
+      useZohoBiginLive: useLive,
+      fileName: useLive ? 'zoho-bigin-live.csv' : file!.name,
+      fileBase64: useLive ? '' : await readFileAsBase64(file!),
       startDate,
       endDate,
       excludedOwners: parseExclusionList(excludedRaw),
@@ -73,7 +87,7 @@ export function UpcomingItinerariesPanel() {
         setFilterTouched(false);
       }
     } catch (err) {
-      setApiError(err instanceof ApiClientError ? err.translated : translateProblemDetails({ detail: 'Unable to analyze Upcoming Itineraries export.' }, 500));
+      setApiError(err instanceof ApiClientError ? err.translated : translateProblemDetails({ detail: 'Unable to analyze Upcoming Itineraries.' }, 500));
     } finally {
       setBusy(null);
     }
@@ -94,30 +108,48 @@ export function UpcomingItinerariesPanel() {
     }
   };
 
+  const canForward = useLive ? biginConnected : Boolean(file);
+
   return (
     <section aria-labelledby="upcoming-itineraries-heading" className="rounded-xl border border-border-subtle bg-surface-card p-5">
       <h2 id="upcoming-itineraries-heading" className="mt-0 mb-1 text-base font-bold text-text-primary">
         Upcoming Itineraries (One-Sheet Planning View)
       </h2>
       <p className="mt-0 mb-4 text-xs text-text-muted">
-        Upload a Bigin/CRM Tasks export (.csv or .xlsx) to discover owners, filter included staff with purpose tags, export Excel/CSV/PDF, or forward directly to Google Chat.
+        Pull live Tasks directly from Zoho Bigin API Gateway (GET-Only) or upload a manual export to filter staff, export Excel/CSV/PDF, or forward/schedule to Google Chat.
       </p>
 
       <UnderstandableErrorSummary error={apiError} />
       {notice ? <AlertBanner tone="success" title={notice} /> : null}
 
+      <fieldset className="mb-3 rounded-lg border border-border-subtle bg-surface-canvas p-2.5">
+        <legend className="px-1 text-xs font-bold text-[#7A159D]">Data Source</legend>
+        <div className="flex flex-wrap gap-4 text-xs">
+          <label className="inline-flex cursor-pointer items-center gap-1.5 font-semibold">
+            <input type="radio" name="itin-source" checked={useLive} onChange={() => setSourceMode('bigin-live')} className="accent-[#7A159D]" />
+            Zoho Bigin Live API Gateway {biginConnected ? '(Connected)' : '(Connect above first)'}
+          </label>
+          <label className="inline-flex cursor-pointer items-center gap-1.5 font-semibold">
+            <input type="radio" name="itin-source" checked={!useLive} onChange={() => setSourceMode('file-upload')} className="accent-[#7A159D]" />
+            Upload Manual Export (.csv / .xlsx)
+          </label>
+        </div>
+      </fieldset>
+
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">
-        <AccessibleField id="itin-file" label="CRM Tasks Export (.csv / .xlsx)" required>
-          {(aria) => (
-            <input
-              {...aria}
-              type="file"
-              accept=".csv,.xlsx"
-              onChange={(e) => { setFile(e.target.files?.[0] ?? null); setFilterTouched(false); }}
-              className="block w-full rounded-lg border border-border-subtle bg-surface-canvas px-2.5 py-2 text-xs"
-            />
-          )}
-        </AccessibleField>
+        {!useLive ? (
+          <AccessibleField id="itin-file" label="CRM Tasks Export (.csv / .xlsx)" required>
+            {(aria) => (
+              <input
+                {...aria}
+                type="file"
+                accept=".csv,.xlsx"
+                onChange={(e) => { setFile(e.target.files?.[0] ?? null); setFilterTouched(false); }}
+                className="block w-full rounded-lg border border-border-subtle bg-surface-canvas px-2.5 py-2 text-xs"
+              />
+            )}
+          </AccessibleField>
+        ) : null}
         <AccessibleField id="itin-start" label="Window Start Date" required>
           {(aria) => <Input {...aria} type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />}
         </AccessibleField>
@@ -131,7 +163,7 @@ export function UpcomingItinerariesPanel() {
 
       <div className="mt-4 flex flex-wrap gap-2.5">
         <Button variant="primary" disabled={busy !== null} onClick={() => void runAnalysis(false)}>
-          {busy === 'analyze' ? 'Analyzing Tasks...' : 'Analyze Upcoming Itineraries'}
+          {busy === 'analyze' ? 'Analyzing Tasks...' : useLive ? 'Analyze Live Bigin Tasks' : 'Analyze Upcoming Itineraries'}
         </Button>
         <Button disabled={busy !== null} onClick={() => void handleExport('xlsx')}>
           {busy === 'xlsx' ? 'Exporting Excel...' : 'Export Excel (.xlsx)'}
@@ -142,7 +174,7 @@ export function UpcomingItinerariesPanel() {
         <Button disabled={busy !== null} onClick={() => void handleExport('pdf')}>
           {busy === 'pdf' ? 'Exporting PDF...' : 'Export A3 PDF (.pdf)'}
         </Button>
-        <Button disabled={!file || busy !== null} onClick={() => setForwardOpen(true)}>
+        <Button disabled={!canForward || busy !== null} onClick={() => setForwardOpen(true)}>
           Forward / Schedule to Google Chat…
         </Button>
       </div>
@@ -166,15 +198,16 @@ export function UpcomingItinerariesPanel() {
         </>
       ) : null}
 
-      {file ? (
+      {canForward ? (
         <ForwardCrmReportModal
           open={forwardOpen}
           onClose={() => setForwardOpen(false)}
           reportKind="UpcomingItineraries"
           defaultTitle={`Upcoming Itineraries (${startDate} to ${endDate})`}
           defaultPurpose="Weekly Field Itinerary Briefing"
-          primaryFileName={file.name}
-          readPrimaryBase64={() => readFileAsBase64(file)}
+          useZohoBiginLive={useLive}
+          primaryFileName={useLive ? 'zoho-bigin-live.csv' : file!.name}
+          readPrimaryBase64={useLive ? async () => '' : () => readFileAsBase64(file!)}
           filter={{
             startDate,
             endDate,

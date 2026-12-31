@@ -39,6 +39,7 @@ export interface ForwardCrmReportModalProps {
   readonly reportKind: CrmReportKind;
   readonly defaultTitle: string;
   readonly defaultPurpose: string;
+  readonly useZohoBiginLive?: boolean;
   readonly primaryFileName: string;
   readonly readPrimaryBase64: () => Promise<string>;
   readonly scheduleFileName?: string | null;
@@ -61,7 +62,8 @@ export function ForwardCrmReportModal(props: ForwardCrmReportModalProps) {
   const [retentionDays, setRetentionDays] = useState(30);
   const [dispatchTiming, setDispatchTiming] = useState<'now' | 'schedule'>('now');
   const [timing, setTiming] = useState<CrmScheduleTimingState>({
-    sourceKind: 'StagedFile', googleSheetId: '', googleSheetTabName: '',
+    sourceKind: props.useZohoBiginLive ? 'ZohoBiginLiveApi' : 'StagedFile',
+    googleSheetId: '', googleSheetTabName: '',
     cadence: 'Weekly', daysOfWeekMask: 1 << 1, localSendTime: '08:00',
     ianaTimeZone: 'Asia/Manila', effectiveFromDate: todayIso, effectiveUntilDate: '', rollingWindowDays: 7
   });
@@ -134,21 +136,26 @@ export function ForwardCrmReportModal(props: ForwardCrmReportModalProps) {
 
       if (dispatchTiming === 'now') {
         const res = await forwardCrmReportToChat({
-          ...common, primaryFileName: props.primaryFileName, primaryFileBase64: primaryB64,
-          scheduleFileName: props.scheduleFileName ?? null, scheduleFileBase64: schedB64,
+          ...common,
+          useZohoBiginLive: Boolean(props.useZohoBiginLive),
+          primaryFileName: props.primaryFileName,
+          primaryFileBase64: props.useZohoBiginLive ? null : primaryB64,
+          scheduleFileName: props.scheduleFileName ?? null,
+          scheduleFileBase64: props.useZohoBiginLive ? null : schedB64,
           coverMessage: coverMessage || null
         });
         props.onDispatched(`Queued Google Chat forward (${res.deliveryBusinessId}) for ${res.includedActors.length} included staff.`);
       } else {
         const isStaged = timing.sourceKind === 'StagedFile';
+        const isSheet = timing.sourceKind === 'GoogleSheet';
         const res = await createCrmAutoSendSchedule({
           ...common, sourceKind: timing.sourceKind,
           stagedFileName: isStaged ? props.primaryFileName : null,
           stagedFileBase64: isStaged ? primaryB64 : null,
           stagedScheduleFileName: isStaged ? (props.scheduleFileName ?? null) : null,
           stagedScheduleFileBase64: isStaged ? schedB64 : null,
-          googleSheetId: isStaged ? null : timing.googleSheetId,
-          googleSheetTabName: isStaged ? null : timing.googleSheetTabName,
+          googleSheetId: isSheet ? timing.googleSheetId : null,
+          googleSheetTabName: isSheet ? timing.googleSheetTabName : null,
           coverMessageTemplate: coverMessage || null, cadence: timing.cadence,
           daysOfWeekMask: timing.daysOfWeekMask, localSendTime: timing.localSendTime,
           ianaTimeZone: timing.ianaTimeZone, effectiveFromDate: timing.effectiveFromDate,
