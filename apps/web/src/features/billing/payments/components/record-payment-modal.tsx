@@ -12,15 +12,20 @@ import { formatCurrency } from '@/lib/utils/currency';
 import type { SubscriptionDueSummaryDto } from '../../subscriptions/api/subscriptions.client';
 import { recordPaymentTransaction, type PaymentLedgerItemDto } from '../api/payments.client';
 import { recordPaymentSchema } from '../schemas/payment.schema';
+import { suggestNextDueDate } from '../../subscriptions/billing-cycle';
+import { nextDueError, saveNextDue } from '../next-due';
+import { NextDueFields, NextDueSaveFailed } from './next-due-fields';
 
 export interface RecordPaymentModalProps {
   subscription: SubscriptionDueSummaryDto;
   entries: readonly PaymentLedgerItemDto[] | null;
+  canSetNextDue?: boolean;
+  onSubscriptionChanged?: (updated: SubscriptionDueSummaryDto) => void;
   onClose: () => void;
   onRecorded: (entry: PaymentLedgerItemDto) => void;
 }
 
-export function RecordPaymentModal({ subscription, entries, onClose, onRecorded }: RecordPaymentModalProps) {
+export function RecordPaymentModal({ subscription, entries, canSetNextDue, onSubscriptionChanged, onClose, onRecorded }: RecordPaymentModalProps) {
   const { currencyCode, id: subscriptionId } = subscription;
   const [review, setReview] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -30,6 +35,11 @@ export function RecordPaymentModal({ subscription, entries, onClose, onRecorded 
   const [paidOnDate, setPaidOnDate] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('');
   const [referenceNumber, setReferenceNumber] = useState('');
+  const suggestedDueDate = canSetNextDue ? suggestNextDueDate(subscription.verifiedNextDueDate, subscription.cycle) : null;
+  const [nextDue, setNextDue] = useState({
+    confirmed: false, date: suggestedDueDate ?? '', amount: String(Number(subscription.expectedAmount))
+  });
+  const [nextDueFailure, setNextDueFailure] = useState<string | null>(null);
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [apiError, setApiError] = useState<TranslatedUiError | null>(null);
 
@@ -60,6 +70,12 @@ export function RecordPaymentModal({ subscription, entries, onClose, onRecorded 
 
     if (!parsed.success) {
       setFieldError(parsed.error.issues[0]?.message ?? 'Invalid payment entry.');
+      return;
+    }
+
+    const dueError = nextDue.confirmed ? nextDueError(subscription, nextDue) : null;
+    if (dueError) {
+      setFieldError(dueError);
       return;
     }
 
@@ -95,6 +111,15 @@ export function RecordPaymentModal({ subscription, entries, onClose, onRecorded 
         paidOnDate: res.paidOnDate,
         entryStatus: res.entryStatus
       });
+      if (nextDue.confirmed) {
+        // The payment is already permanent here, so a failure below must never lead back to this form.
+        const saved = await saveNextDue(subscription, nextDue, res.businessId);
+        if (saved.subscription !== subscription) onSubscriptionChanged?.(saved.subscription);
+        if (saved.error) {
+          setNextDueFailure(saved.error);
+          return;
+        }
+      }
       onClose();
     } catch (err) {
       if (err instanceof ApiClientError) setApiError(err.translated);
@@ -103,6 +128,8 @@ export function RecordPaymentModal({ subscription, entries, onClose, onRecorded 
       setSaving(false);
     }
   };
+
+  if (nextDueFailure) return <NextDueSaveFailed reason={nextDueFailure} onClose={onClose} />;
 
   return (
     <ModalDialog
@@ -121,6 +148,7 @@ export function RecordPaymentModal({ subscription, entries, onClose, onRecorded 
             <p>Billing period · {periodStartDate} to {periodEndDate}</p>
             <p>Paid on {paidOnDate} by {paymentMethod}</p>
             <p>Reference · {referenceNumber.trim() || 'None supplied'}</p>
+            {nextDue.confirmed && <p>Next due date · {nextDue.date}, {formatCurrency(Number(nextDue.amount), currencyCode)}</p>}
             <p>Confirming adds a permanent ledger entry. Corrections require a void.</p>
           </div>
         ) : <>
@@ -154,7 +182,7 @@ export function RecordPaymentModal({ subscription, entries, onClose, onRecorded 
         <AccessibleField id="pay-ref" label="Vendor Invoice / Reference Number">
           {(p) => <Input {...p} name="referenceNumber" disableAutocorrect value={referenceNumber} onChange={(e) => setReferenceNumber(e.target.value)} />}
         </AccessibleField>
-
+        {suggestedDueDate && <NextDueFields currencyCode={currencyCode} value={nextDue} onChange={setNextDue} />}
         </>}
         <div className="my-4 grid gap-2 rounded-lg bg-surface-muted p-4">
           <p>Planned charge · {formatCurrency(expected / 100, currencyCode)}</p>

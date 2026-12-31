@@ -10,19 +10,25 @@ import { Button } from '@/components/ui/button';
 import type { SubscriptionDueSummaryDto } from '../api/subscriptions.client';
 import { ChangeSubscriptionStatusModal } from './change-subscription-status-modal';
 import { EditSubscriptionModal } from './edit-subscription-modal';
+import { VerifyDueDateModal } from './verify-due-date-modal';
+import { PurchaseRequestCard } from '../../purchase-requests/components/purchase-request-card';
+import type { PurchaseRequestDetailsDto, PurchaseRequestDto } from '../../purchase-requests/api/purchase-requests.client';
 
 export interface SubscriptionDetailPanelProps {
   readonly initialSubscription: SubscriptionDueSummaryDto;
+  readonly purchaseRequest?: { readonly details: PurchaseRequestDetailsDto; readonly canEdit: boolean; readonly canPreview: boolean;
+    readonly canRetry?: boolean; readonly requests?: ReadonlyArray<PurchaseRequestDto> | null };
 }
 
-export function SubscriptionDetailPanel({ initialSubscription }: SubscriptionDetailPanelProps) {
+export function SubscriptionDetailPanel({ initialSubscription, purchaseRequest }: SubscriptionDetailPanelProps) {
   const [sub, setSub] = useState<SubscriptionDueSummaryDto>(initialSubscription);
   const [editOpen, setEditOpen] = useState(false);
+  const [dueOpen, setDueOpen] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
   const [lifecycleStatus, setLifecycleStatus] = useState<string>(initialSubscription.subscriptionStatus || 'Active');
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
-  return (
+  return (<>
     <div className="eq-panel">
       <div className="eq-kicker">Subscriptions / {sub.businessId}</div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
@@ -32,6 +38,9 @@ export function SubscriptionDetailPanel({ initialSubscription }: SubscriptionDet
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
           <Button type="button" disabled={lifecycleStatus === 'Cancelled'} onClick={() => setStatusOpen(true)}>
             Change Status
+          </Button>
+          <Button type="button" disabled={lifecycleStatus !== 'Active'} onClick={() => setDueOpen(true)}>
+            Set Due Date
           </Button>
           <Button type="button" variant="primary" onClick={() => setEditOpen(true)}>
             Edit Plan
@@ -118,6 +127,16 @@ export function SubscriptionDetailPanel({ initialSubscription }: SubscriptionDet
           }}
         />
       ) : null}
+      {dueOpen ? (
+        <VerifyDueDateModal
+          subscription={sub}
+          onClose={() => setDueOpen(false)}
+          onVerified={({ subscriptionId: _id, ...updated }) => {
+            setSub((prev) => ({ ...prev, ...updated }));
+            setStatusMessage(`Next due date set to ${updated.verifiedNextDueDate}.`);
+          }}
+        />
+      ) : null}
       {statusOpen ? (
         <ChangeSubscriptionStatusModal
           open={statusOpen}
@@ -131,5 +150,8 @@ export function SubscriptionDetailPanel({ initialSubscription }: SubscriptionDet
         />
       ) : null}
     </div>
-  );
+    {purchaseRequest ? <PurchaseRequestCard subscriptionId={sub.id} subscriptionVersion={Number(sub.rowVersion)}
+      initialDetails={purchaseRequest.details} canEdit={purchaseRequest.canEdit} canPreview={purchaseRequest.canPreview}
+      canRetry={purchaseRequest.canRetry} initialRequests={purchaseRequest.requests} /> : null}
+  </>);
 }

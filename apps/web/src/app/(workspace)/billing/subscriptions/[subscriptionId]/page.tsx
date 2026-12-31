@@ -23,6 +23,16 @@ export default async function SubscriptionDetailPage({
         `/api/v1/access/service-accounts?serviceId=${encodeURIComponent(data.serviceId)}`
       )
     : null;
+  const purchaseRequest = data && hasPermission(session, 'Billing.GetPurchaseRequestDetails')
+    ? await serverApiFetch<ApiSchema<'PurchaseRequestDetailsDto'>>(
+        `/api/v1/billing/subscriptions/${encodeURIComponent(subscriptionId)}/purchase-request`
+      )
+    : null;
+  const requests = data && hasPermission(session, 'Billing.ListPurchaseRequests')
+    ? await serverApiFetch<ReadonlyArray<ApiSchema<'PurchaseRequestDto'>>>(
+        `/api/v1/billing/subscriptions/${encodeURIComponent(subscriptionId)}/purchase-requests`
+      )
+    : null;
 
   return (
     <div>
@@ -41,7 +51,13 @@ export default async function SubscriptionDetailPage({
           </AlertBanner>
         </>
       ) : (
-        <SubscriptionDetailPanel initialSubscription={data} />
+        <SubscriptionDetailPanel initialSubscription={data} purchaseRequest={purchaseRequest?.data ? {
+          details: purchaseRequest.data,
+          canEdit: hasPermission(session, 'Billing.SavePurchaseRequestDetails'),
+          canPreview: hasPermission(session, 'Billing.PreviewRenewalSummary'),
+          canRetry: hasPermission(session, 'Billing.RetryPurchaseRequest'),
+          requests: requests?.data
+        } : undefined} />
       )}
       {data && !error && <Link
         href={`/billing/subscriptions/${encodeURIComponent(subscriptionId)}/payments`}
@@ -53,6 +69,8 @@ export default async function SubscriptionDetailPage({
       {data && logins?.data && <div className="mt-5">
         <ServiceLoginsSummary serviceId={data.serviceId} serviceName={data.serviceName} accounts={logins.data} />
       </div>}
+      {purchaseRequest?.error && <AlertBanner tone="warning" title="Purchase request details could not be loaded">{purchaseRequest.error.summary}</AlertBanner>}
+      {requests?.error && <AlertBanner tone="warning" title="Purchase requests could not be loaded">{requests.error.summary}</AlertBanner>}
       {logins?.error && <AlertBanner tone="warning" title="Logins could not be loaded">{logins.error.summary}</AlertBanner>}
     </div>
   );

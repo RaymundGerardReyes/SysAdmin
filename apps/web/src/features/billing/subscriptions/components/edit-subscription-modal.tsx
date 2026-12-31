@@ -17,13 +17,7 @@ import {
   type SubscriptionDueSummaryDto,
   type SubscriptionUpdatedDto
 } from '../api/subscriptions.client';
-
-const CYCLE_TO_CODE: Record<string, '1' | '2' | '3' | '4'> = {
-  Monthly: '1',
-  Quarterly: '2',
-  Annual: '3',
-  OneTime: '4'
-};
+import { CYCLE_TO_CODE } from '../billing-cycle';
 
 export interface EditSubscriptionModalProps {
   readonly open: boolean;

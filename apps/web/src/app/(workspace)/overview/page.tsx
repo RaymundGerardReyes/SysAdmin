@@ -4,6 +4,7 @@ import downloadIcon from '@/assets/workspace/Download.svg';
 import employeeIcon from '@/assets/workspace/Users1.svg';
 import serviceIcon from '@/assets/workspace/AppWindow1.svg';
 import subscriptionIcon from '@/assets/workspace/Layers.svg';
+import { NeedsPaymentPanel } from '@/features/billing/payments/components/needs-payment-panel';
 import { monthlyReserve } from '@/features/billing/subscriptions/monthly-reserve';
 import { Badge } from '@/components/ui/badge';
 import wallet from '@/assets/workspace/Wallet.svg';
@@ -30,7 +31,8 @@ export default async function OverviewPage() {
   const canSeeBilling = hasPermission(session, 'Billing.GetSubscriptionDueSummary');
   const canSeeInbox = hasPermission(session, 'Notifications.ListUserNotifications');
   const canSeeAudit = hasPermission(session, 'Governance.SearchAuditEvents');
-  const [overview, billing, inbox, audit] = await Promise.all([
+  const canSeePaymentsDue = hasPermission(session, 'Billing.ListPaymentsDue');
+  const [overview, billing, inbox, audit, paymentsDue] = await Promise.all([
     serverApiFetch<ApiSchema<'OverviewDashboardDto'>>('/api/v1/reporting/overview'),
     canSeeBilling
       ? serverApiFetch<ReadonlyArray<Subscription>>('/api/v1/billing/subscriptions/due-summary')
@@ -40,6 +42,9 @@ export default async function OverviewPage() {
       : null,
     canSeeAudit
       ? serverApiFetch<ApiSchema<'CursorPageOfAuditEventSummaryDto'>>('/api/v1/governance/audit/events?limit=3')
+      : null,
+    canSeePaymentsDue
+      ? serverApiFetch<ApiSchema<'PaymentsDueDto'>>('/api/v1/billing/payments-due')
       : null
   ]);
   const data = overview.data;
@@ -86,17 +91,20 @@ export default async function OverviewPage() {
           </div>
         ))}
       </section>
+      {paymentsDue && <div className="eq-overview-enter mb-5">
+        <NeedsPaymentPanel data={paymentsDue.data} error={paymentsDue.error} />
+      </div>}
       <div className="eq-overview-enter eq-split eq-priority">
         {canSeeBilling ? (
-          <WorkspacePanel title="Needs attention" subtitle="Start with overdue charges and unverified dates."
+          <WorkspacePanel title="Needs attention" subtitle="Subscriptions whose due date is not verified."
             action={data && <Badge tone={data.urgentSubscriptions.length ? 'danger' : 'success'}>{data.urgentSubscriptions.length} open items</Badge>}>
             <WorkspaceDataError error={billing?.error ?? null} />
             {data ? (
               <DataTable
-                caption="Urgent and unverified subscriptions"
+                caption="Subscriptions with an unverified due date"
                 rows={data.urgentSubscriptions}
                 getRowKey={(row) => row.id}
-                emptyMessage="No urgent or unverified subscriptions."
+                emptyMessage="Every due date is verified."
                 columns={[
                   { key: 'record', header: 'Record / issue', isRowHeader: true,
                     render: (row) => <>{row.serviceName} · {row.businessId}

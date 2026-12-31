@@ -19,13 +19,15 @@ import { RecordPaymentModal } from './record-payment-modal';
 export interface PaymentLedgerTableProps {
   readonly subscriptionId: string;
   readonly subscription?: SubscriptionDueSummaryDto;
+  readonly canSetNextDue?: boolean;
   readonly nextCursor?: string | null;
   readonly hasMore?: boolean;
   readonly initialEntries: ReadonlyArray<PaymentLedgerItemDto>;
 }
 
-export function PaymentLedgerTable({ subscriptionId, initialEntries, subscription, nextCursor, hasMore }: PaymentLedgerTableProps) {
+export function PaymentLedgerTable({ subscriptionId, initialEntries, subscription: initialSubscription, canSetNextDue, nextCursor, hasMore }: PaymentLedgerTableProps) {
   const [entries, setEntries] = useState<ReadonlyArray<PaymentLedgerItemDto>>(initialEntries);
+  const [subscription, setSubscription] = useState(initialSubscription);
   const [cursor, setCursor] = useState(nextCursor);
   const [incomplete, setIncomplete] = useState(hasMore);
   const [loading, setLoading] = useState(false);
@@ -148,6 +150,8 @@ export function PaymentLedgerTable({ subscriptionId, initialEntries, subscriptio
       {cursor && <Button className="mt-3" disabled={loading} onClick={loadMore}>Load older payments</Button>}
       {isRecordOpen && subscription && <RecordPaymentModal
         subscription={subscription}
+        canSetNextDue={canSetNextDue}
+        onSubscriptionChanged={setSubscription}
         entries={incomplete ? null : entries}
         onClose={() => setIsRecordOpen(false)}
         onRecorded={(created) => setEntries((prev) => [created, ...prev])}
