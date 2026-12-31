@@ -6,6 +6,28 @@ and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ## [Unreleased]
 
+## [1.23.0] - 2026-12-31
+
+### Added
+- **Zoho Bigin GET-Only API Gateway (`Integrations:ZohoBigin`):** Added a strictly HTTP `GET`-only, least-privilege `.READ`-scoped gateway covering all 8 Zoho Bigin Multi-DC regions (`Us`, `Eu`, `Au`, `In`, `Cn`, `Jp`, `Sa`, `Ca`) with AES-256-GCM encrypted OAuth 2.0 tokens (`ConnectionId`-bound AAD), Self-Client Grant Code and OAuth 2.0 Browser Redirect onboarding, single-flight token refresh (`<= 4/min` rolling throttle guard), `204`/`304` `If-Modified-Since` handling, `page` → `page_token` cursoring past 2,000 rows, and 6 endpoints under `/api/v1/integrations/zoho-bigin/*`.
+- **Reconstructed 9-Column Audit Log Ledger & Pre-Deletion Recovery:** Added 4 PostgreSQL tables (`integrations.zoho_bigin_connections`, `zoho_bigin_parent_cache`, `zoho_bigin_activity_snapshots`, `zoho_bigin_audit_events`) excluded from `ChangeSetAuditCollector` and `ISafeRestoreTargetApplier`, a 5-step GET-only Pre-Flight verifier, and a 15-minute `ZohoBiginSyncWorker` that hydrates `Users`/`Pipelines`/`Contacts`/`Accounts` caches, runs the 3-branch foreign-key join (`"Deals"` → `"Pipelines"`, `"Companies"` → `"Accounts"`), synthesizes `"Added"`/`"Updated"`/`"Deleted"` rows for Talk KPI burst accuracy, and preserves pre-deletion relational links permanently.
+- **Zero-CSV / Zero-Sheets Live CRM Intelligence Feed:** Connected `ZohoBiginCrmDataSource` into Tab 1 (`Upcoming Itineraries`), Tab 2 (`Activity Intelligence & Talk KPI` with live open schedules), and Tab 3 (`Auto-Send Schedules` via `CrmScheduleSourceKind.ZohoBiginLiveApi = 3`), with a live/manual toggle preserving manual `.csv`/`.xlsx` upload for 3-year archives and UI-only admin events, plus a Live API Gateway callout on `/reporting`.
+- **RBAC Permissions:** Registered `Integrations.GetZohoBiginStatus`, `Integrations.ManageZohoBigin`, and `Integrations.SyncZohoBiginNow` in `PermissionCatalog`.
+- **200-Scenario Automated QA Suite & Skill:** Added 50 Unit (`UT-001`–`UT-050`), 50 Integration (`IT-001`–`IT-050`), 50 Regression (`RT-001`–`RT-050`), and 50 Playwright Chromium E2E (`E2E-001`–`E2E-050`) scenarios plus `.agents/skills/zoho-bigin-gateway-qa/SKILL.md`.
+
+### Changed
+- Updated `apps/api/openapi/eduquest-api.v1.json` and regenerated `apps/web/src/types/openapi.generated.ts` with zero drift.
+- Extended `AGENTS.md`, `.agents/skills/zoho-bigin-gateway-qa/SKILL.md`, and `.agents/skills/eduquest-slice-release/SKILL.md` with Zoho Bigin GET-Only API Gateway, `browserApiFetch`, EF transaction, and SemVer release guardrails.
+
+### Fixed
+- **CRM API Client Double-JSON-Serialization:** Removed redundant `JSON.stringify(...)` calls in `crm-intelligence.client.ts` and `crm-distribution.client.ts` when invoking `browserApiFetch` (which already serializes `options.body`).
+- **PostgreSQL `NOT NULL` Insert & Sequence Transaction Alignment:** Updated `AuditableEntityInterceptor` to stamp `UpdatedAtUtc`/`UpdatedByActorId` on `EntityState.Added` when EF metadata marks them non-nullable, and switched `CrmDistributionRepository.NextSequenceValueAsync` to `SqlQueryRaw<long>` so `nextval()` shares the active `UnitOfWork` transaction.
+
+### Migration & Rollback Notes
+- Database Migrations: Apply `20261231115955_AddZohoBiginGatewayAndAuditCache` and run `--seed-permissions` before starting the `v1.23.0` API.
+- Feature Flag Default: `Integrations:ZohoBigin:Enabled` defaults to `false`. Set `Integrations__ZohoBigin__Enabled=true`, `Integrations__ZohoBigin__ClientId`, `ZOHO_BIGIN_OAUTH_CLIENT_SECRET`, and `ZOHO_BIGIN_TOKEN_ENCRYPTION_KEY` (32-byte Base64 AES key) in root `.env` via `dotenvx` to activate live syncing.
+- Rollback Target: Previous release `v1.22.0` (`6a9641d` on `SystemAdmin-Internal`). Reverting the migration drops the 4 `integrations.zoho_bigin_*` tables and cached audit snapshots; manual `.csv`/`.xlsx` CRM workflows are unaffected.
+
 ## [1.22.0] - 2026-12-31
 
 ### Added

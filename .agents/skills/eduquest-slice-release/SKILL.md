@@ -42,6 +42,8 @@ git checkout -- apps/web/tsconfig.tsbuildinfo 2>/dev/null || true
 ```
 
 ## 4. Secret Guard, Integration Tests, SemVer Sync & Tagging
+Before bumping `VERSION`, inspect live remote tags (`git ls-remote --tags origin`) and remote history (`git log origin/SystemAdmin-Internal -n 20 --oneline --decorate`) to determine the exact SemVer 2.0.0 increment, and review `git status` so unrelated local launcher files (`scripts/local-stack.ps1`, `.vscode/`, `eq`, `eq.cmd`) are intentionally excluded or explicitly scoped before staging.
+
 ```bash
 set -euo pipefail
 bash scripts/enforce-max-lines-guard.sh
