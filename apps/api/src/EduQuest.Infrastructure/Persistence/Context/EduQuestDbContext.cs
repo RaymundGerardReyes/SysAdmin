@@ -34,6 +34,9 @@ public sealed partial class EduQuestDbContext(DbContextOptions<EduQuestDbContext
         modelBuilder.HasSequence<long>("payment_business_id_seq", "billing")
             .StartsAt(1)
             .IncrementsBy(1);
+        modelBuilder.HasSequence<long>("purchase_request_business_id_seq", "billing")
+            .StartsAt(1)
+            .IncrementsBy(1);
         modelBuilder.HasSequence<long>("crm_schedule_business_id_seq", "reporting")
             .StartsAt(1)
             .IncrementsBy(1);

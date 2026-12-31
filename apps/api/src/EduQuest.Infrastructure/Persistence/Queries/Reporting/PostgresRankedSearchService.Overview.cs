@@ -49,8 +49,9 @@ public sealed partial class PostgresRankedSearchService
         var unreadNotifications = await dbContext.Notifications.AsNoTracking()
             .CountAsync(n => !n.IsRead && !n.IsDismissed && (lowerScopes.Contains(n.RecipientScope.ToLower()) || n.RecipientScope == "*"), ct);
 
+        // Verified bills are listed by Billing.ListPaymentsDue, so nothing appears twice on Overview.
         var urgentSubs = summaries
-            .Where(s => s.CalculatedDueStatus is nameof(CalculatedDueStatus.Overdue) or nameof(CalculatedDueStatus.DueSoon) or nameof(CalculatedDueStatus.Unverified))
+            .Where(s => s.CalculatedDueStatus == nameof(CalculatedDueStatus.Unverified))
             .Take(10)
             .ToArray();
 

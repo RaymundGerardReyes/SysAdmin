@@ -80,6 +80,176 @@
         }
       }
     },
+    "/api/v1/billing/subscriptions/{subscriptionId}/purchase-requests": {
+      "get": {
+        "tags": [
+          "Billing.PurchaseRequests"
+        ],
+        "operationId": "ListPurchaseRequests",
+        "parameters": [
+          {
+            "name": "subscriptionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PurchaseRequestDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (ProblemDetails)"
+          },
+          "401": {
+            "description": "Unauthorized (ProblemDetails)"
+          },
+          "403": {
+            "description": "Forbidden (ProblemDetails)"
+          }
+        }
+      }
+    },
+    "/api/v1/billing/purchase-requests/{purchaseRequestId}/retry": {
+      "post": {
+        "tags": [
+          "Billing.PurchaseRequests"
+        ],
+        "operationId": "RetryPurchaseRequest",
+        "parameters": [
+          {
+            "name": "purchaseRequestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetryPurchaseRequestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseRequestRetriedDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (ProblemDetails)"
+          },
+          "401": {
+            "description": "Unauthorized (ProblemDetails)"
+          },
+          "403": {
+            "description": "Forbidden (ProblemDetails)"
+          }
+        }
+      }
+    },
+    "/api/v1/billing/payments-due": {
+      "get": {
+        "tags": [
+          "Billing.Payments"
+        ],
+        "operationId": "ListPaymentsDue",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentsDueDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (ProblemDetails)"
+          },
+          "401": {
+            "description": "Unauthorized (ProblemDetails)"
+          },
+          "403": {
+            "description": "Forbidden (ProblemDetails)"
+          }
+        }
+      }
+    },
     "/health/live": {
       "get": {
         "tags": [
@@ -4569,6 +4739,175 @@
           },
           "409": {
             "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (ProblemDetails)"
+          },
+          "401": {
+            "description": "Unauthorized (ProblemDetails)"
+          },
+          "403": {
+            "description": "Forbidden (ProblemDetails)"
+          }
+        }
+      }
+    },
+    "/api/v1/billing/subscriptions/{subscriptionId}/purchase-request": {
+      "get": {
+        "tags": [
+          "Billing.PurchaseRequests"
+        ],
+        "operationId": "GetPurchaseRequestDetails",
+        "parameters": [
+          {
+            "name": "subscriptionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseRequestDetailsDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (ProblemDetails)"
+          },
+          "401": {
+            "description": "Unauthorized (ProblemDetails)"
+          },
+          "403": {
+            "description": "Forbidden (ProblemDetails)"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Billing.PurchaseRequests"
+        ],
+        "operationId": "SavePurchaseRequestDetails",
+        "parameters": [
+          {
+            "name": "subscriptionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavePurchaseRequestDetailsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseRequestDetailsDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (ProblemDetails)"
+          },
+          "401": {
+            "description": "Unauthorized (ProblemDetails)"
+          },
+          "403": {
+            "description": "Forbidden (ProblemDetails)"
+          }
+        }
+      }
+    },
+    "/api/v1/billing/subscriptions/{subscriptionId}/purchase-request/renewal-summary": {
+      "get": {
+        "tags": [
+          "Billing.PurchaseRequests"
+        ],
+        "operationId": "PreviewRenewalSummary",
+        "parameters": [
+          {
+            "name": "subscriptionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -12821,6 +13160,79 @@
           }
         }
       },
+      "PaymentDueItemDto": {
+        "required": [
+          "subscriptionId",
+          "businessId",
+          "serviceName",
+          "planName",
+          "amount",
+          "currencyCode",
+          "dueDate",
+          "daysUntilDue",
+          "isPaid",
+          "nextAction",
+          "requestStatus",
+          "requestReason"
+        ],
+        "type": "object",
+        "properties": {
+          "subscriptionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "businessId": {
+            "type": "string"
+          },
+          "serviceName": {
+            "type": "string"
+          },
+          "planName": {
+            "type": "string"
+          },
+          "amount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "currencyCode": {
+            "type": "string"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "daysUntilDue": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "isPaid": {
+            "type": "boolean"
+          },
+          "nextAction": {
+            "type": "string"
+          },
+          "requestStatus": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "requestReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "PaymentLedgerItemDto": {
         "required": [
           "id",
@@ -12962,6 +13374,52 @@
               "string"
             ],
             "format": "int64"
+          }
+        }
+      },
+      "PaymentsDueDto": {
+        "required": [
+          "asOfDate",
+          "items",
+          "totals"
+        ],
+        "type": "object",
+        "properties": {
+          "asOfDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentDueItemDto"
+            }
+          },
+          "totals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentsDueTotalDto"
+            }
+          }
+        }
+      },
+      "PaymentsDueTotalDto": {
+        "required": [
+          "currencyCode",
+          "amount"
+        ],
+        "type": "object",
+        "properties": {
+          "currencyCode": {
+            "type": "string"
+          },
+          "amount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
           }
         }
       },
@@ -13139,6 +13597,218 @@
       },
       "ProviderVerificationStatus": {
         "type": "integer"
+      },
+      "PurchaseRequestDetailsDto": {
+        "required": [
+          "subscriptionId",
+          "categoryName",
+          "supplierName",
+          "supplierAddress",
+          "vatStatus",
+          "reminderDays",
+          "requestDays",
+          "createAutomatically",
+          "isSendingEnabled",
+          "suggestedSupplierName",
+          "missingItems",
+          "canPreview",
+          "rowVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "subscriptionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "categoryName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "supplierName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "supplierAddress": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "vatStatus": {
+            "type": "string"
+          },
+          "reminderDays": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "requestDays": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "createAutomatically": {
+            "type": "boolean"
+          },
+          "isSendingEnabled": {
+            "type": "boolean"
+          },
+          "suggestedSupplierName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "missingItems": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "canPreview": {
+            "type": "boolean"
+          },
+          "rowVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
+      },
+      "PurchaseRequestDto": {
+        "required": [
+          "id",
+          "businessId",
+          "subscriptionId",
+          "dueDate",
+          "reference",
+          "amount",
+          "currencyCode",
+          "status",
+          "statusReason",
+          "zohoRequestNumber",
+          "nextAttemptAtUtc",
+          "canRetry",
+          "rowVersion",
+          "createdByActorId",
+          "createdByDisplayName",
+          "createdAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "businessId": {
+            "type": "string"
+          },
+          "subscriptionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "amount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "currencyCode": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "statusReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "zohoRequestNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "nextAttemptAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "canRetry": {
+            "type": "boolean"
+          },
+          "rowVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "createdByActorId": {
+            "type": "string"
+          },
+          "createdByDisplayName": {
+            "type": "string"
+          },
+          "createdAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PurchaseRequestRetriedDto": {
+        "required": [
+          "id",
+          "status",
+          "rowVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string"
+          },
+          "rowVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
       },
       "QualityDisposition": {
         "type": "integer"
@@ -13841,6 +14511,22 @@
           }
         }
       },
+      "RetryPurchaseRequestRequest": {
+        "required": [
+          "expectedRowVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "expectedRowVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
+      },
       "RevokeCredentialReleaseRequest": {
         "required": [
           "auditReason"
@@ -14038,6 +14724,69 @@
             "items": {
               "type": "string"
             }
+          }
+        }
+      },
+      "SavePurchaseRequestDetailsRequest": {
+        "required": [
+          "categoryName",
+          "supplierName",
+          "supplierAddress",
+          "vatStatus",
+          "expectedRowVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "categoryName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "supplierName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "supplierAddress": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "vatStatus": {
+            "$ref": "#/components/schemas/VatStatus"
+          },
+          "expectedRowVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "reminderDays": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "requestDays": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "createAutomatically": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -15736,6 +16485,9 @@
           }
         }
       },
+      "VatStatus": {
+        "type": "integer"
+      },
       "VoidPaymentRequest": {
         "required": [
           "voidBusinessId",
@@ -15862,6 +16614,12 @@
       "name": "Identity.GoogleAuth"
     },
     {
+      "name": "Billing.PurchaseRequests"
+    },
+    {
+      "name": "Billing.Payments"
+    },
+    {
       "name": "Health"
     },
     {
@@ -15902,9 +16660,6 @@
     },
     {
       "name": "Billing.Subscriptions"
-    },
-    {
-      "name": "Billing.Payments"
     },
     {
       "name": "Notifications"

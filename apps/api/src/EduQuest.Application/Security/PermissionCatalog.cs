@@ -88,6 +88,12 @@ public static class PermissionCatalog
         new("Billing.ListPaymentHistory", "Billing", "List append-only payment ledger history."),
         new("Billing.RecordPaymentTransaction", "Billing", "Record a payment transaction against a verified subscription."),
         new("Billing.VoidPaymentTransaction", "Billing", "Append a compensating void payment transaction."),
+        new("Billing.GetPurchaseRequestDetails", "Billing", "View the supplier and category details used for purchase requests."),
+        new("Billing.SavePurchaseRequestDetails", "Billing", "Edit the supplier and category details used for purchase requests."),
+        new("Billing.PreviewRenewalSummary", "Billing", "Open the subscription renewal summary PDF."),
+        new("Billing.ListPaymentsDue", "Billing", "See which bills need payment on Overview."),
+        new("Billing.ListPurchaseRequests", "Billing", "View the purchase requests made for a subscription."),
+        new("Billing.RetryPurchaseRequest", "Billing", "Send a failed or held purchase request again."),
 
         // Governance — Existing v1.2.0 + Wave B
         new("Governance.SearchAuditEvents", "Governance", "Search audit events."),

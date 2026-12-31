@@ -1,5 +1,7 @@
 using EduQuest.Application.Abstractions.Persistence;
+using EduQuest.Application.Features.Billing.PurchaseRequests;
 using EduQuest.Domain.Access.Accounts;
+using EduQuest.Domain.Billing.PurchaseRequests;
 using EduQuest.Domain.Billing.Subscriptions;
 using EduQuest.Domain.Notifications.Deliveries;
 using EduQuest.Domain.Notifications.Rules;
@@ -35,7 +37,7 @@ public sealed class FutureDueNotificationSchedulerWorker(
         var notificationRepository = scope.ServiceProvider.GetRequiredService<INotificationRepository>();
 
         var utcNow = timeProvider.GetUtcNow();
-        var today = DateOnly.FromDateTime(utcNow.UtcDateTime);
+        var today = PurchaseRequestReadiness.TodayInManila(timeProvider);
         var created = 0;
 
         var rulesByTrigger = (await dbContext.NotificationRules.AsNoTracking()
@@ -56,12 +58,15 @@ public sealed class FutureDueNotificationSchedulerWorker(
             var subscriptions = await dbContext.Subscriptions.AsNoTracking()
                 .Where(s => s.Status == SubscriptionStatus.Active)
                 .ToListAsync(ct);
+            var ownReminderDays = await dbContext.PurchaseRequestProfiles.AsNoTracking()
+                .Where(p => p.ReminderDays != null)
+                .ToDictionaryAsync(p => p.SubscriptionId, p => p.ReminderDays, ct);
 
             foreach (var sub in subscriptions)
             {
                 foreach (var target in dueSoonTargets)
                 {
-                    var calc = BillingDueStatusCalculator.Calculate(today, sub.VerifiedNextDueDate, sub.VerificationStatus, sub.Status, dueSoonThresholdDays: target.LeadDays);
+                    var calc = BillingDueStatusCalculator.Calculate(today, sub.VerifiedNextDueDate, sub.VerificationStatus, sub.Status, dueSoonThresholdDays: PaymentTimingPolicy.ReminderDays(ownReminderDays.GetValueOrDefault(sub.Id), target.LeadDays));
                     if (calc != CalculatedDueStatus.DueSoon) continue;
                     created += await TryAddScheduledAsync(
                         notificationRepository, NotificationTriggerType.SubscriptionDueSoon, target, nameof(Subscription),

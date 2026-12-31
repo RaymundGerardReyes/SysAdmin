@@ -56,7 +56,9 @@ public static class RoleCatalog
                 "Reporting.ForwardCrmReportToChat", "Reporting.ManageCrmAutoSendSchedules", "Reporting.ViewSharedCrmReport",
                 "Notifications.ListUserNotifications", "Notifications.MarkNotificationRead", "Notifications.DismissNotification", "Notifications.MarkAllNotificationsRead",
                 "Billing.GetSubscriptionDueSummary", "Billing.CreateSubscription", "Billing.UpdateVerifiedNextDue", "Billing.GetSubscriptionById",
-                "Billing.UpdateSubscription", "Billing.ChangeSubscriptionStatus", "Billing.ListPaymentHistory", "Billing.RecordPaymentTransaction", "Billing.VoidPaymentTransaction"
+                "Billing.UpdateSubscription", "Billing.ChangeSubscriptionStatus", "Billing.ListPaymentHistory", "Billing.RecordPaymentTransaction", "Billing.VoidPaymentTransaction",
+                "Billing.GetPurchaseRequestDetails", "Billing.SavePurchaseRequestDetails", "Billing.PreviewRenewalSummary",
+                "Billing.ListPaymentsDue", "Billing.ListPurchaseRequests", "Billing.RetryPurchaseRequest"
             ]),
         new(
             "AUDITOR",
@@ -71,6 +73,7 @@ public static class RoleCatalog
                 "Access.ListServices", "Access.GetServiceById", "Access.ListServiceAccounts", "Access.GetServiceAccountById",
                 "Access.GetEmployeesByService", "Access.GetServicesByEmployee",
                 "Billing.GetSubscriptionDueSummary", "Billing.GetSubscriptionById", "Billing.ListPaymentHistory",
+                "Billing.GetPurchaseRequestDetails", "Billing.PreviewRenewalSummary", "Billing.ListPaymentsDue", "Billing.ListPurchaseRequests",
                 "Access.GetCredentialReleaseStatus", "Access.ListAssignmentCredentialReleases",
                 "Governance.SearchAuditEvents", "Governance.GetAuditEventById", "Governance.CompareRecordVersionDiff", "Governance.ListRecordVersions"
             ]),

@@ -1097,6 +1097,20 @@ export interface components {
       readonly "lastLoginRegistrySyncAtUtc": string | null;
       readonly "urgentSubscriptions": ReadonlyArray<components['schemas']["SubscriptionDueSummaryDto"]>;
     };
+    readonly "PaymentDueItemDto": {
+      readonly "subscriptionId": string;
+      readonly "businessId": string;
+      readonly "serviceName": string;
+      readonly "planName": string;
+      readonly "amount": unknown;
+      readonly "currencyCode": string;
+      readonly "dueDate": string;
+      readonly "daysUntilDue": unknown;
+      readonly "isPaid": boolean;
+      readonly "nextAction": string;
+      readonly "requestStatus": string | null;
+      readonly "requestReason": string | null;
+    };
     readonly "PaymentLedgerItemDto": {
       readonly "id": string;
       readonly "businessId": string;
@@ -1134,6 +1148,15 @@ export interface components {
       readonly "currencyCode": string;
       readonly "entryStatus": string;
     };
+    readonly "PaymentsDueDto": {
+      readonly "asOfDate": string;
+      readonly "items": ReadonlyArray<components['schemas']["PaymentDueItemDto"]>;
+      readonly "totals": ReadonlyArray<components['schemas']["PaymentsDueTotalDto"]>;
+    };
+    readonly "PaymentsDueTotalDto": {
+      readonly "currencyCode": string;
+      readonly "amount": unknown;
+    };
     readonly "PermissionSummaryDto": {
       readonly "id": string;
       readonly "code": string;
@@ -1163,6 +1186,44 @@ export interface components {
       readonly "rowVersion": unknown;
     };
     readonly "ProviderVerificationStatus": number;
+    readonly "PurchaseRequestDetailsDto": {
+      readonly "subscriptionId": string;
+      readonly "categoryName": string | null;
+      readonly "supplierName": string | null;
+      readonly "supplierAddress": string | null;
+      readonly "vatStatus": string;
+      readonly "reminderDays": unknown | null;
+      readonly "requestDays": unknown | null;
+      readonly "createAutomatically": boolean;
+      readonly "isSendingEnabled": boolean;
+      readonly "suggestedSupplierName": string | null;
+      readonly "missingItems": ReadonlyArray<string>;
+      readonly "canPreview": boolean;
+      readonly "rowVersion": unknown;
+    };
+    readonly "PurchaseRequestDto": {
+      readonly "id": string;
+      readonly "businessId": string;
+      readonly "subscriptionId": string;
+      readonly "dueDate": string;
+      readonly "reference": string;
+      readonly "amount": unknown;
+      readonly "currencyCode": string;
+      readonly "status": string;
+      readonly "statusReason": string | null;
+      readonly "zohoRequestNumber": string | null;
+      readonly "nextAttemptAtUtc": string | null;
+      readonly "canRetry": boolean;
+      readonly "rowVersion": unknown;
+      readonly "createdByActorId": string;
+      readonly "createdByDisplayName": string;
+      readonly "createdAtUtc": string;
+    };
+    readonly "PurchaseRequestRetriedDto": {
+      readonly "id": string;
+      readonly "status": string;
+      readonly "rowVersion": unknown;
+    };
     readonly "QualityDisposition": number;
     readonly "QualityExceptionInput": {
       readonly "ruleCode": string;
@@ -1308,6 +1369,9 @@ export interface components {
       readonly "sectionPath": string;
       readonly "auditReason": string;
     };
+    readonly "RetryPurchaseRequestRequest": {
+      readonly "expectedRowVersion": unknown;
+    };
     readonly "RevokeCredentialReleaseRequest": {
       readonly "auditReason": string;
     };
@@ -1348,6 +1412,16 @@ export interface components {
       readonly "contractKey": string;
       readonly "sheetTabName": string;
       readonly "observedHeaders": ReadonlyArray<string>;
+    };
+    readonly "SavePurchaseRequestDetailsRequest": {
+      readonly "categoryName": string | null;
+      readonly "supplierName": string | null;
+      readonly "supplierAddress": string | null;
+      readonly "vatStatus": components['schemas']["VatStatus"];
+      readonly "expectedRowVersion": unknown;
+      readonly "reminderDays"?: unknown | null;
+      readonly "requestDays"?: unknown | null;
+      readonly "createAutomatically"?: boolean;
     };
     readonly "SendGoogleChatMessageRequest": {
       readonly "text": string;
@@ -1680,6 +1754,7 @@ export interface components {
       readonly "revocationReason": string | null;
       readonly "isActive": boolean;
     };
+    readonly "VatStatus": number;
     readonly "VoidPaymentRequest": {
       readonly "voidBusinessId": string;
       readonly "auditReason": string;
@@ -1857,11 +1932,25 @@ export interface paths {
       readonly response: components['schemas']["PaymentRecordedDto"];
     };
   };
+  readonly "/api/v1/billing/payments-due": {
+    readonly get: {
+      readonly operationId: "ListPaymentsDue";
+      readonly requestBody: never;
+      readonly response: components['schemas']["PaymentsDueDto"];
+    };
+  };
   readonly "/api/v1/billing/payments/{paymentId}/void": {
     readonly post: {
       readonly operationId: "VoidPaymentTransaction";
       readonly requestBody: components['schemas']["VoidPaymentRequest"];
       readonly response: components['schemas']["PaymentVoidedDto"];
+    };
+  };
+  readonly "/api/v1/billing/purchase-requests/{purchaseRequestId}/retry": {
+    readonly post: {
+      readonly operationId: "RetryPurchaseRequest";
+      readonly requestBody: components['schemas']["RetryPurchaseRequestRequest"];
+      readonly response: components['schemas']["PurchaseRequestRetriedDto"];
     };
   };
   readonly "/api/v1/billing/subscriptions": {
@@ -1888,6 +1977,32 @@ export interface paths {
       readonly operationId: "UpdateSubscription";
       readonly requestBody: components['schemas']["UpdateSubscriptionRequest"];
       readonly response: components['schemas']["SubscriptionUpdatedDto"];
+    };
+  };
+  readonly "/api/v1/billing/subscriptions/{subscriptionId}/purchase-request": {
+    readonly get: {
+      readonly operationId: "GetPurchaseRequestDetails";
+      readonly requestBody: never;
+      readonly response: components['schemas']["PurchaseRequestDetailsDto"];
+    };
+    readonly put: {
+      readonly operationId: "SavePurchaseRequestDetails";
+      readonly requestBody: components['schemas']["SavePurchaseRequestDetailsRequest"];
+      readonly response: components['schemas']["PurchaseRequestDetailsDto"];
+    };
+  };
+  readonly "/api/v1/billing/subscriptions/{subscriptionId}/purchase-request/renewal-summary": {
+    readonly get: {
+      readonly operationId: "PreviewRenewalSummary";
+      readonly requestBody: never;
+      readonly response: unknown;
+    };
+  };
+  readonly "/api/v1/billing/subscriptions/{subscriptionId}/purchase-requests": {
+    readonly get: {
+      readonly operationId: "ListPurchaseRequests";
+      readonly requestBody: never;
+      readonly response: ReadonlyArray<components['schemas']["PurchaseRequestDto"]>;
     };
   };
   readonly "/api/v1/billing/subscriptions/{subscriptionId}/status": {

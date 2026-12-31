@@ -105,6 +105,7 @@ app.MapAccessAssignmentEndpoints();
 app.MapCredentialReleaseEndpoints();
 app.MapSubscriptionEndpoints();
 app.MapPaymentEndpoints();
+app.MapPurchaseRequestEndpoints();
 app.MapNotificationEndpoints();
 app.MapEmployeeChatIdentityEndpoints();
 app.MapReportingEndpoints();
